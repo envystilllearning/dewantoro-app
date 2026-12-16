@@ -394,6 +394,62 @@ p.ket,.ket{max-width:78ch;line-height:1.6}
 @media(prefers-color-scheme:dark){:root{--bg:#0d1f18;--surface:#14261e;--ink:#eef6f2;--muted:#bcd8cc;--line:#2a4438;--green-50:#14261e;--green-100:#1d3a2d}.kartu-kerja,.chips-cari button{background:var(--surface)}}
 @media(prefers-reduced-motion:reduce){.kartu-kerja{transition:none}}
 @media print{header,aside#samping,#toolBar,#tirai,.tabbar-bawah{display:none!important}}
+
+/* Visual 17 Des 2026 — ATM pola app referensi (Linear/Notion Operate):
+   header terang, sidebar hangat, satu aksen terracotta untuk aksi
+   utama, nav aktif hijau solid. Siluet lama blok hijau tua dibuang
+   supaya demo/app kelihatan berubah (audit visual 17 Des).
+   impeccable Operate; antislop R-03/R-29/R-31; product-design
+   rule/one-primary-action, rule/cover-reachable-states. */
+body{background:#faf8f2}
+header{background:#fff;color:var(--ink);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(3,56,42,.04)}
+header .merek-nama{color:#03382a;font-weight:800;font-size:21px;letter-spacing:-.02em}
+.merek-sub{color:var(--muted)}
+:root{--logo-ink:#04513a;--logo-aksen:#c2510a;--logo-latar:#fff}
+aside#samping{background:#f3efe6;border-right:1px solid var(--line)}
+nav a{border-radius:12px;font-weight:600}
+nav a:hover{background:#fff}
+nav a.aktif{background:#04513a;color:#fff;box-shadow:0 6px 16px rgba(4,81,58,.25)}
+nav a.aktif .grup-kecil{color:#d9f2e6}
+button.utama,a.btn.utama{background:#c2510a;border-color:#c2510a;color:#fff;border-radius:999px;padding:11px 22px;box-shadow:0 8px 20px rgba(194,81,10,.28)}
+button.utama:hover,a.btn.utama:hover{background:#a84308}
+button,.btn{border-radius:999px}
+.judul{font-size:clamp(26px,3.4vw,36px);font-weight:800;letter-spacing:-.025em;color:#03382a;line-height:1.12}
+.kartu-kerja{border-radius:18px;box-shadow:0 4px 16px rgba(3,56,42,.06);padding:18px}
+.kartu-kerja:hover{border-color:#c2510a;transform:translateY(-2px)}
+.peran button.aktif{background:#c2510a;color:#fff;border-color:#c2510a}
+.paket-app article{border-radius:18px;box-shadow:0 4px 16px rgba(3,56,42,.06)}
+.paket-app article.utama{border-color:#c2510a;box-shadow:0 20px 40px rgba(194,81,10,.18)}
+.paket-app .harga-besar{color:#c2510a}
+.tabbar-bawah a.aktif{color:#c2510a}
+.tabbar-bawah a.aktif .pill{background:#fbeadd}
+a{color:#04513a}
+header button,header .btn{background:#fff;color:#03382a;border-color:#bcd8cc}
+#btnMenu{background:#fff;color:#03382a;border:1.5px solid #bcd8cc;font-weight:700}
+header .logo-slot svg g:first-of-type{fill:#04513a}
+header .logo-slot svg g:last-of-type{fill:#fff}
+#statusLisensi{background:#fbeadd;color:#8a3a06;border:1.5px solid #e8b48c;font-weight:800}
+@media(prefers-color-scheme:dark){
+ body{background:#0d1f18}
+ header button,header .btn{background:#1d3a2d;color:#eef6f2;border-color:#2a4438}
+ header{background:#14261e;color:#eef6f2}
+ header .merek-nama{color:#eef6f2}
+ aside#samping{background:#10231b}
+ nav a:hover{background:#1d3a2d}
+ nav a.aktif{background:#eef6f2;color:#0d1f18}
+ .judul{color:#eef6f2}
+ :root{--logo-ink:#eef6f2;--logo-latar:#14261e}
+}
+/* Motion hemat app (Operate): hanya perubahan keadaan, transform/
+   opacity, hormat reduced-motion. Grafis: ikon SVG satu stroke +
+   ubin kategori; nol gambar dekoratif di alat kerja. */
+@media(prefers-reduced-motion:no-preference){
+ .view{animation:masukApp .35s cubic-bezier(.16,1,.3,1) both}
+ @keyframes masukApp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+ button,.btn,nav a{transition:background .18s,color .18s,transform .18s cubic-bezier(.16,1,.3,1)}
+ button:active,.btn:active{transform:scale(.98)}
+}
+::selection{background:#fbeadd;color:#03382a}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <defs>
