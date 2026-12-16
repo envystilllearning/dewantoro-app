@@ -356,7 +356,8 @@ p.ket,.ket{max-width:78ch;line-height:1.6}
    rule/one-primary-action per kartu). */
 .paket-app{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch;margin:14px 0 18px}
 .paket-app article{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r-lg);padding:20px;display:flex;flex-direction:column;min-width:0}
-.paket-app article.utama{border:2px solid var(--green-700)}
+.paket-app article.utama{border:2.5px solid var(--green-700);box-shadow:0 14px 32px rgba(4,81,58,.16)}
+.harga-besar .coret{display:block;font-size:14px;font-weight:600;color:var(--muted);text-decoration:line-through}
 .paket-app .lencana{align-self:flex-start;background:var(--green-100);color:var(--green-800);border-radius:var(--r-pill);font-size:12px;font-weight:700;padding:3px 10px;margin:0 0 10px}
 .paket-app h3{font-size:19px;margin:0 0 2px}
 .paket-app .untuk{color:var(--muted);font-size:13.5px;margin:0 0 12px;line-height:1.45}
@@ -430,12 +431,12 @@ p.ket,.ket{max-width:78ch;line-height:1.6}
 </aside>
 <div id="tirai" aria-hidden="true"></div>
 <main>
- <div id="toolBar"><a class="btn" href="#/beranda">Kembali ke Beranda</a><div class="kepala-alat"><h1 id="toolJudul"></h1><p id="toolHasil"></p><span class="info" id="toolInfo"></span><p id="toolProfil"></p></div><button type="button" id="btnUtamaAlat" class="utama"></button><button type="button" id="btnSamakan" class="sembunyi">Periksa beda data</button><span class="info" id="toolMode"></span><span id="stripAlat" role="status"></span></div>
+ <div id="toolBar"><a class="btn" href="#/beranda">Kembali ke Beranda</a><div class="kepala-alat"><h1 id="toolJudul"></h1><p id="toolHasil"></p><span class="info" id="toolInfo"></span><p id="toolProfil"></p></div><button type="button" id="btnUtamaAlat" class="utama"></button><button type="button" id="btnSamakan" class="sembunyi">Periksa nama yang berbeda</button><span class="info" id="toolMode"></span><span id="stripAlat" role="status"></span></div>
  <iframe id="bingkai" title="Alat yang sedang dibuka"></iframe>
 
  <section class="view" id="view-beranda"><div class="wrap">
   <div id="hariIni"></div>
-  <div class="note" id="noteDemo"><b>Aplikasi belum aktif.</b> Alat bisa dibuka untuk dilihat, tetapi data belum bisa diubah, diimpor, atau dicetak tanpa watermark.<div class="banding-paket tiga"><div><b>Paket Guru</b><p>Rp300.000 promo, 4 alat kelas, 2 perangkat</p></div><div><b>Paket Sekolah</b><p>Rp600.000, 11 alat, 5 perangkat</p></div><div><b>Paket Akreditasi</b><p>Rp699.000, isi Paket Sekolah + modul akreditasi, 5 perangkat</p></div></div><div class="aksi"><a class="btn utama" href="#/aktivasi">Aktifkan aplikasi</a></div></div>
+  <div class="note" id="noteDemo"><b>Aplikasi ini belum aktif.</b> Alat bisa dibuka untuk dilihat, tapi data belum bisa diubah, diimpor, atau dicetak tanpa tulisan DEMO. Harga sekali bayar, promo s.d. 31 Januari 2027: Paket Guru Rp300.000 (normal Rp399.000), Paket Sekolah Rp600.000 (normal Rp799.000), Paket Akreditasi Rp699.000 (normal Rp949.000).<div class="aksi"><a class="btn utama" href="#/aktivasi">Aktifkan aplikasi</a></div></div>
   <div id="cepat"></div>
   <div id="kartu"></div>
   <div id="statusSimpan" class="sembunyi" role="status"></div>
@@ -444,7 +445,7 @@ p.ket,.ket{max-width:78ch;line-height:1.6}
 
  <section class="view sembunyi" id="view-profil"><div class="wrap">
   <h1 class="judul">Profil dan Data Master</h1>
-  <p class="sub">Isi data sekolah, siswa, dan guru sekali di halaman ini, lalu alat dalam paket Anda memakai salinannya. Salinan yang belum Anda ubah di dalam alat ikut berubah saat data di sini diperbaiki. Salinan yang sudah Anda ubah sendiri tidak ditimpa: bedanya muncul di bagian 4, Anda yang memilih mau mengikuti data di halaman ini atau tetap memakai isian di alat.</p>
+  <p class="sub">Isi nama sekolah, siswa, dan guru sekali di halaman ini. Alat dalam paket Anda memakai nama itu. Bila nama di halaman ini diperbaiki, nama di alat ikut berubah, kecuali nama yang sudah Anda ubah sendiri di alat itu. Nama yang berbeda muncul di bagian 4, dan Anda memilih mau mengikuti halaman ini atau tetap memakai isian di alat.</p>
   <div class="kunci sembunyi" id="kunciProfil">Data di halaman ini hanya bisa diubah sesudah aplikasi aktif. <a href="#/aktivasi">Aktifkan aplikasi</a> untuk mengisi data sekolah, mengimpor daftar siswa dan guru, dan membuat file cadangan.</div>
 
   <section class="blok"><h3>1. Data sekolah</h3>
@@ -474,9 +475,9 @@ p.ket,.ket{max-width:78ch;line-height:1.6}
    <fieldset id="fsRombel"><div class="form" id="rombelFields"></div></fieldset>
   </section>
 
-  <section class="blok"><h3>4. Beda isi alat dengan data di halaman ini</h3>
-   <p class="ket">Salinan yang belum Anda ubah di dalam alat mengikuti perubahan data di halaman ini. Salinan yang sudah Anda ubah sendiri dan siswa yang pindah kelas muncul di sini. Lihat bedanya, lalu pilih mengikuti data di halaman ini atau tetap memakai isian di alat.</p>
-   <div class="kunci sembunyi" id="kunciSamakan">Pemeriksaan beda data terbuka sesudah aplikasi aktif. <a href="#/aktivasi">Aktifkan aplikasi</a>.</div>
+  <section class="blok"><h3>4. Nama di alat yang berbeda dari halaman ini</h3>
+   <p class="ket">Nama yang belum Anda ubah di alat mengikuti perubahan di halaman ini. Nama yang sudah Anda ubah sendiri, dan siswa yang pindah kelas, muncul di sini. Periksa bedanya, lalu pilih mengikuti halaman ini atau tetap memakai isian di alat.</p>
+   <div class="kunci sembunyi" id="kunciSamakan">Pemeriksaan nama yang berbeda terbuka sesudah aplikasi aktif. <a href="#/aktivasi">Aktifkan aplikasi</a>.</div>
    <fieldset id="fsSamakan"><div id="samakanIsi"></div>
    <p class="pesan" id="pesanSamakan" role="status" aria-live="polite"></p></fieldset>
   </section>
@@ -497,7 +498,7 @@ p.ket,.ket{max-width:78ch;line-height:1.6}
  <section class="view sembunyi" id="view-aktivasi"><div class="wrap">
   <h1 class="judul">Aktivasi aplikasi</h1>
   <p class="sub">Pilih paket dari <b>pekerjaan</b> Anda. Guru dan wali kelas memakai <b>Paket Guru</b>: 4 alat kelas (Perangkat Pembelajaran, Absensi, Wali Kelas, Tabungan Siswa) untuk 2 perangkat terdaftar. Pekerjaan TU, bendahara, kepala sekolah, waka, perpustakaan, laboratorium, dan sarpras, termasuk bila Anda merangkap jabatan itu, memakai <b>Paket Sekolah</b>: 11 alat untuk 5 perangkat terdaftar. Sekolah yang sedang menyiapkan akreditasi memakai <b>Paket Akreditasi</b>: semua isi Paket Sekolah ditambah modul akreditasi, untuk 5 perangkat terdaftar. Aktivasi cukup sekali per perangkat dengan kode aktivasi dari penjual. Sesudah aktif, aplikasi bisa dipakai tanpa internet dan nama lisensi tampil di bagian atas aplikasi. Data tiap perangkat tersimpan sendiri dan tidak berpindah sendiri ke perangkat lain. Untuk pindah data, buat file cadangan lalu pulihkan dari file cadangan itu di perangkat tujuan.</p>
-  <div class="note">Pembeli menerima <b>aplikasi Windows</b> dan <b>versi browser sebagai cadangan</b>. Keduanya menyimpan data sendiri-sendiri, jadi pakai satu saja di tiap perangkat supaya datanya tidak terpisah. Naik paket dihitung dari harga yang sudah Anda bayar untuk satu lisensi itu. Ke Paket Sekolah Rp600.000: dari Paket Guru promo Rp300.000 tambah Rp300.000, dari Paket Guru Rp399.000 tambah Rp201.000. Ke Paket Akreditasi Rp699.000: dari Paket Guru promo tambah Rp399.000, dari Paket Guru Rp399.000 tambah Rp300.000, dari Paket Sekolah tambah Rp99.000. Total yang Anda bayar tidak lebih dari harga paket tujuan. Pembayaran dari beberapa lisensi tidak bisa digabung. Modul akreditasi adalah alat bantu menyiapkan dan memetakan bukti. Modul ini bukan janji lolos atau peringkat, tidak mengisi atau mengunggah Sispena, dan penyusun DKA masih mode draf internal karena redaksi indikator belum dikunci dari Panduan Penjelasan resmi.</div>
+  <div class="note">Pembeli menerima <b>aplikasi Windows</b> dan <b>versi browser sebagai cadangan</b>. Keduanya menyimpan data sendiri-sendiri, jadi pakai satu saja di tiap perangkat supaya datanya tidak terpisah. Naik paket bayar selisihnya saja, dihitung dari yang sudah dibayar untuk satu lisensi ke harga paket tujuan yang berlaku saat naik. Saat promo: Guru ke Sekolah tambah Rp300.000, Guru ke Akreditasi tambah Rp399.000, Sekolah ke Akreditasi tambah Rp99.000. Sesudah promo: Guru Rp399.000 ke Sekolah Rp799.000 tambah Rp400.000, ke Akreditasi Rp949.000 tambah Rp550.000; Sekolah Rp799.000 ke Akreditasi tambah Rp150.000. Bila membeli saat promo lalu naik sesudah promo, tambahannya adalah harga tujuan saat naik dikurangi yang sudah dibayar. Total tidak melebihi harga tujuan yang berlaku saat naik; pembayaran beberapa lisensi tidak bisa digabung. Modul akreditasi adalah alat bantu menyiapkan dan memetakan bukti. Modul ini bukan janji lolos atau peringkat, tidak mengisi atau mengunggah Sispena, dan penyusun DKA masih draf karena redaksi indikatornya belum dikunci dari panduan resmi, jadi periksa isinya sebelum dipakai.</div>
   <section class="blok">
    
    <p id="aktivasiStatus"></p>
@@ -1904,7 +1905,7 @@ var META = [
  {slug:"absensi",label:"Absensi",desc:"Kehadiran siswa dan guru, rekap sakit, izin, dan alpa, jurnal kelas, dan surat izin.",kunci:["absensi.v2.data"]},
  {slug:"administrasi-tu",label:"Administrasi TU",desc:"Buku induk siswa, mutasi masuk dan keluar, agenda surat masuk dan keluar, dan nomor surat berikutnya.",kunci:["administrasi-tu.v1.data"]},
  {slug:"waka-kurikulum",label:"Waka Kurikulum",desc:"Pembagian tugas mengajar, beban JP per guru, SK pembagian tugas, jadwal pelajaran.",kunci:["wakaKurikulum.v1.data","wakaKurikulum.v1.profile"]},
- {slug:"kepala-sekolah",label:"Kepala Sekolah",desc:"RKJM dan RKT, supervisi guru, Daftar Bukti Kerja Kepsek (dasar), dan notulen rapat.",kunci:["kepala-sekolah.v1.data"]},
+ {slug:"kepala-sekolah",label:"Kepala Sekolah",desc:"RKJM dan RKT, supervisi guru, Daftar Bukti Kerja Kepala Sekolah, dan notulen rapat.",kunci:["kepala-sekolah.v1.data"]},
  {slug:"wali-kelas",label:"Wali Kelas",desc:"Daftar murid, nilai per mapel, kehadiran, catatan wali kelas, leger dan rapor ringkas.",kunci:["wali-kelas.v1.data","wali-kelas.v1.profile"]},
  {slug:"perpustakaan",label:"Perpustakaan",desc:"Katalog judul dan eksemplar, anggota, sirkulasi pinjam/kembali, denda keterlambatan.",kunci:["perpustakaan.v1.data"]},
  {slug:"laboratorium",label:"Laboratorium",desc:"Inventaris alat dan bahan, peminjaman, jadwal praktikum, jurnal lab.",kunci:["laboratorium.v1.data"]},
@@ -1994,7 +1995,7 @@ function tautanUpgradeAkreditasiWa(){
     namaPaketLisensi()+(gateNama?" (lisensi: "+gateNama+")":"")+
     " dan mau naik ke Paket Akreditasi untuk membuka modul akreditasi. "+
     "Mohon hitungkan tambahan bayar dari harga yang sudah saya bayar "+
-    "untuk lisensi ini (total tidak lebih dari Rp699.000). Sesudah "+
+    "untuk lisensi ini (total tidak lebih dari harga Paket Akreditasi yang berlaku saat naik). Sesudah "+
     "saya membayar, mohon buatkan kode aktivasi Paket Akreditasi "+
     "untuk ID instalasi perangkat ini.";
   return "https://wa.me/6287787255806?text="+encodeURIComponent(teks);
@@ -2006,27 +2007,29 @@ function kartuPaketHtml(){
   return '<div class="paket-app">'+
   '<article><h3>Paket Guru</h3>'+
   '<p class="untuk">Guru dan wali kelas</p>'+
-  '<div class="harga-besar">Rp300.000<small>sekali bayar, harga promo</small></div>'+
+  '<div class="harga-besar"><span class="coret">Rp399.000</span>Rp300.000<small>sekali bayar, promo s.d. 31 Januari 2027</small></div>'+
   '<ul><li>4 alat kelas: Perangkat Pembelajaran, Absensi, Wali Kelas, Tabungan Siswa</li>'+
   '<li>2 perangkat terdaftar</li><li>Lisensi atas nama Anda</li>'+
   '<li class="tidak">Alat TU, Dana BOS, Sarpras, Waka, Kepala Sekolah, Perpustakaan, Laboratorium tidak termasuk</li></ul>'+
-  '<a class="btn utama" href="https://wa.me/6287787255806?text=Halo%20Siswa%20Telatan%2C%20saya%20mau%20beli%20DewantoroLABS%20Paket%20Guru%20Rp300.000%20%28promo%2C%204%20alat%20kelas%2C%202%20perangkat%20terdaftar%29.%20Nama%20lisensi%3A%20...%20Mohon%20info%20cara%20membayar%20dan%20menerima%20aplikasinya." target="_blank" rel="noopener">Beli Paket Guru Rp300.000 via WhatsApp</a>'+
-  '<p class="catatan-promo">Promo 20 pembeli pertama atau sampai 31 Januari 2027, mana yang lebih dulu. Sesudah promo Rp399.000.</p></article>'+
+  '<a class="btn utama" href="https://wa.me/6287787255806?text=Halo%20Siswa%20Telatan%2C%20saya%20mau%20beli%20DewantoroLABS%20Paket%20Guru%20Rp300.000%20%28promo%20s.d.%2031%20Januari%202027%2C%20normal%20Rp399.000%2C%204%20alat%20kelas%2C%202%20perangkat%29.%20Nama%20lisensi%3A%20...%20Mohon%20info%20cara%20membayar%20dan%20menerima%20aplikasinya." target="_blank" rel="noopener">Beli Paket Guru Rp300.000 via WhatsApp</a>'+
+  '<p class="catatan-promo">Sesudah 31 Januari 2027 harga normalnya Rp399.000.</p></article>'+
   '<article class="utama"><span class="lencana">Untuk satu sekolah</span><h3>Paket Sekolah</h3>'+
   '<p class="untuk">TU, bendahara, kepala sekolah, waka, perpustakaan, laboratorium, sarpras, termasuk guru yang merangkap</p>'+
-  '<div class="harga-besar">Rp600.000<small>sekali bayar</small></div>'+
+  '<div class="harga-besar"><span class="coret">Rp799.000</span>Rp600.000<small>sekali bayar, promo s.d. 31 Januari 2027</small></div>'+
   '<ul><li>11 alat, termasuk 4 alat Paket Guru</li>'+
   '<li>5 perangkat terdaftar</li><li>Lisensi atas nama sekolah</li>'+
   '<li>Penjual menemani mulai memakai aplikasi 30 menit</li></ul>'+
-  '<a class="btn utama" href="https://wa.me/6287787255806?text=Halo%20Siswa%20Telatan%2C%20saya%20mau%20beli%20DewantoroLABS%20Paket%20Sekolah%20Rp600.000%20%2811%20alat%2C%205%20perangkat%20terdaftar%20untuk%20satu%20sekolah%29.%20Nama%20sekolah%2Flisensi%3A%20...%20Mohon%20info%20cara%20membayar%20dan%20menerima%20aplikasinya." target="_blank" rel="noopener">Beli Paket Sekolah Rp600.000 via WhatsApp</a></article>'+
+  '<a class="btn utama" href="https://wa.me/6287787255806?text=Halo%20Siswa%20Telatan%2C%20saya%20mau%20beli%20DewantoroLABS%20Paket%20Sekolah%20Rp600.000%20%28promo%20s.d.%2031%20Januari%202027%2C%20normal%20Rp799.000%2C%2011%20alat%2C%205%20perangkat%20untuk%20satu%20sekolah%29.%20Nama%20sekolah%2Flisensi%3A%20...%20Mohon%20info%20cara%20membayar%20dan%20menerima%20aplikasinya." target="_blank" rel="noopener">Beli Paket Sekolah Rp600.000 via WhatsApp</a>'+
+  '<p class="catatan-promo">Sesudah 31 Januari 2027 harga normalnya Rp799.000.</p></article>'+
   '<article><h3>Paket Akreditasi</h3>'+
   '<p class="untuk">Sekolah yang sedang menyiapkan akreditasi</p>'+
-  '<div class="harga-besar">Rp699.000<small>sekali bayar</small></div>'+
+  '<div class="harga-besar"><span class="coret">Rp949.000</span>Rp699.000<small>sekali bayar, promo s.d. 31 Januari 2027</small></div>'+
   '<ul><li>Semua isi Paket Sekolah</li>'+
-  '<li>Modul akreditasi enam layar</li>'+
+  '<li>Modul akreditasi: bukti terkumpul dari pekerjaan harian, DKA tidak mulai dari kertas kosong</li>'+
+  '<li>Asesor datang, bukti ketemu dalam hitungan detik per butir</li>'+
   '<li>5 perangkat terdaftar</li><li>Lisensi atas nama sekolah</li></ul>'+
-  '<a class="btn utama" href="https://wa.me/6287787255806?text=Halo%20Siswa%20Telatan%2C%20saya%20mau%20beli%20DewantoroLABS%20Paket%20Akreditasi%20Rp699.000%20sekali%20bayar%20%28semua%20isi%20Paket%20Sekolah%20ditambah%20modul%20akreditasi%2C%205%20perangkat%20terdaftar%20untuk%20satu%20sekolah%29.%20Saya%20paham%20modul%20ini%20alat%20bantu%20menyiapkan%20bukti%2C%20bukan%20janji%20lolos%20atau%20peringkat%2C%20tidak%20mengisi%20atau%20mengunggah%20Sispena%2C%20dan%20penyusun%20DKA%20masih%20mode%20draf%20internal.%20Nama%20sekolah%2Flisensi%3A%20...%20Mohon%20kirim%20invoice%20dan%20info%20cara%20membayar%20serta%20menerima%20aplikasinya." target="_blank" rel="noopener">Beli Paket Akreditasi Rp699.000 via WhatsApp</a>'+
-  '<p class="catatan-promo">Modul akreditasi alat bantu menyiapkan bukti, bukan janji lolos atau peringkat. Tidak mengisi atau mengunggah Sispena, penyusun DKA masih mode draf internal.</p></article>'+
+  '<a class="btn utama" href="https://wa.me/6287787255806?text=Halo%20Siswa%20Telatan%2C%20saya%20mau%20beli%20DewantoroLABS%20Paket%20Akreditasi%20Rp699.000%20sekali%20bayar%20%28promo%20s.d.%2031%20Januari%202027%2C%20normal%20Rp949.000%2C%20semua%20isi%20Paket%20Sekolah%20ditambah%20modul%20akreditasi%2C%205%20perangkat%20untuk%20satu%20sekolah%29.%20Saya%20paham%20modul%20ini%20alat%20bantu%20menyiapkan%20bukti%2C%20bukan%20janji%20lolos%20atau%20peringkat%2C%20tidak%20mengisi%20atau%20mengunggah%20Sispena%2C%20dan%20penyusun%20DKA%20masih%20draf.%20Nama%20sekolah%2Flisensi%3A%20...%20Mohon%20kirim%20invoice%20dan%20info%20cara%20membayar%20serta%20menerima%20aplikasinya." target="_blank" rel="noopener">Beli Paket Akreditasi Rp699.000 via WhatsApp</a>'+
+  '<p class="catatan-promo">Modul akreditasi alat bantu menyiapkan bukti, bukan janji lolos atau peringkat. Tidak mengisi atau mengunggah Sispena, penyusun DKA masih draf, periksa sebelum dipakai.</p></article>'+
   '</div>';
 }
 function gambarTerkunci(slug){
@@ -2044,12 +2047,12 @@ function gambarTerkunci(slug){
     "<div><b>Paket Sekolah</b><p>11 alat untuk 5 perangkat "+
     "terdaftar, termasuk alat ini dan 4 alat Paket Guru.</p>"+
     '<p class="harga-besar" style="margin-top:8px">Rp600.000</p>'+
-    "<p>sekali bayar, tambahan dihitung dari yang sudah Anda bayar</p></div></div>"+
+    "<p>sekali bayar harga promo s.d. 31 Januari 2027 (normal Rp799.000), tambahan dihitung dari yang sudah Anda bayar</p></div></div>"+
     "<p class=\"ket\">Data alat ini yang mungkin sudah tersimpan di "+
     "perangkat ini, misalnya dari file cadangan, tidak dihapus dan "+
     "tidak diubah. Sesudah naik paket dan mengaktifkan kode barunya, "+
     "alat ini terbuka dengan data itu. Total bayar tidak lebih dari "+
-    "Rp600.000, penjual menghitung jumlah pastinya di WhatsApp.</p>"+
+    "harga Paket Sekolah yang berlaku saat naik, penjual menghitung jumlah pastinya di WhatsApp.</p>"+
     "<div class=\"aksi\"><a class=\"btn utama\" href=\""+
     esc(tautanUpgradeWa(slug))+
     "\" target=\"_blank\" rel=\"noopener\">Naik ke Paket Sekolah via WhatsApp</a>"+
@@ -2176,34 +2179,34 @@ function akrWaBeli(){
   if(aktif&&gatePaket==="sekolah"){
     teks="Halo Siswa Telatan, saya memakai DewantoroLABS Paket Sekolah"+
       (gateNama?" (lisensi: "+gateNama+")":"")+
-      " dan mau naik ke Paket Akreditasi Rp699.000. Tambahan bayar "+
-      "dari yang sudah saya bayar seharusnya Rp99.000, total "+
-      "Rp699.000. Saya paham modul ini alat bantu menyiapkan bukti, "+
+      " dan mau naik ke Paket Akreditasi. Mohon hitungkan tambahan bayar "+
+      "dari yang sudah saya bayar untuk lisensi ini ke harga Paket "+
+      "Akreditasi yang berlaku saat naik (promo Rp699.000 tambah Rp99.000, "+
+      "normal Rp949.000 tambah Rp150.000). Saya paham modul ini alat bantu menyiapkan bukti, "+
       "bukan janji lolos atau peringkat, tidak mengisi atau "+
-      "mengunggah Sispena, dan penyusun DKA masih mode draf internal. "+
+      "mengunggah Sispena, dan penyusun DKA masih draf. "+
       "Mohon kirim invoice tambahannya. Sesudah saya membayar, mohon "+
       "buatkan kode aktivasi Paket Akreditasi untuk ID instalasi "+
       "perangkat ini.";
   }else if(aktif&&gatePaket==="guru"){
     teks="Halo Siswa Telatan, saya memakai DewantoroLABS Paket Guru"+
       (gateNama?" (lisensi: "+gateNama+")":"")+
-      " dan mau naik ke Paket Akreditasi Rp699.000. Mohon hitungkan "+
+      " dan mau naik ke Paket Akreditasi. Mohon hitungkan "+
       "tambahan bayar dari harga Paket Guru yang sudah saya bayar "+
-      "untuk lisensi ini: dari promo Rp300.000 tambah Rp399.000, "+
-      "dari Rp399.000 tambah Rp300.000, total tidak lebih dari "+
-      "Rp699.000. Saya paham modul ini alat bantu menyiapkan bukti, "+
+      "untuk lisensi ini ke harga Paket Akreditasi yang berlaku saat naik "+
+      "(promo Rp699.000, normal Rp949.000). Saya paham modul ini alat bantu menyiapkan bukti, "+
       "bukan janji lolos atau peringkat, tidak mengisi atau "+
-      "mengunggah Sispena, dan penyusun DKA masih mode draf internal. "+
+      "mengunggah Sispena, dan penyusun DKA masih draf. "+
       "Mohon kirim invoice tambahannya. Sesudah saya membayar, mohon "+
       "buatkan kode aktivasi Paket Akreditasi untuk ID instalasi "+
       "perangkat ini.";
   }else{
     teks="Halo Siswa Telatan, saya mau beli DewantoroLABS Paket "+
-      "Akreditasi Rp699.000 sekali bayar (semua isi Paket Sekolah "+
-      "ditambah modul akreditasi, 5 perangkat terdaftar untuk satu "+
+      "Akreditasi Rp699.000 sekali bayar (promo s.d. 31 Januari 2027, normal Rp949.000, semua isi Paket Sekolah "+
+      "ditambah modul akreditasi, 5 perangkat untuk satu "+
       "sekolah). Saya paham modul ini alat bantu menyiapkan bukti, "+
       "bukan janji lolos atau peringkat, tidak mengisi atau "+
-      "mengunggah Sispena, dan penyusun DKA masih mode draf internal. "+
+      "mengunggah Sispena, dan penyusun DKA masih draf. "+
       "Nama sekolah/lisensi: ... Mohon kirim invoice dan info cara "+
       "membayar serta menerima aplikasinya.";
   }
@@ -2325,30 +2328,31 @@ function gambarAkreditasiTerkunci(elTarget){
   var jalanDasar=(!aktif||gatePaket==="sekolah"||gatePaket==="akreditasi"||
       gateCakupan==="semua")
     ?'<a class="btn" href="#/kepala-sekolah">Buka Daftar Bukti Kerja '+
-      'Kepsek (dasar)</a>':"";
+      'Kepala Sekolah</a>':"";
   el.innerHTML=akrKepala("Akreditasi",
     '<span class="tag paket">Paket Akreditasi</span>')+
     '<section class="terkunci-hero"><h3>Modul Akreditasi '+
     (demo?"belum bisa dicoba di demo ini":
      aktif?"belum termasuk paket Anda":"terbuka sesudah aktivasi")+'</h3>'+
-    '<p class="harga-besar">Rp699.000</p>'+
-    '<p class="ket">sekali bayar, semua isi Paket Sekolah ditambah '+
-    'modul akreditasi untuk 5 perangkat terdaftar.</p>'+
+    '<p class="harga-besar"><span class="coret">Rp949.000</span>Rp699.000</p>'+
+    '<p class="ket">sekali bayar harga promo s.d. 31 Januari 2027 (normal Rp949.000), semua isi Paket Sekolah ditambah '+
+    'modul akreditasi untuk 5 laptop atau HP.</p>'+
     '<div class="paket-app" style="grid-template-columns:1fr;margin:0 0 14px"><article><ul style="margin:0">'+
-    '<li>Kesiapan dan Indeks Bukti</li><li>Penyusun DKA (mode draf internal)</li>'+
-    '<li>Dokumen Utama dan Iklim</li><li>Visitasi dan Ekspor</li><li>SPMI Tahunan</li>'+
+    '<li>Bukti terkumpul dari pekerjaan harian di 5 alat, Anda periksa lalu masukkan per butir</li>'+
+    '<li>DKA tidak mulai dari kertas kosong: draf tersusun dari bukti yang sudah terpetakan</li>'+
+    '<li>Asesor datang, bukti ketemu dalam hitungan detik: cari per butir, terlihat yang sudah ada dan yang belum</li>'+
     '</ul></article></div>'+
-    '<p class="ket">Modul ini alat bantu menyiapkan dan memetakan bukti ke 14 butir. '+
+    '<p class="ket">Bukti terkumpul dari pekerjaan harian Anda: catatan di Dana BOS, Kepala Sekolah, Perangkat Pembelajaran, Waka Kurikulum, dan Sarpras ditarik menjadi calon bukti per butir, Anda memeriksanya lalu memasukkannya, jadi tidak mulai dari folder kosong. DKA tidak mulai dari kertas kosong: drafnya tersusun dari bukti yang sudah terpetakan, tugas Anda memeriksa dan mengubahnya, bukan menulis dari nol. Asesor datang, bukti ketemu dalam hitungan detik: cari per butir, langsung terlihat mana yang sudah ada buktinya, mana yang belum, dan siapa penanggung jawabnya. Ini alat bantu menyiapkan bukti, bukan janji lolos atau peringkat, dan tidak mengisi Sispena. '+
     'Modul ini bukan janji lolos atau peringkat, tidak mengisi atau '+
     'mengunggah Sispena atas nama sekolah, dan tidak memberi skor. '+
-    'Penyusun DKA masih mode draf internal karena redaksi indikator '+
-    'belum dikunci dari Panduan Penjelasan resmi, jadi teks DKA '+
+    'Penyusun DKA masih draf karena redaksi indikatornya '+
+    'belum dikunci dari panduan resmi, jadi teks DKA '+
     'berlabel DRAFT dan salin final untuk Sispena masih terkunci.</p>'+
-    '<p class="ket">Naik paket dihitung dari yang sudah Anda bayar '+
-    'untuk satu lisensi: dari Paket Guru promo Rp300.000 tambah '+
-    'Rp399.000, dari Paket Guru Rp399.000 tambah Rp300.000, dari '+
-    'Paket Sekolah Rp600.000 tambah Rp99.000. Totalnya tidak lebih '+
-    'dari Rp699.000. Lisensi lama bercakupan semua 11 alat tetap '+
+    '<p class="ket">Naik paket bayar selisihnya saja, dihitung dari yang sudah Anda bayar '+
+    'untuk satu lisensi ke harga Paket Akreditasi yang berlaku saat naik. '+
+    'Saat promo: dari Guru tambah Rp399.000, dari Sekolah tambah Rp99.000. '+
+    'Sesudah promo: dari Guru normal tambah Rp550.000, dari Sekolah normal tambah Rp150.000. '+
+    'Lisensi lama bercakupan semua 11 alat tetap '+
     'membuka 11 alat itu, tetapi tidak otomatis termasuk modul '+
     'akreditasi.</p>'+
     (aktif?'<p class="ket">Paket Anda sekarang: <b>'+esc(namaPaketLisensi())+
@@ -2362,9 +2366,9 @@ function gambarAkreditasiTerkunci(elTarget){
       'membuka alat sesuai paket Anda. Data akreditasi yang mungkin sudah '+
       'tersimpan di perangkat ini tetap tersimpan dan tidak ditampilkan '+
       'sebelum aktivasi.</p>')+
-    '<p class="ket">Daftar Bukti Kerja Kepsek (dasar) di alat Kepala '+
+    '<p class="ket">Daftar Bukti Kerja Kepala Sekolah di alat Kepala '+
     'Sekolah termasuk Paket Sekolah dan tetap bisa dipakai tanpa '+
-    'modul ini. Modul Akreditasi tidak menggantikan daftar dasar itu.</p>'+
+    'modul ini. Modul Akreditasi tidak menggantikan daftar itu.</p>'+
     (function(){var o=bacaJSON(K_AKR),n=0;
       if(o&&o.dka&&typeof o.dka==="object")n=Object.keys(o.dka).filter(
         function(k){var x=o.dka[k];return x&&((x.ruas&&Object.keys(x.ruas)
@@ -2667,7 +2671,7 @@ function gambarAkreditasiIndeks(){
     html+='<section class="blok"><h3>Periksa bukti dari alat sebelum dimasukkan</h3>'+
       '<p class="ket">Bukti di bawah belum masuk Indeks Bukti. Periksa '+
       'nama, tanggal, dan butir tautannya. Bukti yang dilewati disebut '+
-      'alasannya. Pada versi uji ini, bukti yang ditarik otomatis hanya '+
+      'alasannya. Bukti yang diambil dari alat lain hanya '+
       'berasal dari Dana BOS, Kepala Sekolah, Perangkat Pembelajaran, '+
       'Waka Kurikulum, dan Sarpras. Bukti dari tempat lain catat sendiri '+
       'di formulir Catat bukti lain.</p>';
@@ -6749,7 +6753,7 @@ var KEPALA_ALAT={
  "absensi":{hasil:"Kehadiran siswa dan guru dicatat harian. Rekap sakit, izin, dan alpa dihitung dari catatan itu.",tombol:"Isi kehadiran hari ini"},
  "administrasi-tu":{hasil:"Surat keluar, agenda surat, buku induk siswa, dan mutasi siswa dicatat di satu alat.",tombol:"Buat surat"},
  "waka-kurikulum":{hasil:"Pembagian tugas mengajar dan beban jam guru disusun sebelum SK dicetak. Periksa bentrok jadwal pada daftar yang ditampilkan.",tombol:"Atur pembagian tugas"},
- "kepala-sekolah":{hasil:"Rencana kerja sekolah, catatan supervisi guru, dan Daftar Bukti Kerja Kepsek (dasar) dalam satu alat.",tombol:"Catat supervisi"},
+ "kepala-sekolah":{hasil:"Rencana kerja sekolah, catatan supervisi guru, dan Daftar Bukti Kerja Kepala Sekolah dalam satu alat.",tombol:"Catat supervisi"},
  "wali-kelas":{hasil:"Nilai, kehadiran, dan catatan siswa satu rombel dicatat di sini. Leger kelas dihitung dari nilai yang Anda masukkan.",tombol:"Catat nilai"},
  "perpustakaan":{hasil:"Katalog buku, anggota, dan peminjaman dicatat dengan tanggal jatuh tempo. Denda dihitung dari keterlambatan yang tercatat.",tombol:"Catat peminjaman"},
  "laboratorium":{hasil:"Alat dan bahan laboratorium, peminjaman, dan jadwal praktikum dicatat di satu daftar.",tombol:"Catat peminjaman alat"},
@@ -8959,12 +8963,12 @@ function mulaiDariKosong(pesanEl){
 /* --- tulis ulang teks shell yang menghadap pembeli --- */
 function tulisUlangTeks(){
   var note=$("noteDemo");
-  if(note)note.innerHTML="<b>Belum aktif, hanya bisa melihat.</b> Data belum bisa diubah, diimpor, atau dicetak tanpa watermark. Aktivasi cukup sekali per perangkat.<div class=\"banding-paket tiga\"><div><b>Paket Guru</b><p>Rp300.000 promo, 4 alat kelas, 2 perangkat</p></div><div><b>Paket Sekolah</b><p>Rp600.000, 11 alat, 5 perangkat</p></div><div><b>Paket Akreditasi</b><p>Rp699.000, isi Paket Sekolah + modul akreditasi, 5 perangkat</p></div></div><div class=\"aksi\"><a class=\"btn utama\" href=\"#/aktivasi\">Aktifkan aplikasi</a><a class=\"btn\" href=\"#/aktivasi\">Lihat paket dan harga</a></div>";
+  if(note)note.innerHTML="<b>Aplikasi ini belum aktif.</b> Alat bisa dibuka untuk dilihat, tapi data belum bisa diubah, diimpor, atau dicetak tanpa tulisan DEMO. Harga sekali bayar, promo s.d. 31 Januari 2027: Paket Guru Rp300.000 (normal Rp399.000), Paket Sekolah Rp600.000 (normal Rp799.000), Paket Akreditasi Rp699.000 (normal Rp949.000).<div class=\"aksi\"><a class=\"btn utama\" href=\"#/aktivasi\">Aktifkan aplikasi</a><a class=\"btn\" href=\"#/aktivasi\">Lihat paket dan harga</a></div>";
   var kunci={
     kunciProfil:"Data di halaman ini hanya bisa diubah sesudah aplikasi aktif. <a href=\"#/aktivasi\">Aktifkan aplikasi</a> untuk mengisi data sekolah, mengimpor daftar siswa dan guru, dan membuat file cadangan.",
     kunciImpor:"Impor daftar siswa dan guru terbuka sesudah aplikasi aktif. <a href=\"#/aktivasi\">Aktifkan aplikasi</a>.",
     kunciBackup:"Membuat file cadangan dan pulihkan dari file cadangan terbuka sesudah aplikasi aktif. <a href=\"#/aktivasi\">Aktifkan aplikasi</a>.",
-    kunciSamakan:"Pemeriksaan beda data terbuka sesudah aplikasi aktif. <a href=\"#/aktivasi\">Aktifkan aplikasi</a>."
+    kunciSamakan:"Pemeriksaan nama yang berbeda terbuka sesudah aplikasi aktif. <a href=\"#/aktivasi\">Aktifkan aplikasi</a>."
   };
   Object.keys(kunci).forEach(function(id){var el=$(id);if(el)el.innerHTML=kunci[id]});
 
@@ -9004,7 +9008,7 @@ function tulisUlangTeks(){
        "<span class=\"pesan\" id=\"pesanAktivasi\" aria-live=\"polite\"></span></div>"+
        "<div class=\"aksi sembunyi\" id=\"aksiBerandaAktivasi\"><a class=\"btn utama\" id=\"btnBerandaAktivasi\" href=\"#/beranda\" style=\"font-size:17px;padding:14px 26px\">Buka Beranda untuk mulai</a></div></section>"+
       "<section class=\"blok aktivasi-kartu\"><h3>Naik paket, bayar selisihnya saja</h3>"+
-      "<p class=\"ket\">Naik paket dihitung dari harga yang sudah dibayar untuk satu lisensi ini. Ke Paket Sekolah Rp600.000: dari Paket Guru promo Rp300.000 tambah Rp300.000, dari Paket Guru Rp399.000 tambah Rp201.000. Ke Paket Akreditasi Rp699.000: dari Paket Guru promo tambah Rp399.000, dari Paket Guru Rp399.000 tambah Rp300.000, dari Paket Sekolah tambah Rp99.000. Total tidak lebih dari harga paket tujuan, pembayaran beberapa lisensi tidak bisa digabung. Kode paket baru ditempel di kotak langkah 2 di perangkat yang sama.</p>"+
+      "<p class=\"ket\">Naik paket bayar selisihnya saja, dihitung dari yang sudah dibayar untuk satu lisensi ke harga paket tujuan yang berlaku saat naik. Saat promo: Guru ke Sekolah tambah Rp300.000, Guru ke Akreditasi tambah Rp399.000, Sekolah ke Akreditasi tambah Rp99.000. Sesudah promo: Guru Rp399.000 ke Sekolah Rp799.000 tambah Rp400.000, ke Akreditasi Rp949.000 tambah Rp550.000; Sekolah Rp799.000 ke Akreditasi tambah Rp150.000. Bila membeli saat promo lalu naik sesudah promo, tambahannya adalah harga tujuan saat naik dikurangi yang sudah dibayar. Total tidak melebihi harga tujuan yang berlaku saat naik; pembayaran beberapa lisensi tidak bisa digabung. Kode paket baru ditempel di kotak langkah 2 di perangkat yang sama.</p>"+
       "<div class=\"aksi\" id=\"aksiNaikPaket\"></div></section>"+
       "<p class=\"ket\">Simpan file aplikasi ini di tempat tetap dan selalu buka file yang sama di browser yang sama. Jangan pakai mode privat dan jangan hapus data situs, karena ID instalasi bisa berubah. Paket Guru untuk 2 perangkat terdaftar, Paket Sekolah untuk 5 perangkat terdaftar. <b>Satu kode hanya berlaku untuk satu ID instalasi</b> dan ditolak di perangkat lain. Perangkat lain harus mengirim ID instalasinya sendiri dan menerima kode aktivasinya sendiri, selama jumlah perangkat terdaftar belum penuh.</p>"+
      "</div>"+
