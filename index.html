@@ -450,6 +450,110 @@ header .logo-slot svg g:last-of-type{fill:#fff}
  button:active,.btn:active{transform:scale(.98)}
 }
 ::selection{background:#fbeadd;color:#03382a}
+
+/* ===== MEJA LAYANAN x JALUR SEMESTER (17 Des 2026) =====
+   Gabungan CowAgent Jalur Semester + ChatGPT Meja Layanan.
+   Sidebar permanen dibuang: meja layanan di atas, satu pekerjaan
+   utama + antrean di beranda, direktori baris register bernomor
+   tahap, paket tabel penawaran. Garis + ruang, bukan kartu. */
+:root{--kertas:#f3f4ee;--bg:#f3f4ee;--line:#d9ddd0;--garis:#d9ddd0;--stabilo:#d8f24a;--serif:"Iowan Old Style","Palatino Linotype","Book Antiqua",Georgia,serif}
+body{background:var(--kertas)}
+header{background:#fff;color:var(--tinta);border-bottom:2px solid var(--tinta);padding-top:calc(8px + var(--aman-atas));padding-bottom:8px}
+header .merek-nama{font-family:var(--serif);font-size:23px;font-weight:700;letter-spacing:-.01em}
+.merek-sub{color:var(--tinta-2);text-transform:uppercase;letter-spacing:.14em;font-size:10.5px;font-weight:700}
+header .logo-slot svg g:first-of-type{fill:#04513a}
+header .logo-slot svg g:last-of-type{fill:#fff}
+#btnMenu{background:var(--tinta);color:#fff;border:0;border-radius:2px;font-weight:700;min-height:48px;padding:8px 18px}
+#statusLisensi{background:var(--stabilo);color:#243000;border:1.5px solid var(--tinta);border-radius:2px;font-weight:800}
+.wrap{max-width:1180px;padding:0 4px}
+.judul,.sapaan{font-family:var(--serif);letter-spacing:-.015em}
+.sapaan{font-size:clamp(30px,4.5vw,46px);line-height:1.08;margin:6px 0 4px}
+.konteks-hari{text-transform:uppercase;letter-spacing:.12em;font-size:12px;font-weight:700;color:var(--tinta-2)}
+.hari-judul,.kerja-judul{font-size:13px;text-transform:uppercase;letter-spacing:.16em;border-bottom:2px solid var(--tinta);padding-bottom:6px;display:flex;justify-content:space-between;align-items:baseline}
+.hari-judul a,.kerja-judul a{letter-spacing:0;text-transform:none;font-size:14px}
+/* Jalur semester: spine tahap */
+.jalur{display:flex;list-style:none;margin:18px 0 6px;padding:0;border-top:2px solid var(--tinta)}
+.jalur li{flex:1;min-width:0}
+.jalur a{display:block;padding:10px 10px 12px 0;text-decoration:none;color:var(--tinta);border-top:6px solid transparent;margin-top:-2px;min-height:64px}
+.jalur a:hover{border-top-color:var(--stabilo);background:#fff}
+.jalur b{display:block;font-family:var(--serif);font-size:22px;line-height:1}
+.jalur span{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--tinta-2)}
+/* Meja utama: satu pekerjaan */
+.lanjut{background:var(--hijau-900);color:#eef6f2;border:0;border-radius:2px;padding:28px 30px;margin:0 0 8px;position:relative}
+.lanjut .kecil{color:var(--stabilo);text-transform:uppercase;letter-spacing:.16em;font-size:12px}
+.lanjut b{font-family:var(--serif);font-size:clamp(26px,3.6vw,38px);line-height:1.1;display:block;margin-top:6px}
+.lanjut p{color:#cfe6da;font-size:16px;max-width:62ch}
+.lanjut .btn.utama{background:var(--stabilo);color:#243000;border:0;border-radius:2px;font-weight:800;min-height:52px;padding:12px 22px}
+.hari-grid{grid-template-columns:minmax(0,1fr);gap:8px}
+.hari-kanan{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;align-items:start}
+.angka-peran{display:flex;border-top:1px solid var(--line)}
+.angka-peran>div{flex:1;padding:12px 14px 12px 0;border:0;background:none}
+.angka-peran b{font-family:var(--serif);font-size:30px}
+.baris-perhatian{border-bottom:1px solid var(--line);padding:12px 0}
+/* Antrean pekerjaan hari ini: baris, bukan kartu */
+.kerja-grid{display:block;border-top:2px solid var(--tinta)}
+.kartu-kerja{flex-direction:row;align-items:center;gap:16px;min-height:68px;padding:10px 6px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;box-shadow:none}
+.kartu-kerja:hover{background:#fff;transform:none;border-color:var(--line)}
+.kartu-kerja b{font-size:17px;flex:0 1 260px}
+.kartu-kerja span{font-size:14px;flex:1}
+.kartu-kerja .ubin,.alat-baris .ubin,.baris-nav .ubin{border-radius:2px;background:#fff;border:1.5px solid var(--tinta);color:var(--tinta)}
+/* Direktori register bernomor tahap */
+.no-tahap{font-family:var(--serif);font-weight:700;font-size:15px;min-width:44px;color:var(--tinta-2);font-variant-numeric:tabular-nums}
+.alat-baris,.baris-nav{min-height:68px;padding:10px 6px;border-bottom:1px solid var(--line);gap:14px}
+.alat-baris:hover,.baris-nav:hover{background:#fff}
+.alat-baris b,.baris-nav b{font-size:17px}
+.tag,.chip-paket{border:1.5px solid var(--tinta);border-radius:2px;background:#fff;color:var(--tinta);font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:11px;padding:3px 8px}
+.tag.paket{background:var(--stabilo);color:#243000}
+.semua-grup .grup-label,.alat-saya .hari-judul{margin-top:30px}
+.grup-label i{border-radius:0;width:14px;height:14px}
+.cari-besar{border:2px solid var(--tinta);border-radius:2px;background:#fff;min-height:60px;font-size:16px}
+/* Paket: tabel penawaran, bukan kartu sejajar */
+.paket-app{display:block;border-top:2px solid var(--tinta);margin:14px 0 18px}
+.paket-app article{display:grid;grid-template-columns:minmax(180px,1.1fr) minmax(170px,.9fr) minmax(240px,1.6fr) minmax(190px,.9fr);grid-template-areas:"nama harga isi tombol" "untuk harga isi catatan" "hasil harga isi catatan";column-gap:26px;align-items:start;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;padding:22px 6px}
+.paket-app article.utama{background:var(--hijau-900);color:#eef6f2;border:0;box-shadow:none;padding:22px 18px}
+.paket-app article.utama .untuk,.paket-app article.utama .catatan-promo,.paket-app article.utama li.tidak{color:#cfe6da}
+.paket-app article.utama .harga-besar{color:var(--stabilo)}
+.paket-app article.utama li::before{color:var(--stabilo)}
+.paket-app .lencana{grid-area:nama;justify-self:start;background:var(--stabilo);color:#243000;border-radius:2px;text-transform:uppercase;letter-spacing:.1em;font-size:11px;margin:0 0 6px}
+.paket-app h3{grid-area:nama;font-family:var(--serif);font-size:26px;margin:0}
+.paket-app article.utama h3{margin-top:26px}
+.paket-app .untuk{grid-area:untuk;margin:2px 0 0}
+.paket-app .hasil-paket{grid-area:hasil;margin:8px 0 0;font-size:14.5px}
+.paket-app .harga-besar{grid-area:harga;font-family:var(--serif);font-size:34px;color:var(--tinta)}
+.paket-app ul{grid-area:isi;margin:0}
+.paket-app .btn{grid-area:tombol;margin-top:0;border-radius:2px;font-weight:800}
+.paket-app a.btn.utama{border-radius:2px;min-height:52px}
+.paket-app .catatan-promo{grid-area:catatan}
+@media(max-width:900px){.paket-app article{grid-template-columns:1fr;grid-template-areas:"nama" "untuk" "hasil" "harga" "isi" "tombol" "catatan";row-gap:8px}.jalur{flex-wrap:wrap}.jalur li{flex:1 1 30%}}
+/* Meja layanan desktop: counter atas, direktori lipat */
+@media(min-width:1025px){
+ .tata{flex-direction:column}
+ aside#samping{width:auto;flex:none;background:#fff;border-right:0;border-bottom:1px solid var(--line);overflow:visible;padding:0 16px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+ body.lipat aside#samping{display:flex}
+ aside#samping label.cari{order:2;margin:8px 0 8px auto;flex:0 1 300px;font-size:0}
+ aside#samping label.cari input{margin:0;min-height:48px;border:1.5px solid var(--tinta);border-radius:2px;background:var(--kertas)}
+ nav#menu{display:flex;flex-direction:row;align-items:stretch;gap:2px;flex-wrap:wrap;flex:1 1 auto}
+ nav#menu a{min-height:56px;border-radius:0;border-bottom:4px solid transparent;padding:8px 12px;font-size:15.5px}
+ nav#menu a.aktif{background:none;color:var(--tinta);border-bottom-color:var(--accent)}
+ nav#menu a .ubin{display:none}
+ nav#menu .grup-label,nav#menu a:not(.nav-utama){display:none}
+ body.lipat aside#samping{padding-bottom:18px}
+ body.lipat nav#menu,body.cari-aktif nav#menu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;order:3;border-top:2px solid var(--tinta);padding-top:10px}
+ body.lipat nav#menu .grup-label{display:flex;grid-column:1/-1;margin:14px 0 2px;padding:0}
+ body.lipat nav#menu a,body.cari-aktif nav#menu a{display:flex;border-bottom:1px solid var(--line);min-height:52px}
+ body.lipat nav#menu a .ubin,body.cari-aktif nav#menu a .ubin{display:grid}
+ body.lipat aside#samping .lbl,body.cari-aktif aside#samping .lbl{display:block}
+ body.lipat aside#samping label.cari{display:block}
+ main{overflow-y:auto}
+}
+@media(max-width:1024px){aside#samping{background:#fff}nav#menu a{border-radius:0;border-bottom:1px solid var(--line)}}
+.tabbar-bawah{border-top:2px solid var(--tinta)}
+.tabbar-bawah a.aktif{color:var(--tinta)}
+.tabbar-bawah a.aktif .pill{background:var(--stabilo);border-radius:2px}
+button,.btn{border-radius:2px}
+.blok{border-radius:2px;box-shadow:none;border:1px solid var(--line)}
+@media(prefers-color-scheme:dark){header,aside#samping{background:#14261e;color:#eef6f2}.lanjut{background:#0b3d2c}.kartu-kerja:hover,.alat-baris:hover,.baris-nav:hover{background:#14261e}.cari-besar{background:#14261e;color:#eef6f2}}
+
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <defs>
@@ -7403,9 +7507,10 @@ function adaDataSendiri(){
 function riwayatAlat(){
   try{return JSON.parse(localStorage.getItem("toolssekolah.riwayat.v1")||"{}")}catch(e){return{}}
 }
+var TAHAP_ALAT={"perangkat-pembelajaran":"01.1","waka-kurikulum":"01.2","kepala-sekolah":"01.3","absensi":"02.1","tabungan":"02.2","perpustakaan":"02.3","laboratorium":"02.4","wali-kelas":"03.1","administrasi-tu":"04.1","dana-bos":"04.2","sarpras":"04.3","akreditasi":"05.1"};
 function barisAlat(slug,keadaanHtml,labelPaket){
   var m=meta(slug);
-  return '<a class="alat-baris" href="#/'+slug+'">'+ubinAlat(slug)+'<b>'+esc(m.label)+"</b>"+
+  return '<a class="alat-baris" href="#/'+slug+'"><span class="no-tahap">'+(TAHAP_ALAT[slug]||"")+'</span>'+ubinAlat(slug)+'<b>'+esc(m.label)+"</b>"+
     (labelPaket?'<span class="tag paket">'+esc(labelPaket)+"</span>":"")+
     '<span class="keadaan">'+keadaanHtml+"</span></a>";
 }
@@ -8951,14 +9056,14 @@ function gambarSemuaAlat(){
       g.kunciWarna+')"></i>'+esc(g.nama)+"<span>"+catatan+"</span></p>"+
       g.slug.map(function(slug){
         var m=meta(slug);
-        return '<a class="baris-nav" href="#/'+slug+'">'+ubinAlat(slug)+
+        return '<a class="baris-nav" href="#/'+slug+'"><span class="no-tahap">'+(TAHAP_ALAT[slug]||"")+'</span>'+ubinAlat(slug)+
           '<span class="tumbuh"><b>'+esc(m.label)+"</b><p>"+esc(m.desc)+"</p></span>"+
           chipPaketNav(slug)+'<svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a>';
       }).join("")+"</section>";
   }).join("");
   html+='<section class="semua-grup"><p class="grup-label"><i style="background:var(--cat-akred)"></i>'+
     'Akreditasi<span>'+(akrTerbuka()?"terbuka":"Rp699.000, terkunci")+"</span></p>"+
-    '<a class="baris-nav" href="#/akreditasi">'+ubinAlat("akreditasi")+
+    '<a class="baris-nav" href="#/akreditasi"><span class="no-tahap">05.1</span>'+ubinAlat("akreditasi")+
     '<span class="tumbuh"><b>Akreditasi</b><p>Kesiapan, indeks bukti, DKA, visitasi</p></span>'+
     chipPaketNav("akreditasi")+'<svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a></section>';
   el.innerHTML=html;
@@ -8974,9 +9079,12 @@ function gambarKartuKerja(){
     return '<a class="kartu-kerja" href="#/'+slug+'">'+ubinAlat(slug)+"<b>"+k[1]+"</b><span>"+
       esc(teks)+"</span>"+chipPaketNav(slug)+"</a>";
   }).join("");
-  return '<a class="cari-besar" href="#/cari">'+ikonSvg("cari")+
+  var jalur='<ol class="jalur" aria-label="Jalur semester">'+
+    [["01","Awal semester"],["02","KBM"],["03","Nilai"],["04","Rapor dan tutup"],["05","Akreditasi"]]
+    .map(function(s){return '<li><a href="#/semua-alat"><b>'+s[0]+'</b><span>'+s[1]+"</span></a></li>"}).join("")+"</ol>";
+  return jalur+'<a class="cari-besar" href="#/cari">'+ikonSvg("cari")+
     "<span>Cari pekerjaan, misalnya leger</span></a>"+
-    '<h3 class="kerja-judul">Pekerjaan hari ini <a href="#/semua-alat">Semua Alat</a></h3>'+
+    '<h3 class="kerja-judul">Antrean hari ini <a href="#/semua-alat">Semua Alat</a></h3>'+
     '<div class="kerja-grid">'+kartu+"</div>";
 }
 function gambarTabBawah(ruteAktif){
@@ -8992,12 +9100,15 @@ function gambarTabBawah(ruteAktif){
 function gambarMenu(rute){
   if(rute==="profil-cadangan")rute="profil";
   var q=($("cariAlat")?$("cariAlat").value:"").trim().toLowerCase();
+  document.body.classList.toggle("cari-aktif",!!q);
   function tautan(x,grupKecil){
     /* Label paket hanya pada alat terkunci di aplikasi aktif. Di demo
        dan belum aktif label cukup di kepala grup, bukan tiap alat. */
     var label=chipPaketNav(x[0]);
+    var utama=["beranda","semua-alat","cari","bantuan","profil","aktivasi"].indexOf(x[0])>=0;
     return '<a href="#/'+x[0]+'" title="'+esc(x[1])+'"'+
-      (rute===x[0]?' class="aktif" aria-current="page"':"")+
+      ' class="'+(utama?"nav-utama ":"")+(rute===x[0]?"aktif":"")+'"'+
+      (rute===x[0]?' aria-current="page"':"")+
       '>'+ubinAlat(x[0])+'<span class="lbl">'+esc(x[1])+
       (grupKecil?'<span class="grup-kecil">'+esc(grupKecil)+"</span>":"")+
       "</span>"+label+"</a>";
