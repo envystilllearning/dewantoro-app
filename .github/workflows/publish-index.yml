@@ -1,0 +1,18 @@
+name: publish-index
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish index
+        run: |
+          mv -f DewantoroLABS-2026.12.17.html index.html
+          rm -f .github/workflows/publish-index.yml
+          git config user.name "envystilllearning"
+          git config user.email "envystilllearning@users.noreply.github.com"
+          git add -A
+          git commit -m "DewantoroLABS: rombak layout meja layanan" -m "This workflow publishes the index file and removes itself after execution."
+          git push
