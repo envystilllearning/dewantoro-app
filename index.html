@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>DewantoroLABS: BKU, SPJ, absensi</title>
+<title>DewantoroLABS: perangkat, absensi, wali kelas, tabungan, TU, Dana BOS, sarpras, akreditasi</title>
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
@@ -12,7 +12,7 @@
 </head>
 <body class="app terkunci">
 <a class="skip-link" href="#isi-utama">Lewati ke isi utama</a>
-<div id="lock" class="lock"><div class="lock-card"><span class="tab-label stabilo">Aktivasi</span><h1>Aktifkan aplikasi</h1><p id="lock-msg">Aplikasi belum aktif. Sesudah membayar, salin ID instalasi di bawah dan kirim kepada penjual. Tempel kode aktivasi dari penjual, lalu tekan <strong>Aktifkan aplikasi</strong>.</p><p class="note">Sudah pernah beli? Kode Paket Guru, Paket Sekolah, atau Paket Akreditasi yang lama tetap berlaku, asal perangkat dan browsernya sama. Isi paket tersusun sebagai folder: paket membungkus tool, lalu item ada di dalam tool. Paket Guru membuka Absensi Guru dan Siswa. Paket Sekolah menambah Laporan Dana BOS. Paket Akreditasi menambah Akreditasi. Data dan perangkat ada di semua paket.</p><div id="gate-lock-slot"></div><p class="next-cta"><a class="btn" href="https://dewantoro.vvpp.cc/harga.html#beli">Beli</a><a class="btn secondary" href="https://wa.me/6287787255806?text=Halo%2C%20saya%20pembeli%20DewantoroLABS%20butuh%20bantuan%20aktivasi.">Bantuan aktivasi pembeli lewat WhatsApp</a><a class="btn secondary" href="https://dewantoro.vvpp.cc/bantuan.html#aktivasi">Cara aktivasi</a></p><p class="note">Belum membeli paket? Buka halaman Harga dan isi formulir pembelian. Tombol bantuan aktivasi hanya untuk pembeli yang sudah membayar.</p></div></div>
+<div id="lock" class="lock"><div class="lock-card"><span class="tab-label stabilo">Aktivasi</span><h1>Aktifkan aplikasi</h1><p id="lock-msg">Aplikasi belum aktif. Sesudah membayar, salin ID instalasi di bawah dan kirim kepada penjual. Tempel kode aktivasi dari penjual, lalu tekan <strong>Aktifkan aplikasi</strong>.</p><p class="note">Sudah pernah beli? Kode Paket Guru, Paket Sekolah, atau Paket Akreditasi yang lama tetap berlaku, asal perangkat dan browsernya sama. Isi paket tersusun sebagai folder: paket membungkus tool, lalu item ada di dalam tool. Paket Guru membuka Perangkat Pembelajaran, Absensi Guru dan Siswa, Wali Kelas, dan Tabungan. Paket Sekolah menambah Administrasi TU, Laporan Dana BOS, Kepala Sekolah, Waka Kurikulum, Perpustakaan, Laboratorium, dan Sarpras yang sudah bisa dibuka. Paket Akreditasi menambah delapan tool akreditasi: Kesiapan Akreditasi, Indeks Bukti, Pemetaan Bukti ke 14 Butir, Penyusun DKA, Dokumen Utama dan Iklim, Persiapan Visitasi, Ekspor Paket Akreditasi, serta SPMI dan Tindak Lanjut. Data dan perangkat ada di semua paket.</p><div id="gate-lock-slot"></div><p class="next-cta"><a class="btn" href="https://dewantoro.vvpp.cc/harga.html#beli">Beli</a><a class="btn secondary" href="https://wa.me/6287787255806?text=Halo%2C%20saya%20pembeli%20DewantoroLABS%20butuh%20bantuan%20aktivasi.">Bantuan aktivasi pembeli lewat WhatsApp</a><a class="btn secondary" href="https://dewantoro.vvpp.cc/bantuan.html#aktivasi">Cara aktivasi</a></p><p class="note">Belum membeli paket? Buka halaman Harga dan isi formulir pembelian. Tombol bantuan aktivasi hanya untuk pembeli yang sudah membayar.</p></div></div>
 <div class="app-shell" id="shell" inert>
 <header class="app-head">
 <a class="brand" href="https://dewantoro.vvpp.cc/index.html" aria-label="DewantoroLABS, ke halaman depan">Dewantoro<span>LABS</span></a>
@@ -26,7 +26,7 @@
 <main class="main" id="isi-utama" tabindex="-1">
 <section class="view" id="view-beranda">
 <h1>Pekerjaan hari ini</h1>
-<p class="lead">Daftar ini berisi pekerjaan yang belum selesai.</p>
+<p class="lead">Selesaikan yang belum beres dulu. Setiap baris mengantar langsung ke tempat mengerjakannya, tanpa mencari menu.</p>
 <p class="rutin-hari-ini"><button type="button" class="btn secondary" id="btn-absensi-hari-ini">Tandai absensi hari ini</button></p>
 <div class="beranda-map">
 <div class="map-page kiri">
@@ -36,96 +36,25 @@
 <div class="map-page kanan" id="beranda-ringkasan">
 <span class="tab-label">Ringkasan</span>
 <div class="kpi">
-<div class="stat" id="kpi-saldo-wrap"><span>Saldo kas sekarang</span><b id="kpi-saldo">-</b></div>
-<div class="stat" id="kpi-draf-wrap"><span>Draf belum final</span><b id="kpi-draf">-</b></div>
+<div class="stat" id="kpi-saldo-wrap"><span>Saldo Dana BOS</span><b id="kpi-saldo">-</b></div>
+<div class="stat" id="kpi-draf-wrap"><span>Draf lama belum masuk Dana BOS</span><b id="kpi-draf">-</b></div>
 <div class="stat" id="kpi-bukti-wrap"><span>Bukti sudah terkumpul</span><b id="kpi-bukti">-</b></div>
 </div>
 </div></div>
 </section>
-<section class="view" id="view-bku" hidden>
-<h1>BKU dan saldo</h1>
-<p class="lead">Draf masih dapat diubah. Sesudah final, baris terkunci dan masuk SPJ. Bila ada kesalahan sesudah final, buat koreksi sebagai baris baru.</p>
-<div class="bku-layout">
-<div class="panel form-panel">
-<h2 id="bku-form-title">Catat transaksi baru</h2>
-<form id="bku-form">
-<input type="hidden" id="f-id"><input type="hidden" id="f-koreksi-dari">
-<div class="field"><label for="f-tanggal">Tanggal</label><input id="f-tanggal" type="date" required></div>
-<div class="field"><label for="f-bukti">Nomor kwitansi</label><input id="f-bukti" required placeholder="Mis. KW-014" autocomplete="off"></div>
-<div class="field"><label for="f-uraian">Uraian transaksi</label><input id="f-uraian" required placeholder="Mis. Kertas HVS dan tinta printer" autocomplete="off"></div>
-<div class="grid2">
-<div class="field"><label for="f-jenis">Jenis</label><select id="f-jenis"><option value="keluar">Pengeluaran</option><option value="masuk">Penerimaan</option></select></div>
-<div class="field"><label for="f-jumlah">Jumlah (Rp)</label><input id="f-jumlah" type="number" min="1" step="1" required inputmode="numeric"></div>
-</div>
-<div class="toolbar">
-<button class="btn" type="submit">Simpan sebagai draf</button>
-<button class="btn secondary" type="button" id="f-cancel" hidden>Batal ubah draf</button>
-</div>
-<div class="panduan-langkah" id="koreksi-panduan" hidden><b>Koreksi transaksi final, dua langkah sampai selesai.</b><ol><li>Simpan koreksi ini sebagai draf, lalu finalkan. Baris lama tetap terlihat, koreksinya membalikkan jumlahnya.</li><li>Catat transaksi penggantinya sebagai draf baru, lalu finalkan. Berhenti di tengah membuat saldo salah, jadi jangan berhenti sesudah langkah 1.</li></ol><button class="btn secondary" type="button" id="koreksi-lanjut" hidden>Lanjut langkah 2: catat transaksi pengganti</button></div>
-<p class="note" id="bku-msg" role="status" aria-live="polite"></p>
-</form>
-</div>
-<div class="panel print-target" id="panel-bku">
-<div id="bku-head"></div>
-<div class="toolbar-atas no-print"><div class="field"><label for="bku-search">Cari transaksi</label><input id="bku-search" placeholder="Cari uraian atau nomor kwitansi" autocomplete="off"></div><span class="saldo-atas">Saldo kas: <span id="bku-saldo-atas">-</span></span><button class="btn secondary" id="bku-print" type="button">Cetak BKU</button></div>
-<div class="table-wrap"><table aria-label="Daftar transaksi BKU">
-<thead><tr><th>Tanggal</th><th>No. bukti</th><th>Uraian</th><th class="num">Masuk</th><th class="num">Keluar</th><th>Status</th><th class="no-print">Aksi</th></tr></thead>
-<tbody id="bku-body"></tbody>
-</table></div>
-<p><strong>Saldo kas: <span id="bku-saldo">-</span></strong> <span class="note">Draf belum ikut dihitung. Finalkan dulu.</span></p>
-</div>
-</div>
+<section class="view view-tool" id="view-tool" hidden>
+<h1 id="tool-judul">Tool</h1>
+<p class="lead" id="tool-lead"></p>
+<div class="panel panel-tool" id="panel-tool"><iframe id="bingkai-tool" title="Tool DewantoroLABS"></iframe></div>
 </section>
-<section class="view" id="view-spj" hidden>
-<h1>SPJ periode</h1>
-<p class="lead">SPJ berisi pengeluaran final pada periode yang dipilih. Baris BKU tidak diketik ulang.</p>
-<div class="panel print-target" id="panel-spj">
-<div class="toolbar no-print">
-<div class="field"><label for="spj-bulan">Periode SPJ</label><input id="spj-bulan" type="month"></div>
-<button class="btn secondary" id="spj-print" type="button">Cetak SPJ</button>
-</div>
-<div id="spj-head"></div>
-<div class="table-wrap"><table aria-label="SPJ periode">
-<thead><tr><th>Tanggal</th><th>No. bukti</th><th>Uraian</th><th class="num">Jumlah</th></tr></thead>
-<tbody id="spj-body"></tbody>
-</table></div>
-<p id="spj-total"></p><div id="spj-ttd" class="ttd"></div>
-</div>
-</section>
-<section class="view" id="view-absensi" hidden>
-<h1>Absensi Guru dan Siswa</h1>
-<p class="lead">Tandai Hadir, Sakit, Izin, atau Alpa untuk setiap siswa. Rekap bulan ini dihitung dari tanda tersebut.</p>
-<div class="panel">
-<div class="toolbar"><div class="field"><label for="abs-tanggal">Tanggal absensi</label><input id="abs-tanggal" type="date"></div></div>
-<div class="table-wrap"><table aria-label="Absensi siswa">
-<thead><tr><th>Siswa</th><th>Rombel</th><th>Kehadiran: Hadir, Sakit, Izin, Alpa</th></tr></thead>
-<tbody id="abs-body"></tbody>
-</table></div>
-<details class="add-student" id="daftar-siswa"><summary>Daftar siswa: tambah dan hapus siswa</summary>
-<form id="siswa-form"><div class="grid2">
-<div class="field"><label for="sw-nama">Nama siswa</label><input id="sw-nama" required></div>
-<div class="field"><label for="sw-rombel">Rombel</label><input id="sw-rombel" required placeholder="Mis. 4A"></div></div>
-<button class="btn" type="submit">Tambah siswa</button> <span class="note">Untuk memasukkan banyak siswa, gunakan item Impor siswa CSV di dalam tool Absensi Guru dan Siswa.</span>
-<div id="daftar-siswa-list"></div></form>
-</details>
-</div>
-<div class="panel print-target" id="panel-rekap"><div id="rekap-head"></div><div class="toolbar"><h2 style="flex:1" id="rekap-title">Rekap bulan ini</h2><button class="btn secondary no-print" id="rekap-print" type="button">Cetak rekap</button></div>
-<div class="table-wrap"><table aria-label="Rekap kehadiran">
-<thead><tr><th>Siswa</th><th class="num">Hadir</th><th class="num">Sakit</th><th class="num">Izin</th><th class="num">Alpa</th></tr></thead>
-<tbody id="rekap-body"></tbody>
-</table></div></div>
-</section>
-<section class="view" id="view-bukti" hidden>
-<h1>Akreditasi</h1>
-<p class="lead">Butir pada halaman ini adalah contoh. Tautkan transaksi final atau lampiran ke butir yang sesuai. Jumlah butir yang sudah ada buktinya terhitung otomatis.</p>
-<div class="panel"><div id="bukti-list"></div></div>
-<div class="panel" id="lampiran-panel"><h2>Lampiran</h2><p>Yang dicatat di sini nama berkas dan kode pemeriksanya saja, supaya ketahuan kalau berkasnya berganti. Isi berkas tidak diunggah ke mana pun. Berkas aslinya tetap disimpan sendiri.</p>
-<div class="field"><label for="lampiran-file">Catat nama berkas lampiran</label><input id="lampiran-file" type="file"></div>
-<div id="lampiran-list"></div><p class="note" id="lampiran-msg" role="status"></p></div>
+<section class="view view-akreditasi" id="view-akreditasi" hidden>
+<h1 id="akr-judul">Akreditasi</h1>
+<p class="lead" id="akr-lead"></p>
+<div id="akreditasi-isi"></div>
 </section>
 <section class="view" id="view-data" hidden>
 <h1>Data dan perangkat</h1>
-<p class="lead">Semua data tinggal di browser ini. Backup adalah satu-satunya salinannya, jadi itu yang paling atas.</p>
+<p class="lead">Bagian pendukung, bukan pekerjaan utama. Salinan cadangan menjaga pekerjaan yang sudah selesai tidak hilang saat ganti perangkat atau browser.</p>
 <nav class="chips" data-spy aria-label="Bagian Data dan perangkat">
 <a href="#data-backup">Salinan cadangan dan pulihkan</a><a href="#data-sekolah">Kop sekolah</a><a href="#data-simpan">Pasang di layar utama</a><a href="#data-lisensi">Lisensi dan aktivasi</a><a href="#data-batas">Batas aplikasi</a>
 </nav>
@@ -152,16 +81,9 @@
 <div class="field"><label for="s-alamat">Alamat</label><input id="s-alamat"></div>
 <div class="field"><label for="s-kepsek">Kepala sekolah</label><input id="s-kepsek"></div>
 <div class="field"><label for="s-bendahara">Bendahara</label><input id="s-bendahara"></div>
+<div class="field"><label for="s-kota">Kota untuk tanda tangan</label><input id="s-kota" placeholder="Mis. Bandung"></div>
 </div><button class="btn" type="submit">Simpan kop sekolah</button>
 <p class="note" id="sekolah-msg" role="status"></p></form></div>
-
-<div class="panel" id="data-impor"><h2>Impor dan ekspor CSV</h2>
-<p>Siswa: kolom <code>nama,rombel</code> (header boleh ada). Transaksi: <code>tanggal,bukti,uraian,jenis,jumlah</code> dengan jenis masuk/keluar, masuk sebagai draf. Tanggal boleh <code>2026-12-10</code> atau <code>10/12/2026</code>; pemisah koma/titik koma dan jumlah <code>150.000</code> atau <code>"150.000,00"</code> diterima sebagai 150000. Jumlah negatif ditolak. Baris dobel atau rusak dilewati dan dilaporkan jumlahnya. Contoh berkas bisa diunduh dari sini: <a href="contoh-siswa.csv" download>Unduh contoh siswa CSV</a> dan <a href="contoh-transaksi.csv" download id="contoh-tx-link">Unduh contoh transaksi CSV</a>. Ini impor CSV umum, bukan impor resmi Dapodik/ARKAS.</p>
-<div class="grid2">
-<div class="field"><label for="impor-siswa">Impor siswa CSV</label><input id="impor-siswa" type="file" accept=".csv,text/csv"></div>
-<div class="field" id="impor-tx-wrap"><label for="impor-tx">Impor transaksi CSV</label><input id="impor-tx" type="file" accept=".csv,text/csv"></div>
-</div><p class="note" id="impor-msg" role="status" aria-live="polite"></p>
-<div class="toolbar"><button class="btn secondary" id="ekspor-tx" type="button">Ekspor transaksi CSV</button><button class="btn secondary" id="ekspor-rekap" type="button">Ekspor rekap CSV</button></div></div>
 
 <div class="panel" id="data-simpan">
 <h2>Pasang di layar utama</h2>
@@ -178,12 +100,13 @@
 <p id="lisensi-info">Status lisensi tampil di sini sesudah aktivasi.</p>
 <p>Naik paket bayar selisih harga paket: Guru ke Sekolah +Rp500.000, Sekolah ke Akreditasi +Rp500.000, Guru ke Akreditasi +Rp1.000.000. Data tetap di browser yang sama, aktivasi dan perangkat tambahan yang sudah dibeli tetap berlaku, jatah lisensi lama tidak diturunkan. Penjual menerbitkan kode baru untuk ID instalasi yang sama; tempel di bawah, menu paket baru terbuka tanpa impor ulang. Pembelian dan upgrade melewati pilihan sumber dana: jangan dibayar dari sumber dana di luar pilihan form.</p><div id="upgrade-info"></div>
 <div id="gate-license-slot"></div>
+<div id="sertifikat-lisensi"></div><p class="no-print"><button class="btn secondary" id="sertifikat-print" type="button">Cetak sertifikat lisensi saya</button></p>
 <p class="next-cta"><a class="btn" id="btn-upgrade-data" href="https://dewantoro.vvpp.cc/harga.html#beli">Naik paket</a><a class="btn secondary" href="https://wa.me/6287787255806?text=Halo%2C%20saya%20pembeli%20DewantoroLABS%20butuh%20bantuan%20aktivasi.">Bantuan aktivasi pembeli lewat WhatsApp</a></p>
 </div>
 
 <div class="panel" id="data-error">
 <h2>Versi dan laporan error</h2>
-<p>Versi aplikasi: <strong id="versi-build">2026.12.18-r15</strong></p>
+<p>Versi aplikasi: <strong id="versi-build">2026.12.18-r16</strong></p>
 <p id="error-status" role="status">Belum ada error tercatat di browser ini.</p>
 <pre id="error-contoh" class="error-contoh" hidden></pre>
 <p class="note">Laporan tidak dikirim otomatis. Periksa isi pesannya di WhatsApp sebelum menekan kirim. Nama sekolah, nama siswa, nominal, dan kode aktivasi tidak ikut.</p>
@@ -193,12 +116,13 @@
 <div class="panel" id="data-batas"><h2>Batas aplikasi</h2><p><b>Yang aplikasi ini tidak bisa:</b></p>
 <ul class="check">
 <li>Bukan pengganti Dapodik, ARKAS, atau e-Rapor. Impornya CSV biasa.</li>
-<li>Butir akreditasi di sini contoh, bukan instrumen resmi. Lolos atau tidak tetap keputusan asesor.</li>
-<li>Lampiran hanya dicatat namanya. Berkas aslinya disimpan sendiri.</li>
+<li>Akreditasi di sini alat bantu menyiapkan dan memetakan bukti ke 14 butir. Bukan janji lolos atau peringkat, tidak mengisi atau mengunggah Sispena. DKA berstatus draf dan salin finalnya terkunci menunggu redaksi indikator resmi; paket ekspor berlabel DRAFT INTERNAL. Lolos atau tidak tetap keputusan asesor.</li>
+<li>Yang bisa dibuka sesuai paket: 4 tool Paket Guru, 7 tool Paket Sekolah, 8 tool Paket Akreditasi, serta Data dan perangkat. Bukti akreditasi bisa ditarik dari Dana BOS, Kepala Sekolah, Perangkat Pembelajaran, Waka Kurikulum, dan Sarpras; bukti dari tool lain dicatat sendiri di Indeks Bukti.</li>
+<li>Isi berkas bukti tidak disimpan aplikasi; yang dicatat nama, tanggal, penanggung jawab, tempat simpan, dan kode pemeriksa berkas bila dipilih. Berkas aslinya disimpan sendiri.</li>
 <li>Ganti browser, ganti perangkat, atau hapus data situs bisa menghilangkan data dan ID instalasi. Backup berkala itu wajib, bukan saran.</li>
 </ul></div>
 
-<div class="panel danger-zone">
+<div class="panel danger-zone" id="panel-reset">
 <h2>Balik ke catatan awal</h2>
 <p>Semua catatan yang sudah dimasukkan hilang dan diganti catatan awal bawaan aplikasi lagi. Pakai ini hanya kalau memang mau mulai dari nol.</p>
 <button class="btn danger" id="reset-btn" type="button">Hapus catatan saya, balik ke catatan awal</button>
@@ -230,6 +154,7 @@
 <p class="next-cta"><button class="btn secondary" type="button" id="dialog-batal">Batal</button><button class="btn" type="button" id="dialog-ya">Lanjut</button></p>
 </section>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="registry-tool.js"></script>
 <script src="nav.js"></script>
 <script src="gate-aktivasi.js"></script>
 <script src="app.js"></script>

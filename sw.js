@@ -1,5 +1,5 @@
-const C='dewantoro-app-20261218-r15';
-const A=["index.html", "style.css", "app.js", "nav.js", "paket-hierarki.js", "gate-aktivasi.js", "manifest.webmanifest", "favicon.svg", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "fonts/barlow-condensed-600.woff2", "fonts/barlow-condensed-700.woff2", "contoh-siswa.csv", "contoh-transaksi.csv"];
+const C='dewantoro-app-20261218-r16';
+const A=["index.html", "style.css", "app.js", "nav.js", "registry-tool.js", "gate-aktivasi.js", "manifest.webmanifest", "favicon.svg", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "fonts/barlow-condensed-600.woff2", "fonts/barlow-condensed-700.woff2", "contoh-transaksi.csv", "tools/absensi.html", "tools/administrasi-tu.html", "tools/dana-bos.html", "tools/kepala-sekolah.html", "tools/laboratorium.html", "tools/perangkat-pembelajaran.html", "tools/perpustakaan.html", "tools/sarpras.html", "tools/tabungan.html", "tools/waka-kurikulum.html", "tools/wali-kelas.html"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(A)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

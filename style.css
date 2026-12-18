@@ -429,9 +429,11 @@ body .ts-gate-panel{max-height:calc(100dvh - 112px);overflow:auto}
  .view[hidden]{display:none!important}
  th,td{border-bottom:1px solid #999}
  body[data-print] .view{display:none!important}
- body[data-print="bku"] #view-bku,body[data-print="spj"] #view-spj,body[data-print="rekap"] #view-absensi{display:block!important}
+ body[data-print="bku"] #view-bku,body[data-print="spj"] #view-spj,body[data-print="bukti"] #view-bukti,body[data-print="sertifikat"] #view-data{display:block!important}
  body[data-print] .panel{display:none!important}
- body[data-print="bku"] #panel-bku,body[data-print="spj"] #panel-spj,body[data-print="rekap"] #panel-rekap{display:block!important}
+ body[data-print="bku"] #panel-bku,body[data-print="spj"] #panel-spj,body[data-print="bukti"] #panel-bukti,body[data-print="sertifikat"] #data-lisensi{display:block!important}
+ body[data-print="sertifikat"] #data-lisensi>*{display:none!important}
+ body[data-print="sertifikat"] #sertifikat-lisensi{display:block!important}
  body[data-print] .main>section>h1,body[data-print] .main>section>.lead{display:none!important}
 }
 .alur>*,.tab-isi>*,.dua-halaman>*,.beranda-map>*,.harga-grid>*,.arsip>*,.coba-labels>*{min-width:0}
@@ -768,7 +770,7 @@ footer p a{display:inline-flex;align-items:center;min-height:48px}
  @page bku{size:210mm 330mm;margin:10mm}
  @page a4doc{size:A4;margin:12mm}
  #panel-bku{page:bku}
- #panel-spj,#panel-rekap{page:a4doc}
+ #panel-spj,#panel-bukti,#data-lisensi{page:a4doc}
  .panel-terkunci,.panel-terkunci-latar,.status-paket,.peta-paket{display:none!important}
  table{font-size:10pt}
  thead{display:table-header-group}
@@ -778,10 +780,10 @@ footer p a{display:inline-flex;align-items:center;min-height:48px}
  #panel-bku th:nth-child(2),#panel-bku td:nth-child(2){width:30mm;white-space:nowrap;overflow-wrap:anywhere}
  #panel-bku th:nth-child(4),#panel-bku td:nth-child(4),
  #panel-bku th:nth-child(5),#panel-bku td:nth-child(5){width:28mm;white-space:nowrap}
- #panel-bku th:nth-child(6),#panel-bku td:nth-child(6){width:18mm;white-space:nowrap}
- #panel-spj th:nth-child(1),#panel-spj td:nth-child(1){width:26mm;white-space:nowrap}
- #panel-spj th:nth-child(2),#panel-spj td:nth-child(2){width:32mm;white-space:nowrap;overflow-wrap:anywhere}
- #panel-spj th:nth-child(4),#panel-spj td:nth-child(4){width:32mm;white-space:nowrap}
+ #panel-bku th:nth-child(6),#panel-bku td:nth-child(6){width:28mm;white-space:nowrap}
+ #panel-spj th:nth-child(2),#panel-spj td:nth-child(2){width:26mm;white-space:nowrap}
+ #panel-spj th:nth-child(3),#panel-spj td:nth-child(3){width:32mm;white-space:nowrap;overflow-wrap:anywhere}
+ #panel-spj th:nth-child(5),#panel-spj td:nth-child(5){width:32mm;white-space:nowrap}
  .view,.panel{padding:0;margin:0}
  body[data-print-contoh] .rel,body[data-print-contoh] footer,body[data-print-contoh] .tabbar-hp,
  body[data-print-contoh] .page-head,body[data-print-contoh] .next-cta{display:none!important}
@@ -795,6 +797,9 @@ footer p a{display:inline-flex;align-items:center;min-height:48px}
  body[data-print-contoh="contoh-bukti"] #contoh-bukti,
  body[data-print-contoh="contoh-invoice"] #contoh-invoice,
  body[data-print-contoh="contoh-sertifikat"] #contoh-sertifikat{display:block!important}
+ body[data-print-contoh] .contoh-dok .tab-label,body[data-print-contoh] .contoh-dok>h2,body[data-print-contoh] .contoh-dok>.note{display:none!important}
+ #contoh-bku{page:bku}
+ #contoh-spj,#contoh-rekap,#contoh-bukti,#contoh-invoice,#contoh-sertifikat{page:a4doc}
 }
 
 .lembar li,.lembar p,.kartu-paket li{overflow-wrap:break-word}
@@ -839,6 +844,10 @@ details.tool>ul{margin:0;padding:4px 18px 16px 38px}
 details.tool li{margin:5px 0}
 details.tool li ul{margin:4px 0 8px;padding-left:20px;color:#33406B}
 details.tool>p{padding:0 16px 16px;margin:0}
+details.tool>p.tool-cerita{padding:2px 16px 6px;margin:0;max-width:72ch}
+details.tool>p.tool-cerita{padding:2px 16px 6px;margin:0;max-width:72ch}
+details.tool>p.tool-cerita{padding:2px 16px 6px;margin:0;max-width:72ch}
+details.tool>p.tool-cerita{padding:2px 16px 6px;margin:0;max-width:72ch}
 .paket-layanan{margin-top:18px;border-top:2px dashed var(--garis);padding-top:14px}
 .paket-layanan h4{margin:0 0 8px;color:var(--tinta)}
 .paket-layanan ul{margin:0;padding-left:20px}
@@ -972,3 +981,77 @@ button,a.btn,input,select,summary{min-height:44px}
 @media(min-width:821px){.app-shell{grid-template-columns:320px minmax(0,1fr)}}
 @media(max-width:820px){#menu{width:min(348px,92vw)}}
 @media(prefers-reduced-motion:reduce){.folder-chevron{transition:none}}
+/* r16 template BKU: kolom Saldo muat tanpa geser mendatar di desktop */
+#panel-bku table{font-size:.92rem}
+#panel-bku th,#panel-bku td{padding:6px 5px}
+#panel-bku td:nth-child(1),#panel-bku td:nth-child(2),#panel-bku td.num{white-space:nowrap}
+@media(min-width:821px){.bku-layout{grid-template-columns:300px minmax(0,1fr)}}
+.ttd{display:grid;grid-template-columns:1fr 1fr;gap:24px 48px;margin-top:36px}
+.ttd>div{min-width:0}
+
+/* r16 tahap 1: host iframe satu view untuk tool lama utuh */
+.view-tool .panel-tool{padding:0;overflow:hidden}
+#bingkai-tool{display:block;width:100%;height:calc(100vh - 240px);min-height:520px;border:0;background:#fff}
+@media (max-width:820px){#bingkai-tool{height:calc(100dvh - 210px);min-height:460px}}
+
+/* r16 tahap 3: 8 tool akreditasi native satu view (Odner Biru) */
+.view-akreditasi{min-width:0}
+.view-akreditasi .judul{font-family:var(--disp);text-transform:uppercase;font-size:1.9rem;color:var(--tinta);margin:.2em 0 .1em}
+.view-akreditasi .sub{font-size:1.05rem;margin:0 0 8px}
+.view-akreditasi .ket{color:#3D4A73;font-size:.95rem}
+.view-akreditasi .blok{background:var(--kertas);border:2px solid var(--tinta);padding:20px;margin:18px 0;min-width:0}
+.view-akreditasi .blok>h3{font-family:var(--disp);text-transform:uppercase;font-size:1.45rem;color:var(--tinta);margin:0 0 12px}
+.view-akreditasi .aksi{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.view-akreditasi button{font:inherit;font-weight:750;color:var(--tinta);background:var(--kertas);border:2px solid var(--tinta);border-radius:2px;padding:10px 16px;min-height:44px;cursor:pointer;max-width:100%}
+.view-akreditasi button:hover{background:#FFF8D6}
+.view-akreditasi button.utama{background:var(--stabilo);box-shadow:3px 3px 0 var(--tinta)}
+.view-akreditasi button[disabled]{background:var(--pucat);color:#5A6B9C;cursor:not-allowed;box-shadow:none}
+.view-akreditasi .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px;align-items:end;margin:12px 0}
+.view-akreditasi .form .lebar{grid-column:1/-1}
+.view-akreditasi label{display:block;font-weight:700;color:var(--tinta);min-width:0}
+.view-akreditasi input,.view-akreditasi select,.view-akreditasi textarea{width:100%;max-width:100%;min-width:0;font:inherit;color:var(--teks);background:transparent;border:0;border-bottom:2px solid var(--pulpen);border-radius:0;padding:8px 2px;min-height:46px;margin-top:4px}
+.view-akreditasi input[type="checkbox"],.view-akreditasi input[type="file"]{width:auto;border-bottom:0}
+.view-akreditasi textarea{border:2px solid var(--garis);background:#fff;padding:10px}
+.view-akreditasi fieldset{border:2px solid var(--garis);min-width:0}
+.view-akreditasi .tblwrap{overflow-x:auto;min-width:0}
+.view-akreditasi table{min-width:560px}
+.view-akreditasi .baris-perhatian,.view-akreditasi .akr-dok-baris,.view-akreditasi .akr-iklim-baris,.view-akreditasi .akr-vis-baris,.view-akreditasi .akr-spmi-baris{border-top:1.5px solid var(--garis);padding:14px 0;min-width:0}
+.view-akreditasi .akr-konteks{background:#FFF8D6;outline:2px solid var(--stabilo);padding-left:12px;padding-right:12px}
+.view-akreditasi .akr-nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.view-akreditasi .akr-nav button{padding:8px 12px;font-size:.92rem}
+.view-akreditasi .akr-nav button.aktif{background:var(--tinta);color:#fff}
+.view-akreditasi .akr-status{display:inline-block;border:1.5px solid var(--tinta);padding:2px 8px;font-size:.85rem;font-weight:800;background:var(--pucat2);color:var(--tinta)}
+.view-akreditasi .akr-ok{background:#FFF3B0}
+.view-akreditasi .akr-basi{background:#FBE3D5}
+.view-akreditasi .akr-klaim{background:var(--pucat)}
+.view-akreditasi .akr-hollow{background:#fff;color:var(--merah);border-color:var(--merah)}
+.view-akreditasi .kunci{background:#FFF8D6;border:2px solid var(--tinta);padding:12px 14px;margin:12px 0}
+.view-akreditasi .pesan{font-weight:750}
+.view-akreditasi .pesan.ok{background:var(--pucat2);border-left:6px solid var(--pulpen);padding:10px 12px}
+.view-akreditasi .pesan.err{background:#FDECEA;border-left:6px solid var(--merah);padding:10px 12px}
+.view-akreditasi .akr-dka-grid{display:grid;grid-template-columns:280px minmax(0,1fr) 320px;gap:18px;align-items:start}
+.view-akreditasi .akr-dka-pilih{display:grid;gap:8px}
+.view-akreditasi .akr-dka-pilih button{text-align:left}
+.view-akreditasi .akr-ruas{display:block;margin:14px 0}
+.view-akreditasi .akr-keping,.view-akreditasi .akr-ref-kartu{border:1.5px solid var(--garis);padding:12px;margin:10px 0;min-width:0;overflow-wrap:anywhere}
+.view-akreditasi .akr-pratinjau{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--pucat2);border:1.5px solid var(--garis);padding:12px;font-family:var(--mono);font-size:.92rem}
+.view-akreditasi .akr-hitung{font-weight:850;color:var(--tinta)}
+.view-akreditasi .akr-fase{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.view-akreditasi .akr-fase button[aria-pressed="true"]{background:var(--tinta);color:#fff}
+.view-akreditasi .akr-butir-grid{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.view-akreditasi .akr-butir-grid button{min-width:48px}
+.view-akreditasi .akr-butir-grid button[aria-pressed="true"]{background:var(--stabilo)}
+.view-akreditasi .akr-cari-besar{font-size:1.2rem}
+.view-akreditasi .akr-hasil{border-top:1.5px solid var(--garis);padding:14px 0}
+.view-akreditasi .akr-hasil .nama{font-weight:850;color:var(--tinta)}
+.view-akreditasi .akr-hasil .lokasi{font-size:1.25rem;font-weight:850}
+.view-akreditasi .akr-mono{font-family:var(--mono);font-size:.85rem;overflow-wrap:anywhere}
+.view-akreditasi .akr-tautan-butir{border:0;padding:2px 4px;min-height:44px;color:var(--pulpen);text-decoration:underline;background:transparent}
+.view-akreditasi details{margin:10px 0}
+@media(max-width:1100px){.view-akreditasi .akr-dka-grid{grid-template-columns:240px minmax(0,1fr)}.view-akreditasi .akr-dka-ref{grid-column:1/-1}}
+@media(max-width:820px){
+ .view-akreditasi .blok{padding:14px}
+ .view-akreditasi .akr-dka-grid{grid-template-columns:minmax(0,1fr)}
+ .view-akreditasi .form{grid-template-columns:minmax(0,1fr)}
+ .view-akreditasi table{min-width:520px}
+}

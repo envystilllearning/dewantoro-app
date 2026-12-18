@@ -1,6 +1,6 @@
 const KEY='dewantoro-final-v1';const KEY_LAMA='dewantoro-from0-v1';
 
-const VERSI_BUILD='2026.12.18-r15';
+const VERSI_BUILD='2026.12.18-r16';
 const ERROR_KEY='dewantoro-error-log-v1';
 function sanitasiError(v){
   let s=String(v&&v.message?v.message:v||'Error tidak dikenal');
@@ -62,6 +62,11 @@ const rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>new Date().toISOString().slice(0,10);
 const monthOf=d=>String(d).slice(0,7);
+const NAMA_BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const tglTampil=d=>{const m=String(d).match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?m[3]+'-'+m[2]+'-'+m[1]:String(d);};
+const bulanTampil=b=>NAMA_BULAN[Number(String(b).slice(5,7))-1]+' '+String(b).slice(0,4);
+const kopHtml=()=>`<div class="kop"><strong>${esc(state.sekolah.nama)}</strong>${state.sekolah.alamat?`<br>${esc(state.sekolah.alamat)}`:''}</div>`;
+const ttdHtml=(kanan,namaKanan)=>`<div class="ttd"><div>Mengetahui,<br>Kepala Sekolah<br><br><br><strong>${esc(state.sekolah.kepsek||'........................')}</strong></div><div>${esc(state.sekolah.kota||'........................')}, ${tglTampil(today())}<br>${kanan}<br><br><br><strong>${esc(namaKanan||'........................')}</strong></div></div>`;
 const validDate=d=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(d||''))return false;const[y,m,dd]=d.split('-').map(Number);const x=new Date(Date.UTC(y,m-1,dd));return x.getUTCFullYear()===y&&x.getUTCMonth()===m-1&&x.getUTCDate()===dd;};
 function seed(){
   const t=today(),m=monthOf(t);
@@ -91,9 +96,312 @@ if(!state.transaksi||!state.siswa||!state.absensi||!state.butir)state=seed();
 state.sekolah=state.sekolah||{nama:'Nama sekolah Anda',alamat:'',kepsek:'',bendahara:''};
 state.lampiran=Array.isArray(state.lampiran)?state.lampiran:[];
 state.terkunciPaket=(state.terkunciPaket&&typeof state.terkunciPaket==='object')?{transaksi:Array.isArray(state.terkunciPaket.transaksi)?state.terkunciPaket.transaksi:[],butir:Array.isArray(state.terkunciPaket.butir)?state.terkunciPaket.butir:[],lampiran:Array.isArray(state.terkunciPaket.lampiran)?state.terkunciPaket.lampiran:[]}:{transaksi:[],butir:[],lampiran:[]};
+state.drafBos=Array.isArray(state.drafBos)?state.drafBos:[];
+state.karantinaAlat=(state.karantinaAlat&&typeof state.karantinaAlat==='object'&&!Array.isArray(state.karantinaAlat))?state.karantinaAlat:{};
+state.karantinaKonflikAlat=(state.karantinaKonflikAlat&&typeof state.karantinaKonflikAlat==='object'&&!Array.isArray(state.karantinaKonflikAlat))?state.karantinaKonflikAlat:{};
 let saveWarned=false;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){if(!saveWarned){saveWarned=true;setTimeout(()=>toast('Penyimpanan browser penuh atau gagal. Unduh salinan cadangan dari menu Data dan perangkat, sebelum mencatat lagi.'),0);}}};
 const $=id=>document.getElementById(id);
+/* r16 tahap 1: Absensi lama (tools/absensi.html, kunci absensi.v2.data)
+   sumber data tunggal tool Absensi. Data absensi native r15
+   (state.siswa/state.absensi) dimigrasi sekali jalan ke kunci lama,
+   lalu dikosongkan supaya tidak ada dua sumber data hidup bersamaan.
+   Salinan mentah state pra-migrasi disimpan sekali sebagai jalan pulang. */
+const KUNCI_ABSENSI='absensi.v2.data';
+function bacaAbsensiLama(){
+  try{const o=JSON.parse(localStorage.getItem(KUNCI_ABSENSI)||'null');
+    if(o&&typeof o==='object'&&o.profil&&Array.isArray(o.siswa)&&Array.isArray(o.guru)
+      &&o.absensiSiswa&&typeof o.absensiSiswa==='object')return o;}catch(_){}
+  return null;
+}
+function migrasiAbsensiR15(){
+  const siswaLama=Array.isArray(state.siswa)?state.siswa:[];
+  const absLama=(state.absensi&&typeof state.absensi==='object')?state.absensi:{};
+  const adaTanda=Object.values(absLama).some(h=>h&&Object.keys(h).length);
+  const seedSaja=siswaLama.length>0&&siswaLama.every(x=>/^Siswa 0[1-4]$/.test(x.nama||''))
+    &&(!state.sekolah.nama||/nama sekolah anda/i.test(state.sekolah.nama));
+  if(!siswaLama.length&&!adaTanda)return;
+  try{if(!localStorage.getItem(KEY+'-pra-migrasi-r16'))
+    localStorage.setItem(KEY+'-pra-migrasi-r16',JSON.stringify(state));}catch(_){}
+  if(seedSaja){state.siswa=[];state.absensi={};save();return;}
+  let dasar=bacaAbsensiLama();
+  if(!dasar||dasar.contoh){
+    dasar={contoh:false,profil:{sekolah:'',npsn:'',alamat:'',kecamatan:'',kabupaten:'',
+      provinsi:'',kelas:'',tahunAjaran:'',wali:'',nipWali:'',kepala:'',nipKepala:'',kota:''},
+      siswa:[],guru:[],absensiSiswa:{},absensiGuru:{},jurnal:[],ambangAlpa:3};
+  }
+  const pf=dasar.profil;
+  if(!pf.sekolah&&state.sekolah.nama&&!/nama sekolah anda/i.test(state.sekolah.nama))pf.sekolah=state.sekolah.nama;
+  if(!pf.alamat&&state.sekolah.alamat)pf.alamat=state.sekolah.alamat;
+  if(!pf.kepala&&state.sekolah.kepsek)pf.kepala=state.sekolah.kepsek;
+  if(!pf.kota&&state.sekolah.kota)pf.kota=state.sekolah.kota;
+  const rombel=new Set(siswaLama.map(x=>x.rombel).filter(Boolean));
+  if(!pf.kelas&&rombel.size===1)pf.kelas=[...rombel][0];
+  const petaId={};let tambah=0;
+  siswaLama.forEach(x=>{
+    let ada=dasar.siswa.find(y=>String(y.nama).toLowerCase()===String(x.nama).toLowerCase());
+    if(!ada){ada={id:'s-r15-'+(++tambah)+'-'+Date.now(),nama:x.nama,nis:'',rombel:x.rombel||''};
+      dasar.siswa.push(ada);}
+    else if(x.rombel&&!ada.rombel)ada.rombel=x.rombel;
+    petaId[x.id]=ada.id;
+  });
+  let tanda=0,konflik=0;
+  Object.entries(absLama).forEach(([tgl,hari])=>{
+    if(!validDate(tgl)||!hari)return;
+    const bulan=tgl.slice(0,7),hariKe=String(Number(tgl.slice(8,10)));
+    if(!dasar.absensiSiswa[bulan])dasar.absensiSiswa[bulan]={};
+    Object.entries(hari).forEach(([sid,kode])=>{
+      const idBaru=petaId[sid];if(!idBaru||!['H','S','I','A'].includes(kode))return;
+      if(!dasar.absensiSiswa[bulan][idBaru])dasar.absensiSiswa[bulan][idBaru]={};
+      const kini=dasar.absensiSiswa[bulan][idBaru][hariKe];
+      if(!kini){dasar.absensiSiswa[bulan][idBaru][hariKe]=kode;tanda++;}
+      else if(kini!==kode)konflik++;
+    });
+  });
+  dasar.contoh=false;
+  try{localStorage.setItem(KUNCI_ABSENSI,JSON.stringify(dasar));}catch(_){return;}
+  state.migrasiAbsensiR16={siswaDitambah:tambah,tandaDipindah:tanda,konflik,
+    rombel:[...rombel],pada:new Date().toISOString()};
+  state.siswa=[];state.absensi={};save();
+}
+migrasiAbsensiR15();
+
+/* r16 tahap 2: Laporan Dana BOS lama (tools/dana-bos.html, kunci
+   spjbosp.demo.v1.data + spjbosp.demo.v1.profile) sumber data tunggal
+   keuangan. BKU/SPJ native r15 dipensiunkan. Transaksi final r15
+   dimigrasi sekali jalan ke kunci lama; draf r15 tidak ikut saldo,
+   ditahan di state.drafBos dan tampil di antrean beranda supaya
+   dicatat/finalkan di tool Laporan Dana BOS. Salinan mentah state
+   pra-migrasi disimpan sekali sebagai jalan pulang. */
+const KUNCI_BOS_DATA='spjbosp.demo.v1.data',KUNCI_BOS_PROFIL='spjbosp.demo.v1.profile';
+function bacaBosData(){
+  try{const o=JSON.parse(localStorage.getItem(KUNCI_BOS_DATA)||'null');
+    if(o&&typeof o==='object'&&Array.isArray(o.tx))return o;}catch(_){}
+  return null;
+}
+function bacaBosProfil(){
+  try{const o=JSON.parse(localStorage.getItem(KUNCI_BOS_PROFIL)||'null');
+    if(o&&typeof o==='object'&&o.profile&&typeof o.profile==='object')return o.profile;}catch(_){}
+  return null;
+}
+function saldoBos(){
+  const d=bacaBosData();if(!d)return null;
+  const p=bacaBosProfil()||{};
+  let s=(Number(p.initial_bank_balance)||0)+(Number(p.initial_cash_balance)||0);
+  d.tx.forEach(t=>{if(t&&Number.isFinite(Number(t.amount)))
+    s+=t.flow==='IN'?Number(t.amount):-Number(t.amount);});
+  return s;
+}
+const NILAI_CONTOH=['sdn contoh 01 sukamaju','jl. pendidikan no. 12, desa sukamaju',
+  'dra. ratna wulandari, m.pd.','budi santoso, s.pd.','20101234'];
+function nilaiContoh(v){return NILAI_CONTOH.includes(String(v||'').trim().toLowerCase());}
+function migrasiBosR15(){
+  const txLama=Array.isArray(state.transaksi)?state.transaksi:[];
+  if(!txLama.length)return null;
+  const seedSaja=txLama.length===3&&txLama.every(t=>
+    (t.bukti==='KW-001'&&t.uraian==='Saldo awal kas komite'&&t.jumlah===12500000&&t.status==='final')
+    ||(t.bukti==='KW-002'&&t.uraian==='Kertas HVS dan tinta printer'&&t.jumlah===150000&&t.status==='final')
+    ||(t.bukti==='KW-003'&&t.uraian==='Konsumsi rapat guru'&&t.jumlah===275000&&t.status==='draf'));
+  try{if(!localStorage.getItem(KEY+'-pra-migrasi-r16-bos'))
+    localStorage.setItem(KEY+'-pra-migrasi-r16-bos',JSON.stringify(state));}catch(_){}
+  if(seedSaja){state.transaksi=[];save();return null;}
+  let data=bacaBosData()||{version:1,source:{type:'file',filename:'migrasi transaksi r15'},tx:[]};
+  const kunciTx=t=>[t.date,t.voucher,t.flow,t.amount,t.desc].join('|').toLowerCase();
+  const adaPersis=new Set(data.tx.map(kunciTx));
+  const buktiAda=new Set(data.tx.map(t=>String(t.voucher||'').toLowerCase()).filter(Boolean));
+  let finalDipindah=0,duplikat=0,konflik=0;
+  const drafBaru=[];
+  txLama.forEach(t=>{
+    if(t.status!=='final'){drafBaru.push(t);return;}
+    const m=Number(String(t.tanggal).slice(5,7))||1;
+    const baru={date:t.tanggal,voucher:t.bukti,code:'',recipient:'',channel:'CASH',
+      flow:t.jenis==='masuk'?'IN':'OUT',amount:t.jumlah,kegiatan:'',
+      desc:t.uraian+(t.koreksiDari?' (koreksi dari '+t.koreksiDari+')':''),
+      month:m,quarter:Math.ceil(m/3),stage:m<=6?1:2,semester:m<=6?1:2};
+    if(adaPersis.has(kunciTx(baru))){duplikat++;return;}
+    if(t.bukti&&buktiAda.has(String(t.bukti).toLowerCase()))konflik++;
+    data.tx.push(baru);adaPersis.add(kunciTx(baru));
+    if(t.bukti)buktiAda.add(String(t.bukti).toLowerCase());
+    finalDipindah++;
+  });
+  data.tx.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  /* Profil: isi dari kop hanya field kosong/contoh; beda pengguna
+     tidak ditimpa dan dihitung sebagai konflik profil. */
+  let profil=bacaBosProfil(),profilKonflik=0;
+  if(!profil){
+    const tahun=data.tx.length?Number(String(data.tx[data.tx.length-1].date).slice(0,4)):new Date().getFullYear();
+    profil={fiscal_year:tahun||new Date().getFullYear(),school_name:'',npsn:'',address:'',
+      district:'',regency:'',province:'',fund_source:'BOSP Reguler',principal_name:'',
+      principal_nip:'',treasurer_name:'',treasurer_nip:'',sign_city:'',
+      initial_bank_balance:0,initial_cash_balance:0,bank_name:'',bank_account_no:'',
+      bank_account_name:'',school_code:'',dpa_no:'',dpa_date:''};
+  }
+  [['school_name',state.sekolah.nama],['address',state.sekolah.alamat],
+   ['principal_name',state.sekolah.kepsek],['treasurer_name',state.sekolah.bendahara],
+   ['sign_city',state.sekolah.kota]].forEach(([f,v])=>{
+    if(!v||/nama sekolah anda/i.test(v))return;
+    if(!profil[f]||nilaiContoh(profil[f]))profil[f]=v;
+    else if(profil[f]!==v)profilKonflik++;
+  });
+  try{
+    localStorage.setItem(KUNCI_BOS_DATA,JSON.stringify(data));
+    localStorage.setItem(KUNCI_BOS_PROFIL,JSON.stringify({version:1,profile:profil}));
+  }catch(_){return null;}
+  const drafAda=new Set((state.drafBos||[]).map(t=>t.id));
+  state.drafBos=(state.drafBos||[]).concat(drafBaru.filter(t=>!drafAda.has(t.id)));
+  state.migrasiBosR16={finalDipindah,drafDitahan:drafBaru.length,duplikat,konflik,
+    profilKonflik,pada:new Date().toISOString()};
+  state.transaksi=[];save();
+  return state.migrasiBosR16;
+}
+/* Propagasi profil kop sekolah ke tool yang punya profil. Field kosong
+   atau nilai contoh diisi dari kop. Nilai yang sudah diisi pengguna dan
+   berbeda TIDAK ditimpa diam-diam: dikembalikan sebagai daftar beda
+   untuk dialog samakan. Kepala Perpustakaan bukan kepala sekolah,
+   jadi kepsek tidak diteruskan ke Perpustakaan. */
+const PETA_PROFIL={
+ 'perangkat-pembelajaran':{kunci:'perangkat-pembelajaran.v1.data',wadah:'profile',
+   field:{nama:'school',alamat:'address',kepsek:'principal',kota:'citySign'}},
+ 'absensi':{kunci:'absensi.v2.data',wadah:'profil',
+   field:{nama:'sekolah',alamat:'alamat',kepsek:'kepala',kota:'kota'}},
+ 'wali-kelas':{kunci:'wali-kelas.v1.profile',wadah:null,
+   field:{nama:'sekolah',alamat:'alamat',kepsek:'kepala',kota:'kota'}},
+ 'tabungan':{kunci:'tabunganSiswa.v1.data',wadah:'profile',
+   field:{nama:'sekolah',alamat:'alamat',kepsek:'kepsek',bendahara:'bendahara',kota:'kota'}},
+ 'administrasi-tu':{kunci:'administrasi-tu.v1.data',wadah:'profil',
+   field:{nama:'sekolah',alamat:'alamat',kepsek:'kepala',kota:'kota'}},
+ 'laporan-dana-bos':{kunci:'spjbosp.demo.v1.profile',wadah:'profile',
+   field:{nama:'school_name',alamat:'address',kepsek:'principal_name',bendahara:'treasurer_name',kota:'sign_city'}},
+ 'kepala-sekolah':{kunci:'kepala-sekolah.v1.data',wadah:'profil',
+   field:{nama:'sekolah',alamat:'alamat',kepsek:'kepsek',kota:'kota'}},
+ 'waka-kurikulum':{kunci:'wakaKurikulum.v1.profile',wadah:null,
+   field:{nama:'sekolah',alamat:'alamat',kepsek:'kepsek',kota:'kota'}},
+ 'perpustakaan':{kunci:'perpustakaan.v1.data',wadah:'profil',
+   field:{nama:'sekolah',alamat:'alamat',kota:'kota'}},
+ 'laboratorium':{kunci:'laboratorium.v1.data',wadah:'profil',
+   field:{nama:'sekolah',alamat:'alamat',kepsek:'kepalaSekolah',kota:'kota'}},
+ 'sarpras':{kunci:'sarpras.v1.data',wadah:'profil',
+   field:{nama:'sekolah',alamat:'alamat',kepsek:'kepalaSekolah',kota:'kota'}}
+};
+const LABEL_PROFIL={nama:'nama sekolah',alamat:'alamat',kepsek:'kepala sekolah',
+  bendahara:'bendahara',kota:'kota tanda tangan'};
+function propagasiProfil(samakanBeda){
+  const kop={nama:state.sekolah.nama,alamat:state.sekolah.alamat,
+    kepsek:state.sekolah.kepsek,bendahara:state.sekolah.bendahara,kota:state.sekolah.kota};
+  if(kop.nama&&/nama sekolah anda/i.test(kop.nama))kop.nama='';
+  const hasil={diisi:0,beda:[],toolBerubah:[]};
+  /* Profil BOS belum ada: buat dari kop. Saldo awal nol dan tahun
+     anggaran berjalan, bukan saldo/tahun data contoh tool. */
+  if(kop.nama&&paketAktif&&RANK_PAKET[paketAktif]>=RANK_PAKET.sekolah&&!localStorage.getItem(KUNCI_BOS_PROFIL)){
+    try{localStorage.setItem(KUNCI_BOS_PROFIL,JSON.stringify({version:1,profile:{
+      fiscal_year:new Date().getFullYear(),school_name:kop.nama,npsn:'',
+      address:kop.alamat||'',district:'',regency:'',province:'',
+      fund_source:'BOSP Reguler',principal_name:kop.kepsek||'',principal_nip:'',
+      treasurer_name:kop.bendahara||'',treasurer_nip:'',sign_city:kop.kota||'',
+      initial_bank_balance:0,initial_cash_balance:0,bank_name:'',
+      bank_account_no:'',bank_account_name:'',school_code:'',dpa_no:'',dpa_date:''}}));
+      hasil.diisi++;hasil.toolBerubah.push('laporan-dana-bos');}catch(_){}
+  }
+  Object.entries(PETA_PROFIL).forEach(([toolId,peta])=>{
+    let akar;try{akar=JSON.parse(localStorage.getItem(peta.kunci)||'null');}catch(_){}
+    if(!akar||typeof akar!=='object')return;
+    const wadah=peta.wadah?akar[peta.wadah]:akar;
+    if(!wadah||typeof wadah!=='object')return;
+    let berubah=false;
+    Object.entries(peta.field).forEach(([asal,tujuan])=>{
+      const nilai=kop[asal];if(!nilai)return;
+      const kini=wadah[tujuan];
+      if(kini===nilai)return;
+      if(!kini||nilaiContoh(kini)||samakanBeda){wadah[tujuan]=nilai;hasil.diisi++;berubah=true;}
+      else hasil.beda.push({tool:toolId,field:asal,nilaiTool:String(kini),nilaiKop:nilai});
+    });
+    if(berubah){try{localStorage.setItem(peta.kunci,JSON.stringify(akar));
+      hasil.toolBerubah.push(toolId);}catch(_){}}
+  });
+  /* Sarpras juga membaca profil bersama flat ini. */
+  try{localStorage.setItem('toolssekolah.profil.v1',JSON.stringify(
+    {sekolah:kop.nama||'',alamat:kop.alamat||'',kepsek:kop.kepsek||'',kota:kop.kota||''}));}catch(_){}
+  return hasil;
+}
+
+/* Tool yang baru pertama dibuka menanam data contoh di memori dan belum
+   menulis kunci datanya. Propagasi menyentuh state hidup iframe
+   same-origin (template tidak diubah), mengisi field kosong/contoh
+   dari kop, lalu meminta tool menyimpan dengan fungsi simpannya
+   sendiri. Nilai pengguna yang berbeda tidak disentuh di jalur ini. */
+function propagasiProfilToolHidup(tool){
+  const peta=PETA_PROFIL[tool.id];if(!peta)return false;
+  const f=$('bingkai-tool');
+  let w;try{w=f&&f.contentWindow;}catch(_){return false;}
+  if(!w)return false;
+  const kop={nama:state.sekolah.nama,alamat:state.sekolah.alamat,
+    kepsek:state.sekolah.kepsek,bendahara:state.sekolah.bendahara,kota:state.sekolah.kota};
+  if(kop.nama&&/nama sekolah anda/i.test(kop.nama))kop.nama='';
+  let akar=null,wadah=null;
+  const kandidat=peta.wadah?[w.state,w.data]:[w.prof,w.PROFILE,w.state,w.data];
+  for(const k of kandidat){
+    if(!k||typeof k!=='object')continue;
+    const calon=peta.wadah?k[peta.wadah]:k;
+    if(calon&&typeof calon==='object'){akar=k;wadah=calon;break;}
+  }
+  if(!wadah)return false;
+  let berubah=false;
+  Object.entries(peta.field).forEach(([asal,tujuan])=>{
+    const nilai=kop[asal];if(!nilai)return;
+    const kini=wadah[tujuan];
+    if(kini!==nilai&&(!kini||nilaiContoh(kini))){wadah[tujuan]=nilai;berubah=true;}
+  });
+  if(!berubah)return false;
+  try{
+    if(typeof w.save==='function')w.save();
+    else if(typeof w.saveState==='function')w.saveState();
+    else localStorage.setItem(peta.kunci,JSON.stringify(akar));
+  }catch(_){return false;}
+  return true;
+}
+
+/* Karantina generik data tool iframe di atas paket aktif. Data tool
+   terkunci tidak tinggal di kunci tool-nya (tidak tampil, tidak ikut
+   backup paket rendah), melainkan di state.karantinaAlat, dan kembali
+   ke kunci tool saat upgrade. Beda isi tidak ditimpa: salinan lain
+   ditahan di state.karantinaKonflikAlat. */
+function pemilikKunciAlat(){
+  /* Kunci bersama 8 tool akreditasi (akreditasi.v1.data) satu entri. */
+  const peta={};
+  REG.TOOLS.forEach(t=>(t.kunciData||[]).forEach(k=>{if(!peta[k])peta[k]=t;}));
+  return peta;
+}
+function pisahkanAlatTerkunci(paket){
+  if(!paket)return;
+  state.karantinaAlat=(state.karantinaAlat&&typeof state.karantinaAlat==='object')?state.karantinaAlat:{};
+  state.karantinaKonflikAlat=(state.karantinaKonflikAlat&&typeof state.karantinaKonflikAlat==='object')?state.karantinaKonflikAlat:{};
+  Object.entries(pemilikKunciAlat()).forEach(([k,t])=>{
+    const terbuka=RANK_PAKET[t.pemilik]<=RANK_PAKET[paket];
+    [k].forEach(k=>{
+      let lokal=null;try{lokal=JSON.parse(localStorage.getItem(k)||'null');}catch(_){}
+      const karantina=state.karantinaAlat[k];
+      if(terbuka){
+        if(karantina!==undefined&&!lokal){
+          try{localStorage.setItem(k,JSON.stringify(karantina));delete state.karantinaAlat[k];}catch(_){}
+        }else if(karantina!==undefined&&lokal
+          &&JSON.stringify(karantina)!==JSON.stringify(lokal)){
+          (state.karantinaKonflikAlat[k]=state.karantinaKonflikAlat[k]||[]).push(karantina);
+          delete state.karantinaAlat[k];
+        }else if(karantina!==undefined)delete state.karantinaAlat[k];
+      }else if(lokal){
+        if(karantina===undefined)state.karantinaAlat[k]=lokal;
+        else if(JSON.stringify(karantina)!==JSON.stringify(lokal))
+          (state.karantinaKonflikAlat[k]=state.karantinaKonflikAlat[k]||[]).push(lokal);
+        try{localStorage.removeItem(k);}catch(_){}
+      }
+    });
+  });
+}
+function bacaAlatJson(kunci){
+  try{const o=JSON.parse(localStorage.getItem(kunci)||'null');
+    return (o&&typeof o==='object')?o:null;}catch(_){return null;}
+}
+
 let toastTimer;
 function toast(msg,aksi){const el=$('toast');el.textContent=msg;
   if(aksi){const b=document.createElement('button');b.type='button';b.textContent=aksi.label;
@@ -111,23 +419,31 @@ document.addEventListener('keydown',e=>{
     if(e.shiftKey&&document.activeElement===f[0]){e.preventDefault();f[1].focus();}
     else if(!e.shiftKey&&document.activeElement===f[1]){e.preventDefault();f[0].focus();}}
 });
-const saldo=()=>state.transaksi.filter(t=>t.status==='final').reduce((a,t)=>a+(t.jenis==='masuk'?t.jumlah:-t.jumlah),0);
+const saldo=()=>{const s=saldoBos();return s===null?0:s;};
 let allowedViews=[]; /* fail-closed sampai gate sah */
-/* Tangga penawaran r10 lokal: satu angka yang sama di kartu, matriks,
-   form beli, panel terkunci, panduan, contoh invoice/sertifikat. */
-const PAKET_INFO={
-  guru:{nama:'Paket Guru',harga:499000,hargaTeks:'Rp499.000',onboarding:'aktivasi terbimbing lewat WhatsApp sampai menu terbuka dan salinan cadangan pertama terunduh'},
-  sekolah:{nama:'Paket Sekolah',harga:999000,hargaTeks:'Rp999.000',onboarding:'sesi pendampingan terjadwal 30 menit'},
-  akreditasi:{nama:'Paket Akreditasi',harga:1499000,hargaTeks:'Rp1.499.000',onboarding:'sesi tim terjadwal 60 menit'}};
-const VIEW_PAKET={bku:'sekolah',spj:'sekolah',bukti:'akreditasi'};
-const VIEW_NAMA={beranda:'Pekerjaan hari ini',bku:'BKU dan saldo',spj:'SPJ periode',absensi:'Absensi Guru dan Siswa',bukti:'Akreditasi',data:'Data dan perangkat'};
-const VIEW_KERJA={
-  bku:{kerja:'Pekerjaan: bendahara mencatat kwitansi sebagai draf, memeriksa, lalu memfinalkan. Sesudah final baris terkunci, saldo terhitung dari transaksi final, dan nomor bukti yang sama ditolak.',
-       hasil:'Dokumen: Buku Kas Umum dan saldo kas siap cetak dengan kop sekolah. Transaksi final yang sama menjadi dasar SPJ periode.',contoh:'https://dewantoro.vvpp.cc/contoh-dokumen.html#contoh-bku'},
-  spj:{kerja:'Pekerjaan: bendahara memilih periode, memeriksa transaksi final, lalu mencetak SPJ dengan kop sekolah dan ruang tanda tangan kepala sekolah serta bendahara.',
-       hasil:'Dokumen: SPJ periode berisi saldo awal, penerimaan, pengeluaran final, dan saldo akhir. Baris BKU tidak disalin ulang.',contoh:'https://dewantoro.vvpp.cc/contoh-dokumen.html#contoh-spj'},
-  bukti:{kerja:'Pekerjaannya: menautkan transaksi final dan lampiran ke butir contoh sedikit demi sedikit, lalu memeriksa butir yang masih kurang sebelum tenggat visitasi.',
-       hasil:'Dokumen: daftar bukti untuk setiap butir contoh dan jumlah butir yang sudah ada buktinya. Butir ini contoh, bukan instrumen resmi. Hasil akreditasi keputusan asesor.',contoh:'https://dewantoro.vvpp.cc/contoh-dokumen.html#contoh-bukti'}};
+/* r16: registry-tool.js satu sumber. Peta di bawah DIBANGKITKAN dari
+   registry, bukan definisi hierarki kedua. Harga tetap dari registry. */
+const REG=window.DewantoroRegistry||{TOOLS:[],PAKET:[],RANK:{guru:0,sekolah:1,akreditasi:2}};
+const TOOL_BY_ID={};REG.TOOLS.forEach(t=>TOOL_BY_ID[t.id]=t);
+const PAKET_INFO={};REG.PAKET.forEach(p=>PAKET_INFO[p.id]={nama:p.nama,harga:p.hargaAngka,hargaTeks:p.harga,onboarding:p.onboarding});
+const RANK_PAKET=REG.RANK;
+const VIEW_TOOL={}; /* view native -> tool pemiliknya */
+REG.TOOLS.forEach(t=>t.items.forEach(i=>{if(i.view&&i.view!=='data')VIEW_TOOL[i.view]=t.id;}));
+const VIEW_PAKET={};Object.entries(VIEW_TOOL).forEach(([v,tid])=>VIEW_PAKET[v]=TOOL_BY_ID[tid].pemilik);
+function toolDariKunci(kunci){ /* terima tool id atau view native lama */
+  if(kunci==='bukti')return TOOL_BY_ID['indeks-bukti']||null;
+  if(kunci==='akreditasi')return TOOL_BY_ID['kesiapan-akreditasi']||null;
+  return TOOL_BY_ID[kunci]||TOOL_BY_ID[VIEW_TOOL[kunci]]||null;
+}
+function toolTerbuka(tool,paket){return !!tool&&!!paket&&RANK_PAKET[tool.pemilik]<=RANK_PAKET[paket];}
+function allowedViewsUntuk(paket){
+  const views=['beranda','data'];
+  REG.TOOLS.forEach(t=>{if(!toolTerbuka(t,paket))return;
+    if(t.jenis==='iframe'&&!views.includes('tool'))views.push('tool');
+    if(t.jenis==='akreditasi'&&!views.includes('akreditasi'))views.push('akreditasi');
+    t.items.forEach(i=>{if(i.view&&!views.includes(i.view))views.push(i.view);});});
+  return views;
+}
 let paketAktif=null,statusLisensi=null,terkunciTujuan=null,terkunciPemicu=null;
 const rpTeks=n=>'Rp'+n.toLocaleString('id-ID');
 function jatahTeks(st){
@@ -155,16 +471,17 @@ function perbaruiWaTerkunci(){
   wa.href='https://wa.me/6287787255806?text='+encodeURIComponent('Halo, saya ingin naik paket DewantoroLABS dari '+asal.nama+' ke '+tujuan.nama+'. Selisih harganya '+rpTeks(selisih)+', aktivasi dan perangkat tambahan yang sudah saya beli tetap berlaku. Sumber dana untuk naik paket: '+label+'.');
   wa.removeAttribute('aria-disabled');
 }
-function bukaPanelTerkunci(view,pemicu){
-  const tujuan=VIEW_PAKET[view];if(!tujuan||!paketAktif)return;
+function bukaPanelTerkunci(kunci,pemicu){
+  const tool=toolDariKunci(kunci);if(!tool||!paketAktif)return;
+  const tujuan=tool.pemilik;
   terkunciTujuan=tujuan;terkunciPemicu=pemicu||document.activeElement;
-  const asal=PAKET_INFO[paketAktif],tuj=PAKET_INFO[tujuan],info=VIEW_KERJA[view];
+  const asal=PAKET_INFO[paketAktif],tuj=PAKET_INFO[tujuan];
   $('terkunci-status').textContent='Terkunci '+tuj.nama+', paket Anda '+asal.nama;
-  $('terkunci-judul').textContent=(view==='bku'||view==='spj'?'Laporan Dana BOS':VIEW_NAMA[view])+' belum termasuk '+asal.nama;
-  $('terkunci-kerja').textContent=info.kerja;
-  $('terkunci-hasil').textContent=info.hasil;
+  $('terkunci-judul').textContent=tool.nama+' belum termasuk '+asal.nama;
+  $('terkunci-kerja').textContent=tool.kerja;
+  $('terkunci-hasil').textContent=tool.hasil;
   $('terkunci-harga').textContent='Menu ini terbuka pada '+tuj.nama+' '+tuj.hargaTeks+'. Naik paket dari '+asal.nama+' membayar selisih '+rpTeks(tuj.harga-asal.harga)+'. Harga selisih termasuk '+tuj.onboarding+', dukungan dan update 12 bulan pertama, garansi teknis 7 hari sejak aktivasi.';
-  $('terkunci-contoh').href=info.contoh;
+  $('terkunci-contoh').href=tool.contoh||'https://dewantoro.vvpp.cc/contoh-dokumen.html';
   $('terkunci-contoh').textContent='Contoh';
   $('terkunci-form').href='https://dewantoro.vvpp.cc/harga.html?paket='+tujuan+'&asal='+paketAktif+'#beli';
   $('terkunci-wa').textContent='Naik ke '+tuj.nama+' lewat WhatsApp';
@@ -199,40 +516,84 @@ document.addEventListener('keydown',e=>{
     else if(!e.shiftKey&&document.activeElement===terakhir){e.preventDefault();pertama.focus();}
   }
 });
-const buktiSiap=()=>state.butir.filter(b=>b.tautan.length>0).length;
+/* Modul akreditasi dimuat dinamis hanya sesudah Paket Akreditasi aktif:
+   Guru/Sekolah tidak memuat dan tidak merender isi 8 tool akreditasi. */
+let akrToolAktif=null,akrItemAktif=null,akrMuatJanji=null;
+function muatModulAkreditasi(){
+  if(window.Akreditasi)return Promise.resolve(true);
+  if(akrMuatJanji)return akrMuatJanji;
+  akrMuatJanji=new Promise(resolve=>{
+    const sc=document.createElement('script');
+    sc.src='akreditasi.js';
+    sc.onload=()=>{
+      try{window.Akreditasi.migrasiR15();}catch(e){catatError('migrasi-akreditasi',e);}
+      renderAll();
+      if(viewAktif==='akreditasi'&&akrToolAktif)
+        window.Akreditasi.render(akrToolAktif,akrItemAktif);
+      resolve(true);
+    };
+    sc.onerror=()=>{
+      akrMuatJanji=null;
+      const isi=$('akreditasi-isi');
+      if(isi)isi.innerHTML='<p class="note">Bagian akreditasi gagal dimuat. Muat ulang halaman ini dengan internet sekali, sesudah itu bagian ini tersimpan untuk dipakai tanpa internet.</p>';
+      resolve(false);
+    };
+    document.head.appendChild(sc);
+  });
+  return akrMuatJanji;
+}
 
-/* Navigasi r9: nama kanonik, grup dropdown, mendarat dengan konteks. */
-const LOKASI_ITEM={'panel-rekap':'Rekap bulan ini','daftar-siswa':'Daftar siswa','lampiran-panel':'Lampiran',
-  'data-backup':'Salinan cadangan dan pulihkan','data-sekolah':'Kop sekolah',
-  'data-simpan':'Pasang di layar utama','data-lisensi':'Lisensi dan aktivasi','data-batas':'Batas aplikasi'};
-const LOKASI_ITEM_ID={'tandai-absensi':'Paket Guru \u203a Absensi Guru dan Siswa \u203a Tandai absensi',
-  'rekap-bulan-ini':'Paket Guru \u203a Absensi Guru dan Siswa \u203a Rekap bulan ini',
-  'daftar-siswa':'Paket Guru \u203a Absensi Guru dan Siswa \u203a Daftar siswa',
-  'impor-siswa-csv':'Paket Guru \u203a Absensi Guru dan Siswa \u203a Impor siswa CSV',
-  'ekspor-rekap-csv':'Paket Guru \u203a Absensi Guru dan Siswa \u203a Ekspor rekap CSV',
-  'cetak-rekap':'Paket Guru \u203a Absensi Guru dan Siswa \u203a Cetak rekap',
-  'impor-transaksi-csv':'Paket Sekolah \u203a Laporan Dana BOS \u203a Impor transaksi CSV',
-  'ekspor-transaksi-csv':'Paket Sekolah \u203a Laporan Dana BOS \u203a Ekspor transaksi CSV'};
+/* Navigasi r16: lokasi, panel, dan tujuan item dibangkitkan dari registry.
+   Satu view aktif, satu panel item aktif, satu folder tool terbuka,
+   di semua jalur: menu, antrean beranda, chips, tombol di dalam panel. */
+const ITEM_BY_ID={},LOKASI_ITEM_ID={},PANEL_ITEM={},PANEL_BAGIAN={};
+REG.TOOLS.forEach(t=>t.items.forEach(i=>{
+  ITEM_BY_ID[i.id]={tool:t,item:i};
+  LOKASI_ITEM_ID[i.id]=PAKET_INFO[t.pemilik].nama+' \u203a '+t.nama+' \u203a '+i.nama;
+  if(i.panel)PANEL_ITEM[i.id]=i.panel;
+  if(i.bagian&&i.panel)PANEL_BAGIAN[i.bagian]=i.panel;
+}));
+const LOKASI_BAGIAN={'data-backup':'salinan-cadangan',
+  'data-sekolah':'kop-sekolah','data-simpan':'pasang-layar-utama',
+  'data-lisensi':'lisensi-aktivasi','data-batas':'batas-aplikasi'};
 function lokasiTeks(view,bagian,itemId){
   if(itemId&&LOKASI_ITEM_ID[itemId])return LOKASI_ITEM_ID[itemId];
+  if(bagian&&LOKASI_BAGIAN[bagian])return LOKASI_ITEM_ID[LOKASI_BAGIAN[bagian]];
   if(view==='beranda')return 'Pekerjaan hari ini';
-  if(view==='absensi')return 'Paket Guru \u203a Absensi Guru dan Siswa \u203a '+(LOKASI_ITEM[bagian]||'Tandai absensi');
-  if(view==='bku')return 'Paket Sekolah \u203a Laporan Dana BOS \u203a BKU dan saldo';
-  if(view==='spj')return 'Paket Sekolah \u203a Laporan Dana BOS \u203a SPJ periode';
-  if(view==='bukti')return 'Paket Akreditasi \u203a Akreditasi \u203a '+(LOKASI_ITEM[bagian]||'Bukti akreditasi');
-  if(view==='data')return 'Paket Guru \u203a Data dan perangkat \u203a '+(LOKASI_ITEM[bagian]||'Salinan cadangan dan pulihkan');
+  const tool=toolDariKunci(view);
+  if(tool&&tool.items.length)return LOKASI_ITEM_ID[tool.items[0].id];
+  if(view==='data')return LOKASI_ITEM_ID['salinan-cadangan'];
   return 'Pekerjaan hari ini';
 }
-let viewAktif='beranda',itemAktif=null;
+let viewAktif='beranda',itemAktif=null,toolAktif=null;
 function bukaFolder(el,terbuka=true){
   if(!el)return;
   const isi=document.getElementById(el.getAttribute('aria-controls')||'');
+  /* Folder tool accordion: membuka satu tool menutup tool lain. */
+  if(terbuka&&el.closest('.folder-tool')){
+    document.querySelectorAll('#menu .folder-tool > [data-folder-toggle]').forEach(t=>{
+      if(t!==el&&t.getAttribute('aria-expanded')==='true'){
+        t.setAttribute('aria-expanded','false');
+        const lain=document.getElementById(t.getAttribute('aria-controls')||'');
+        if(lain)lain.hidden=true;
+      }});
+  }
   el.setAttribute('aria-expanded',terbuka?'true':'false');
   if(isi)isi.hidden=!terbuka;
 }
 function bukaJalurAktif(){
   const aktif=document.querySelector('#menu [aria-current="page"]');
   if(!aktif)return;
+  /* Jalur non-menu juga accordion: tutup folder tool di luar jalur aktif. */
+  const jalurTool=aktif.closest('.folder-tool');
+  if(!jalurTool)return; /* Pekerjaan hari ini: folder awal tetap terbuka */
+  document.querySelectorAll('#menu .folder-tool > [data-folder-toggle]').forEach(t=>{
+    if(!jalurTool||t.closest('.folder-tool')!==jalurTool){
+      if(t.getAttribute('aria-expanded')==='true'){
+        t.setAttribute('aria-expanded','false');
+        const lain=document.getElementById(t.getAttribute('aria-controls')||'');
+        if(lain)lain.hidden=true;
+      }}});
   let node=aktif.parentElement;
   while(node&&node.id!=='menu'){
     if(node.classList&&node.classList.contains('folder-isi')){
@@ -245,32 +606,115 @@ function bukaJalurAktif(){
 }
 function tandaiAktif(view,bagian,itemId){
   viewAktif=view;itemAktif=itemId||null;
-  document.querySelectorAll('#menu [data-view]').forEach(b=>{
-    const cocok=itemId?b.dataset.itemId===itemId:(b.dataset.view===view&&((b.dataset.bagian||'')===(bagian||'')||(!bagian&&!b.dataset.bagian)));
+  document.querySelectorAll('#menu [data-item-id],#menu .menu-hari-ini').forEach(b=>{
+    let cocok=false;
+    if(itemId)cocok=b.dataset.itemId===itemId;
+    else if(view==='beranda')cocok=b.classList.contains('menu-hari-ini');
+    else cocok=b.dataset.view===view&&((b.dataset.bagian||'')===(bagian||'')||(!bagian&&!b.dataset.bagian));
     if(cocok)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   bukaJalurAktif();
   const lok=$('head-lokasi');if(lok)lok.textContent=lokasiTeks(view,bagian,itemId);
 }
-function go(view,opts={}){
-  if(!allowedViews.includes(view)){bukaPanelTerkunci(view);return false;}
+/* Satu panel item aktif saja; peta panel lahir dari registry. */
+const PANEL_VIEW={'data':['data-backup','data-error','panel-reset']};
+function saringPanel(view,opts){
+  const wadah=$('view-'+view);if(!wadah)return;
+  const panel=[...wadah.querySelectorAll('.panel')].filter(p=>!p.parentElement.closest('.panel'));
+  if(panel.length<2)return;
+  let tampil=opts.itemId&&PANEL_ITEM[opts.itemId];
+  if(!tampil&&opts.bagian){
+    const el=$(opts.bagian);
+    const induk=el&&(el.classList.contains('panel')?el:el.closest('.panel'));
+    tampil=PANEL_BAGIAN[opts.bagian]||(induk&&induk.id?[induk.id]:null);
+  }
+  if(!tampil)tampil=PANEL_VIEW[view]||[panel[0].id];
+  panel.forEach(p=>{p.hidden=!tampil.includes(p.id);});
+}
+/* Host iframe satu view: satu bingkai untuk semua tool iframe.
+   src hanya dimuat bila paket membuka tool; meninggalkan view tool
+   mengosongkan bingkai supaya tidak ada tool kedua hidup di belakang. */
+function tutupBingkaiTool(){
+  const f=$('bingkai-tool');
+  if(f&&f.getAttribute('src'))f.removeAttribute('src');
+  toolAktif=null;
+}
+function tampilkanView(view){
   document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='view-'+view);
+  if(view!=='tool')tutupBingkaiTool();
+}
+function bukaTool(toolId,itemId,pemicu,opts={}){
+  const tool=TOOL_BY_ID[toolId];if(!tool)return false;
+  if(RANK_PAKET[tool.pemilik]>RANK_PAKET[paketAktif||'guru']||!paketAktif){
+    bukaPanelTerkunci(toolId,pemicu);return false;}
+  const item=tool.items.find(i=>i.id===itemId)||tool.items[0];
+  if(tool.jenis==='akreditasi'){
+    if(!allowedViews.includes('akreditasi')){bukaPanelTerkunci(toolId,pemicu);return false;}
+    tampilkanView('akreditasi');
+    tutupDrawer(false);
+    $('akr-judul').textContent=tool.nama;
+    $('akr-lead').textContent=tool.ringkasan;
+    akrToolAktif=tool.id;akrItemAktif=item.id;
+    tandaiAktif('akreditasi',undefined,item.id);
+    if(window.Akreditasi)window.Akreditasi.render(tool.id,item.id,opts);
+    else{$('akreditasi-isi').innerHTML='<p class="note">Memuat bagian akreditasi…</p>';
+      muatModulAkreditasi().then(ok=>{
+        if(ok&&viewAktif==='akreditasi'&&akrToolAktif===tool.id)
+          window.Akreditasi.render(tool.id,item.id,opts);});}
+    window.scrollTo(0,0);
+    return true;
+  }
+  if(tool.jenis==='native')return go(item.view,{bagian:item.bagian,itemId:item.id,fokus:item.fokus});
+  if(!allowedViews.includes('tool')){bukaPanelTerkunci(toolId,pemicu);return false;}
+  tampilkanView('tool');
+  tutupDrawer(false);
+  $('tool-judul').textContent=tool.nama;
+  $('tool-lead').textContent=tool.ringkasan;
+  const f=$('bingkai-tool');
+  f.title=tool.nama;
+  if(toolAktif!==tool.id||!f.getAttribute('src')){
+    f.onload=()=>{const h=propagasiProfil(false);
+      const hidup=h.toolBerubah.includes(tool.id)?false:propagasiProfilToolHidup(tool);
+      if((h.toolBerubah.includes(tool.id)||hidup)&&toolAktif===tool.id){f.onload=null;f.src=tool.berkas;}};
+    f.src=tool.berkas;}
+  toolAktif=tool.id;
+  tandaiAktif('tool',undefined,item.id);
+  window.scrollTo(0,0);
+  return true;
+}
+function go(view,opts={}){
+  if(view==='absensi')return bukaTool('absensi',opts.itemId||'absensi-siswa');
+  if(view==='bku'||view==='spj')return bukaTool('laporan-dana-bos',opts.itemId||'bos-transaksi');
+  if(view==='bukti')return bukaTool('indeks-bukti',opts.itemId||'indeks-daftar-bukti');
+  if(view==='akreditasi')return bukaTool(opts.toolId||akrToolAktif||'kesiapan-akreditasi',opts.itemId,undefined,opts);
+  if(view==='tool')return toolAktif?bukaTool(toolAktif,opts.itemId):go('beranda');
+  if(!allowedViews.includes(view)){bukaPanelTerkunci(view);return false;}
+  tampilkanView(view);
   tutupDrawer(false);
   tandaiAktif(view,opts.bagian,opts.itemId);
   renderAll();
-  if(opts.bagian){const el=$(opts.bagian);if(el){if(el.tagName==='DETAILS')el.open=true;
-    setTimeout(()=>el.scrollIntoView({block:'start'}),30);}}
+  saringPanel(view,opts);
+  window.scrollTo(0,0);
+  if(opts.bagian){const el=$(opts.bagian);if(el&&el.tagName==='DETAILS')el.open=true;}
   if(opts.fokus){const el=$(opts.fokus);if(el)setTimeout(()=>el.focus(),40);}
   if(opts.sorot){setTimeout(()=>{const row=document.querySelector(`tr[data-row="${opts.sorot}"]`);
     if(row){row.classList.add('sorot');row.scrollIntoView({block:'center'});}},40);}
+  return true;
 }
 document.getElementById('menu').addEventListener('click',e=>{
   if(e.target.closest('#drawer-tutup')){tutupDrawer(true);return;}
   const folder=e.target.closest('[data-folder-toggle]');
   if(folder){bukaFolder(folder,folder.getAttribute('aria-expanded')!=='true');return;}
-  const terkunci=e.target.closest('[data-terkunci-view]');
-  if(terkunci){tutupDrawer(false);bukaPanelTerkunci(terkunci.dataset.terkunciView,terkunci);return;}
-  const btn=e.target.closest('[data-view]');
-  if(btn)go(btn.dataset.view,{bagian:btn.dataset.bagian||undefined,itemId:btn.dataset.itemId||undefined,fokus:btn.dataset.fokus||undefined});
+  const terkunci=e.target.closest('[data-terkunci-tool]');
+  if(terkunci){tutupDrawer(false);bukaPanelTerkunci(terkunci.dataset.terkunciTool,terkunci);return;}
+  const btn=e.target.closest('[data-item-id]');
+  if(btn){bukaTool(btn.dataset.toolId,btn.dataset.itemId,btn);return;}
+  const hariIni=e.target.closest('.menu-hari-ini');
+  if(hariIni)go('beranda');
+});
+document.querySelectorAll('.chips a[href^="#data-"]').forEach(a=>{
+  a.addEventListener('click',e=>{e.preventDefault();
+    const bagian=a.getAttribute('href').slice(1);
+    go('data',{bagian,itemId:LOKASI_BAGIAN[bagian]});});
 });
 document.getElementById('menu').addEventListener('keydown',e=>{
   const kini=e.target.closest('#menu button,#menu a[href]');
@@ -292,7 +736,7 @@ document.getElementById('menu').addEventListener('keydown',e=>{
   }
 });
 const _btnAbsensiHariIni=document.getElementById('btn-absensi-hari-ini');
-if(_btnAbsensiHariIni)_btnAbsensiHariIni.addEventListener('click',()=>go('absensi'));
+if(_btnAbsensiHariIni)_btnAbsensiHariIni.addEventListener('click',()=>bukaTool('absensi','absensi-siswa',_btnAbsensiHariIni));
 /* Drawer HP: nav yang sama dengan sidebar desktop, digeser dari kiri. */
 let drawerTerbuka=false;
 function tutupDrawer(fokusKembali){
@@ -325,22 +769,21 @@ document.addEventListener('keydown',e=>{
   }
 });
 window.addEventListener('resize',()=>{if(window.innerWidth>820)tutupDrawer(false);});
-document.querySelectorAll('#menu [data-terkunci-view]').forEach(btn=>{
-  btn.addEventListener('click',()=>bukaPanelTerkunci(btn.dataset.terkunciView,btn));
-});
 
 /* Beranda */
 function renderBeranda(){
-  const bisaKeuangan=allowedViews.includes('bku');
-  const bisaBukti=allowedViews.includes('bukti');
+  const bisaKeuangan=!!paketAktif&&RANK_PAKET[paketAktif]>=RANK_PAKET.sekolah;
+  const bisaBukti=paketAktif==='akreditasi';
   $('kpi-saldo-wrap').hidden=!bisaKeuangan;$('kpi-draf-wrap').hidden=!bisaKeuangan;$('kpi-bukti-wrap').hidden=!bisaBukti;
   $('kpi-saldo-wrap').classList.toggle('kpi-terkunci',!bisaKeuangan);
   $('kpi-draf-wrap').classList.toggle('kpi-terkunci',!bisaKeuangan);
   $('kpi-bukti-wrap').classList.toggle('kpi-terkunci',!bisaBukti);
-  if(bisaKeuangan){$('kpi-saldo').textContent=rp(saldo());
-    $('kpi-draf').textContent=state.transaksi.filter(t=>t.status==='draf').length+' transaksi';}
+  if(bisaKeuangan){const sb=saldoBos();
+    $('kpi-saldo').textContent=sb===null?'belum ada data':rp(sb);
+    $('kpi-draf').textContent=(state.drafBos||[]).length+' draf r15';}
   
-  if(bisaBukti)$('kpi-bukti').textContent=buktiSiap()+' dari '+state.butir.length+' butir';
+  if(bisaBukti){const kel=window.Akreditasi?window.Akreditasi.kelengkapan():null;
+    $('kpi-bukti').textContent=kel?kel.ada+' dari 14 butir ada buktinya':'memuat…';}
   
   const ring=$('beranda-ringkasan');if(ring)ring.hidden=!bisaKeuangan&&!bisaBukti;
   const items=[];
@@ -350,169 +793,59 @@ function renderBeranda(){
   const hariBackup=terakhir?Math.floor((Date.now()-new Date(terakhir).getTime())/86400000):null;
   if(hariBackup===null||hariBackup>=7)
     items.push({teks:hariBackup===null?'Belum pernah membuat salinan cadangan dari browser ini. Unduh salinan cadangan, simpan di tempat lain.':'Salinan cadangan terakhir '+hariBackup+' hari lalu. Unduh backup lagi.',label:'Unduh salinan cadangan',aksi:'backup'});
-  if(bisaKeuangan)state.transaksi.filter(t=>t.status==='draf').forEach(t=>
-    items.push({teks:`Draf ${t.bukti} belum final: ${t.uraian} (${rp(t.jumlah)})`,label:'Finalkan draf ini',view:'bku',sorot:t.id}));
-  if(bisaBukti)state.butir.filter(b=>!b.tautan.length).forEach(b=>
-    items.push({teks:`Bukti belum ada: ${b.nama}`,label:'Lengkapi bukti ini',view:'bukti'}));
+  const absLama=bacaAbsensiLama();
+  if(!absLama||!absLama.siswa.length)
+    items.push({teks:'Daftar siswa absensi belum diisi. Isi daftar siswa lebih dulu, sesudah itu tanda harian dan rekap bulan terhitung sendiri.',label:'Isi daftar siswa',tool:'absensi',item:'absensi-siswa'});
+  else if(absLama.contoh)
+    items.push({teks:'Absensi masih memakai data contoh. Ganti dengan data sekolah Anda, atau mulai data kosong dari File Cadangan di dalam tool Absensi.',label:'Buka Absensi',tool:'absensi',item:'absensi-siswa'});
+  else{
+    const bln=today().slice(0,7),hariKe=String(Number(today().slice(8,10)));
+    const grid=(absLama.absensiSiswa[bln]||{});
+    const belum=absLama.siswa.filter(x=>!(grid[x.id]&&grid[x.id][hariKe])).length;
+    if(belum)items.push({teks:'Absensi hari ini belum ditandai untuk '+belum+' dari '+absLama.siswa.length+' siswa. Tandai sekarang supaya rekap akhir bulan tidak disalin ulang.',label:'Tandai absensi hari ini',tool:'absensi',item:'absensi-siswa'});
+  }
+  if(bisaKeuangan){
+    (state.drafBos||[]).forEach(t=>
+      items.push({teks:`Draf lama ${t.bukti} belum masuk Laporan Dana BOS: ${t.uraian} (${rp(t.jumlah)}). Draf ini belum ikut saldo; catat dan periksa di Transaksi Laporan Dana BOS.`,label:'Buka Transaksi Dana BOS',tool:'laporan-dana-bos',item:'bos-transaksi'}));
+    const bosData=bacaBosData();
+    if(!bosData||!bosData.tx.length)
+      items.push({teks:'Laporan Dana BOS belum berisi transaksi Anda. Periksa profil dan saldo awal, lalu catat transaksi atau impor BKU ARKAS.',label:'Buka Laporan Dana BOS',tool:'laporan-dana-bos',item:'bos-transaksi'});
+    else{
+      const tanpaBukti=bosData.tx.filter(x=>!String(x.voucher||'').trim()).length;
+      if(tanpaBukti)items.push({teks:tanpaBukti+' transaksi Dana BOS belum bernomor bukti. Lengkapi nomor buktinya supaya laporan periode bisa ditelusur.',label:'Periksa transaksi Dana BOS',tool:'laporan-dana-bos',item:'bos-transaksi'});
+    }
+    const perpus=bacaAlatJson('perpustakaan.v1.data');
+    if(perpus&&!perpus.example&&Array.isArray(perpus.sirkulasi)){
+      const lewat=perpus.sirkulasi.filter(x=>x&&!x.kembali&&x.jatuhTempo&&x.jatuhTempo<today()).length;
+      if(lewat)items.push({teks:lewat+' peminjaman perpustakaan sudah lewat jatuh tempo dan belum kembali.',label:'Buka Pinjam & Kembali',tool:'perpustakaan',item:'perpus-pinjam'});
+    }
+    const sarpras=bacaAlatJson('sarpras.v1.data');
+    if(sarpras&&!sarpras.example&&Array.isArray(sarpras.pinjam)){
+      const belum=sarpras.pinjam.filter(x=>x&&!x.tanggalKembali).length;
+      if(belum)items.push({teks:belum+' peminjaman sarpras belum tercatat kembali.',label:'Buka Peminjaman Sarpras',tool:'sarpras',item:'sarpras-peminjaman'});
+    }
+    const lab=bacaAlatJson('laboratorium.v1.data');
+    if(lab&&!lab.example&&Array.isArray(lab.pinjam)){
+      const belum=lab.pinjam.filter(x=>x&&!x.tanggalKembali).length;
+      if(belum)items.push({teks:belum+' peminjaman laboratorium belum tercatat kembali.',label:'Buka Peminjaman Laboratorium',tool:'laboratorium',item:'lab-peminjaman'});
+    }
+  }
+  if(bisaBukti&&window.Akreditasi){
+    const perhatian=window.Akreditasi.perhatian();
+    if(perhatian.length)items.push({teks:'Akreditasi perlu perhatian: '+perhatian[0].teks+' Penanggung jawab: '+perhatian[0].nama+'.',
+      label:perhatian[0].tombol,tool:'pemetaan-bukti',item:'pemetaan-matriks',butir:perhatian[0].butir});
+    const tenggat=window.Akreditasi.tenggat();
+    if(!tenggat)items.push({teks:'Tenggat akreditasi belum diisi. Isi tanggal penilaian atau visitasi supaya sisa harinya terlihat.',
+      label:'Isi tenggat akreditasi',tool:'kesiapan-akreditasi',item:'kesiapan-tenggat'});
+  }
   $('antrean').innerHTML=items.length
     ? '<ul class="check">'+items.map((i,x)=>`<li>${esc(i.teks)} <button class="btn secondary small" data-antrean="${x}">${esc(i.label)}</button></li>`).join('')+'</ul>'
     : '<div class="empty">Tidak ada pekerjaan yang belum selesai.</div>';
   $('antrean').querySelectorAll('[data-antrean]').forEach(b=>b.addEventListener('click',()=>{
     const i=items[Number(b.dataset.antrean)];
     if(i.aksi==='backup')unduhBackup(b);
+    else if(i.tool)bukaTool(i.tool,i.item,b,{butir:i.butir});
     else go(i.view,{bagian:i.bagian,sorot:i.sorot});
-  }));
-}
-
-/* BKU */
-function renderBku(){
-  $('bku-head').innerHTML=`<div class="kop"><strong>${esc(state.sekolah.nama)}</strong>${state.sekolah.alamat?`<br>${esc(state.sekolah.alamat)}`:''}</div><p><strong>Buku Kas Umum (BKU)</strong></p>`;
-  const q=($('bku-search').value||'').toLowerCase();
-  const rows=state.transaksi
-    .filter(t=>!q||t.uraian.toLowerCase().includes(q)||t.bukti.toLowerCase().includes(q))
-    .slice().sort((a,b)=>a.tanggal.localeCompare(b.tanggal));
-  $('bku-body').innerHTML=rows.length?rows.map(t=>`<tr data-row="${t.id}">
-    <td>${esc(t.tanggal)}</td><td>${esc(t.bukti)}</td><td>${esc(t.uraian)}${t.koreksiDari?` <span class="note">(koreksi dari ${esc(t.koreksiDari)})</span>`:''}</td>
-    <td class="num">${t.jenis==='masuk'?rp(t.jumlah):'-'}</td>
-    <td class="num">${t.jenis==='keluar'?rp(t.jumlah):'-'}</td>
-    <td><span class="pill ${t.status}">${t.status}</span></td>
-    <td class="no-print">${t.status==='draf'
-      ?`<button class="btn small" data-final="${t.id}">Finalkan</button> <button class="btn secondary small" data-edit="${t.id}">Ubah</button> <button class="btn danger small aksi-jauh" style="margin-left:24px" data-del="${t.id}">Hapus siswa draf</button>`
-      :`<button class="btn secondary small" data-koreksi="${t.id}">Buat koreksi</button>`}</td></tr>`).join('')
-    :'<tr><td colspan="7"><div class="empty">Transaksi tidak ditemukan. Periksa kata pencarian atau nomor kwitansi.</div></td></tr>';
-  $('bku-saldo').textContent=rp(saldo());const sa=$('bku-saldo-atas');if(sa)sa.textContent=rp(saldo());
-  $('bku-body').querySelectorAll('[data-final]').forEach(b=>b.addEventListener('click',async()=>{
-    const t=state.transaksi.find(x=>x.id===b.dataset.final);if(!await konfirmasiOdner('Finalkan transaksi','Finalkan '+t.bukti+'? Sesudah final, baris ini terkunci dan masuk SPJ. Bila nanti ditemukan kesalahan, buat koreksi sebagai baris baru.','Finalkan',b))return;t.status='final';save();renderAll();
-    const row=document.querySelector(`tr[data-row="${t.id}"]`);if(row)row.classList.add('sorot');
-    if(t.koreksiDari){$('koreksi-panduan').hidden=false;$('koreksi-lanjut').hidden=false;
-      $('bku-msg').textContent='Langkah 1 selesai: koreksi '+t.bukti+' sudah final. Lanjut langkah 2, catat transaksi penggantinya. Berhenti di sini membuat saldo salah.';
-      toast('Koreksi final. Lanjut langkah 2: catat transaksi pengganti.');}
-    else toast('Transaksi sudah final. Saldo kas sekarang '+rp(saldo())+'. Baris ini masuk SPJ periode tersebut.');
-  }));
-  $('bku-body').querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>{
-    const t=state.transaksi.find(x=>x.id===b.dataset.edit);
-    $('f-id').value=t.id;$('f-tanggal').value=t.tanggal;$('f-bukti').value=t.bukti;
-    $('f-uraian').value=t.uraian;$('f-jenis').value=t.jenis;$('f-jumlah').value=t.jumlah;
-    $('bku-form-title').textContent='Ubah draf '+t.bukti;$('f-cancel').textContent='Batal ubah draf';$('f-cancel').hidden=false;$('f-uraian').focus();
-  }));
-  $('bku-body').querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',async()=>{
-    const t=state.transaksi.find(x=>x.id===b.dataset.del);if(!await konfirmasiOdner('Hapus siswa draf','Hapus siswa draf '+(t?t.bukti:'')+'? Draf ini belum masuk saldo dan SPJ.','Hapus siswa draf',b))return;state.transaksi=state.transaksi.filter(x=>x.id!==b.dataset.del);save();renderAll();toast('Draf sudah dihapus.');
-  }));
-  $('bku-body').querySelectorAll('[data-koreksi]').forEach(b=>b.addEventListener('click',()=>{
-    const t=state.transaksi.find(x=>x.id===b.dataset.koreksi);
-    $('f-id').value='';$('f-koreksi-dari').value=t.bukti;$('f-tanggal').value=today();$('f-bukti').value=t.bukti+'-K';
-    $('f-uraian').value='Koreksi: '+t.uraian;$('f-jenis').value=t.jenis==='masuk'?'keluar':'masuk';$('f-jumlah').value=t.jumlah;
-    $('bku-form-title').textContent='Koreksi '+t.bukti+': langkah 1 dari 2';
-    $('f-cancel').textContent='Batal koreksi';$('f-cancel').hidden=false;
-    $('koreksi-panduan').hidden=false;$('koreksi-lanjut').hidden=true;$('f-uraian').focus();
-  }));
-}
-$('bku-search').addEventListener('input',renderBku);
-$('f-cancel').addEventListener('click',resetForm);
-function resetForm(){$('bku-form').reset();$('f-id').value='';$('f-koreksi-dari').value='';$('f-tanggal').value=today();$('bku-form-title').textContent='Tulis transaksi baru';$('f-cancel').hidden=true;const kp=$('koreksi-panduan');if(kp&&$('koreksi-lanjut').hidden)kp.hidden=true;}
-$('koreksi-lanjut').addEventListener('click',()=>{resetForm();$('koreksi-panduan').hidden=true;$('koreksi-lanjut').hidden=true;
-  $('bku-form-title').textContent='Langkah 2: catat transaksi pengganti';$('f-bukti').focus();
-  $('bku-msg').textContent='Tulis transaksi yang benar sebagai draf baru, periksa, lalu finalkan.';});
-$('bku-form').addEventListener('submit',e=>{
-  e.preventDefault();
-  if(!allowedViews.includes('bku')){bukaPanelTerkunci('bku');return;}
-  const id=$('f-id').value,tanggal=$('f-tanggal').value,bukti=$('f-bukti').value.trim(),
-        uraian=$('f-uraian').value.trim(),jenis=$('f-jenis').value,jumlah=Number($('f-jumlah').value);
-  const msg=$('bku-msg');
-  if(!validDate(tanggal)||!bukti||!uraian){msg.textContent='Periksa tanggal, nomor kwitansi, dan uraian transaksi. Ketiganya wajib diisi.';return;}
-  if(!Number.isInteger(jumlah)||jumlah<=0||jumlah>1000000000000){msg.textContent='Jumlah harus berupa angka bulat lebih dari nol, tanpa titik dan tanpa koma.';return;}
-  if(state.transaksi.some(t=>t.bukti.toLowerCase()===bukti.toLowerCase()&&t.id!==id)){
-    msg.textContent='Nomor kwitansi '+bukti+' sudah dipakai transaksi lain. Gunakan nomor lain, atau periksa apakah transaksi ini sudah pernah dicatat.';return;}
-  const koreksiDari=$('f-koreksi-dari').value||null;
-  if(id){
-    const t=state.transaksi.find(x=>x.id===id);
-    if(t.status!=='draf'){msg.textContent='Transaksi ini sudah final dan tidak dapat diubah. Buat koreksi sebagai baris baru.';return;}
-    Object.assign(t,{tanggal,bukti,uraian,jenis,jumlah});
-    toast('Draf '+bukti+' diubah.');
-  }else{
-    state.transaksi.push({id:'t'+Date.now(),tanggal,bukti,uraian,jenis,jumlah,status:'draf',...(koreksiDari?{koreksiDari}:{})});
-    toast('Draf '+bukti+' tersimpan. Draf belum mengubah saldo. Finalkan sesudah diperiksa.');
-  }
-  msg.textContent='';save();const idBaru=id||state.transaksi[state.transaksi.length-1].id;resetForm();renderAll();
-  const rowBaru=document.querySelector(`tr[data-row="${idBaru}"]`);
-  if(rowBaru){rowBaru.classList.add('sorot');rowBaru.scrollIntoView({block:'center'});}
-});
-
-/* SPJ */
-function renderSpj(){
-  const bulan=$('spj-bulan').value||monthOf(today());
-  const rows=state.transaksi.filter(t=>t.status==='final'&&t.jenis==='keluar'&&monthOf(t.tanggal)===bulan)
-    .sort((a,b)=>a.tanggal.localeCompare(b.tanggal));
-  $('spj-head').innerHTML=`<div class="kop"><strong>${esc(state.sekolah.nama)}</strong>${state.sekolah.alamat?`<br>${esc(state.sekolah.alamat)}`:''}</div><p><strong>SPJ pengeluaran periode ${esc(bulan)}</strong></p>`;
-  $('spj-ttd').innerHTML=`<div>Mengetahui,<br>Kepala Sekolah<br><br><br><strong>${esc(state.sekolah.kepsek||'........................')}</strong></div><div>Bendahara<br><br><br><br><strong>${esc(state.sekolah.bendahara||'........................')}</strong></div>`;
-  $('spj-body').innerHTML=rows.length?rows.map(t=>`<tr><td>${esc(t.tanggal)}</td><td>${esc(t.bukti)}</td><td>${esc(t.uraian)}</td><td class="num">${rp(t.jumlah)}</td></tr>`).join('')
-    :'<tr><td colspan="4"><div class="empty">Belum ada pengeluaran final pada periode ini, sehingga SPJ masih kosong. Periksa draf di BKU dan saldo. <button type="button" class="btn secondary small" id="spj-ke-bku">Periksa draf di BKU dan saldo</button></div></td></tr>';
-  const keBku=$('spj-ke-bku');if(keBku)keBku.addEventListener('click',()=>go('bku'));
-  const fin=state.transaksi.filter(t=>t.status==='final');
-  const awal=fin.filter(t=>monthOf(t.tanggal)<bulan).reduce((a,t)=>a+(t.jenis==='masuk'?t.jumlah:-t.jumlah),0);
-  const masuk=fin.filter(t=>t.jenis==='masuk'&&monthOf(t.tanggal)===bulan).reduce((a,t)=>a+t.jumlah,0);
-  const keluar=rows.reduce((a,t)=>a+t.jumlah,0);
-  $('spj-total').innerHTML=`Saldo awal periode: ${rp(awal)}. Penerimaan final: ${rp(masuk)}. <strong>Total pengeluaran final: ${rp(keluar)}</strong> dari ${rows.length} baris. Saldo akhir periode: ${rp(awal+masuk-keluar)}.`;
-}
-$('spj-bulan').addEventListener('change',renderSpj);
-$('spj-print').addEventListener('click',()=>{if(!allowedViews.includes('spj')){bukaPanelTerkunci('spj');return;}printView('spj');});
-
-/* Absensi */
-function renderAbsensi(){
-  const tgl=$('abs-tanggal').value||today();
-  const hari=state.absensi[tgl]||{};
-  $('abs-body').innerHTML=state.siswa.length?state.siswa.map(s=>`<tr><td>${esc(s.nama)}</td><td>${esc(s.rombel)}</td>
-    <td>${['H','S','I','A'].map(k=>`<button type="button" class="att-btn" data-siswa="${esc(s.id)}" data-kode="${k}" aria-pressed="${hari[s.id]===k}" aria-label="${esc(s.nama)} ${{H:'hadir',S:'sakit',I:'izin',A:'alpa'}[k]}">${k}</button>`).join('')}</td></tr>`).join('')
-    :'<tr><td colspan="3"><div class="empty">Daftar siswa masih kosong. Tambah siswa satu per satu atau impor daftar siswa dari berkas CSV. <button type="button" class="btn secondary small" id="abs-tambah">Tambah siswa</button> <button type="button" class="btn secondary small" id="abs-impor">Impor siswa CSV</button></div></td></tr>';
-  const at=$('abs-tambah');if(at)at.addEventListener('click',()=>{const d=$('daftar-siswa');d.open=true;d.scrollIntoView();$('sw-nama').focus();});
-  const ai=$('abs-impor');if(ai)ai.addEventListener('click',()=>go('data',{bagian:'data-impor'}));
-  const dl=$('daftar-siswa-list');
-  if(dl){dl.innerHTML=state.siswa.length?'<ul class="check">'+state.siswa.map(s=>`<li>${esc(s.nama)} (${esc(s.rombel)}) <button type="button" class="btn danger small" data-hapus-siswa="${esc(s.id)}">Hapus siswa siswa ini</button></li>`).join('')+'</ul>':'<p class="note">Daftar siswa masih kosong.</p>';}
-  document.querySelectorAll('#daftar-siswa-list [data-hapus-siswa]').forEach(b=>b.addEventListener('click',async()=>{
-    const sw=state.siswa.find(x=>x.id===b.dataset.hapusSiswa);
-    if(!await konfirmasiOdner('Hapus siswa siswa','Hapus siswa '+(sw?sw.nama:'siswa')+'? Tanda absensi siswa ini juga akan dihapus.','Hapus siswa siswa',b))return;
-    state.siswa=state.siswa.filter(x=>x.id!==b.dataset.hapusSiswa);
-    Object.values(state.absensi).forEach(h=>delete h[b.dataset.hapusSiswa]);
-    save();renderAll();toast('Siswa dihapus.');}));
-  $('abs-body').querySelectorAll('.att-btn').forEach(b=>b.addEventListener('click',()=>{
-    if(!state.absensi[tgl])state.absensi[tgl]={};
-    const sebelum=state.absensi[tgl][b.dataset.siswa];
-    state.absensi[tgl][b.dataset.siswa]=b.dataset.kode;save();renderAll();
-    toast('Tanda absensi tersimpan. Rekap bulan ini sudah diperbarui.',{label:'Urungkan',fn:()=>{
-      if(sebelum)state.absensi[tgl][b.dataset.siswa]=sebelum;else delete state.absensi[tgl][b.dataset.siswa];
-      save();renderAll();toast('Tanda absensi dikembalikan seperti sebelumnya.');}});
-  }));
-  const bulan=monthOf(tgl);
-  $('rekap-head').innerHTML=`<div class="kop"><strong>${esc(state.sekolah.nama)}</strong>${state.sekolah.alamat?`<br>${esc(state.sekolah.alamat)}`:''}</div>`;
-  const namaBulan=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-  $('rekap-title').textContent='Rekap '+namaBulan[Number(bulan.slice(5))-1]+' '+bulan.slice(0,4);
-  $('rekap-body').innerHTML=state.siswa.map(s=>{
-    const c={H:0,S:0,I:0,A:0};
-    Object.entries(state.absensi).filter(([d])=>monthOf(d)===bulan).forEach(([,hari])=>{if(hari[s.id])c[hari[s.id]]++;});
-    return `<tr><td>${esc(s.nama)}</td><td class="num">${c.H}</td><td class="num">${c.S}</td><td class="num">${c.I}</td><td class="num">${c.A}</td></tr>`;
-  }).join('');
-}
-$('abs-tanggal').addEventListener('change',renderAbsensi);
-
-/* Bukti */
-function renderBukti(){
-  const finalTx=state.transaksi.filter(t=>t.status==='final');
-  $('bukti-list').innerHTML=state.butir.map(b=>`
-    <div class="panel" style="margin:12px 0">
-      <h3>${esc(b.nama)}</h3>
-      <p>${b.tautan.length?`<span class="pill final">sudah ada bukti</span> ${b.tautan.length} tautan`:'<span class="pill draft">belum ada bukti</span>'}</p>
-      <div class="toolbar">
-        <div class="field"><label for="taut-${b.id}">Tautkan transaksi final</label>
-        <select id="taut-${b.id}">${finalTx.length?finalTx.map(t=>`<option value="${t.id}">${esc(t.bukti)}, ${esc(t.uraian)}</option>`).join(''):'<option value="">Belum ada transaksi final</option>'}</select></div>
-        <button class="btn small" data-taut="${b.id}">Tautkan transaksi ini</button>
-      </div>
-    </div>`).join('');
-  $('bukti-list').querySelectorAll('[data-taut]').forEach(btn=>btn.addEventListener('click',()=>{
-    const b=state.butir.find(x=>x.id===btn.dataset.taut);
-    const val=$('taut-'+b.id).value;
-    if(!val){toast('Belum ada transaksi final yang dapat ditautkan. Finalkan transaksi pada menu BKU dan saldo lebih dulu.');go('bku');return;}
-    if(!b.tautan.includes(val))b.tautan.push(val);
-    save();renderAll();toast('Transaksi sudah ditautkan ke butir bukti. Sekarang '+buktiSiap()+' dari '+state.butir.length+' butir sudah ada buktinya.');
   }));
 }
 
@@ -522,21 +855,38 @@ async function sha256hex(text){
   let h=0x811c9dc5;for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}
   return 'fnv1a-'+h.toString(16).padStart(8,'0')+'-'+text.length;
 }
+function snapshotAlat(){
+  const alat={};
+  Object.entries(pemilikKunciAlat()).forEach(([k,t])=>{
+    if(!toolTerbuka(t,paketAktif))return;
+    try{const v=JSON.parse(localStorage.getItem(k)||'null');
+      if(v&&typeof v==='object')alat[k]=v;}catch(_){}});
+  return alat;
+}
 async function unduhBackup(pemicu){
-  const bisaKeuangan=allowedViews.includes('bku'),bisaBukti=allowedViews.includes('bukti');
+  const bisaKeuangan=!!paketAktif&&RANK_PAKET[paketAktif]>=RANK_PAKET.sekolah,bisaBukti=paketAktif==='akreditasi';
   const tidakIkut=[];
-  if(!bisaKeuangan&&(state.transaksi.length||state.terkunciPaket.transaksi.length))tidakIkut.push('transaksi Laporan Dana BOS');
-  if(!bisaBukti&&(state.butir.length||state.lampiran.length||state.terkunciPaket.butir.length||state.terkunciPaket.lampiran.length))tidakIkut.push('butir dan lampiran Akreditasi');
+  if(!bisaKeuangan&&(state.transaksi.length||state.terkunciPaket.transaksi.length||(state.drafBos||[]).length))tidakIkut.push('transaksi Laporan Dana BOS');
+  Object.entries(pemilikKunciAlat()).forEach(([k,tool])=>{
+    if(toolTerbuka(tool,paketAktif))return;
+    if(state.karantinaAlat[k]!==undefined||state.karantinaKonflikAlat[k]!==undefined||localStorage.getItem(k))
+      tidakIkut.push(k==='akreditasi.v1.data'?'data akreditasi (8 tool)':'data '+tool.nama);});
+  if(!bisaBukti&&(state.butir.length||state.lampiran.length||state.terkunciPaket.butir.length||state.terkunciPaket.lampiran.length)&&!tidakIkut.includes('data akreditasi (8 tool)'))tidakIkut.push('data akreditasi (8 tool)');
   const setuju=await konfirmasiOdner('Unduh salinan cadangan',
     'Berkas salinan cadangan ini tidak dilindungi kata sandi. Siapa pun yang mempunyai berkas ini dapat membaca isinya. Simpan berkas di tempat yang hanya dapat Anda akses.'+
     (tidakIkut.length?' Bagian di luar paket Anda tidak ikut diunduh: '+tidakIkut.join(', ')+'. Simpan berkas backup asal bila bagian itu masih diperlukan sesudah upgrade.':''),
     'Unduh backup',pemicu);
   if(!setuju)return false;
   const salinan=JSON.parse(JSON.stringify(state));
-  if(!bisaKeuangan){salinan.transaksi=[];salinan.terkunciPaket.transaksi=[];}
+  if(!bisaKeuangan){salinan.transaksi=[];salinan.terkunciPaket.transaksi=[];salinan.drafBos=[];}
+  const pemilikKunci=pemilikKunciAlat();
+  [salinan.karantinaAlat,salinan.karantinaKonflikAlat].forEach(wadah=>{
+    if(wadah)Object.keys(wadah).forEach(k=>{const tool=pemilikKunci[k];
+      if(!tool||!toolTerbuka(tool,paketAktif))delete wadah[k];});});
   if(!bisaBukti){salinan.butir=[];salinan.lampiran=[];salinan.terkunciPaket.butir=[];salinan.terkunciPaket.lampiran=[];}
-  const isi=JSON.stringify(salinan);
-  const paket={app:'dewantoro-final',versi:3,paketAsal:paketAktif||'belum-aktif',bagianTerkunciTidakIkut:tidakIkut,dibuat:new Date().toISOString(),checksum:await sha256hex(isi),state:salinan};
+  const alat=snapshotAlat();
+  const isi=JSON.stringify({state:salinan,alat});
+  const paket={app:'dewantoro-final',versi:3,paketAsal:paketAktif||'belum-aktif',bagianTerkunciTidakIkut:tidakIkut,dibuat:new Date().toISOString(),checksum:await sha256hex(isi),state:salinan,alat};
   const blob=new Blob([JSON.stringify(paket,null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
   a.download='dewantoro-backup-'+today()+'.json';a.click();URL.revokeObjectURL(a.href);
@@ -555,7 +905,10 @@ $('restore-file').addEventListener('change',async e=>{
     catch(_){throw new Error('berkas salinan cadangan tidak terbaca. Isi berkas mungkin terpotong atau berkas ini bukan salinan cadangan DewantoroLABS. Periksa berkasnya, lalu coba lagi');}
     const s=data.state||data;
     if(!data.checksum)throw new Error('berkas ini tidak membawa kode pemeriksa, jadi tidak bisa dipastikan utuh dan ditolak. Unduh backup baru dari aplikasi, lalu pulihkan berkas yang berkode pemeriksa itu');
-    if(await sha256hex(JSON.stringify(s))!==data.checksum)throw new Error('kode pemeriksa tidak cocok, berkas berubah atau rusak');
+    const alatRestore=(data.alat&&typeof data.alat==='object'&&!Array.isArray(data.alat))?data.alat:null;
+    const cocokBaru=alatRestore&&await sha256hex(JSON.stringify({state:s,alat:alatRestore}))===data.checksum;
+    const cocokLama=await sha256hex(JSON.stringify(s))===data.checksum;
+    if(!cocokBaru&&!cocokLama)throw new Error('kode pemeriksa tidak cocok, berkas berubah atau rusak');
     if(!s||typeof s!=='object'||!Array.isArray(s.transaksi)||!Array.isArray(s.siswa)||!s.absensi||typeof s.absensi!=='object'||Array.isArray(s.absensi)||!Array.isArray(s.butir))
       throw new Error('isi berkas tidak sesuai dengan format salinan cadangan DewantoroLABS');
     const idOk=v=>typeof v==='string'&&/^[A-Za-z0-9:_-]{1,80}$/.test(v);
@@ -567,6 +920,16 @@ $('restore-file').addEventListener('change',async e=>{
       throw new Error('data butir bukti pada berkas tidak lengkap atau tidak sesuai');
     if(Object.entries(s.absensi).some(([d,h])=>!validDate(d)||!h||typeof h!=='object'||Object.values(h).some(v=>!['H','S','I','A'].includes(v))))
       throw new Error('data absensi pada berkas tidak lengkap atau tidak sesuai');
+    if(alatRestore&&alatRestore['akreditasi.v1.data']!=null){
+      const akrRestore=alatRestore['akreditasi.v1.data'];
+      if(!akrRestore||typeof akrRestore!=='object'||Array.isArray(akrRestore)
+        ||(akrRestore.artefak!=null&&!Array.isArray(akrRestore.artefak)))
+        throw new Error('data akreditasi pada berkas tidak lengkap atau tidak sesuai');
+      if(window.Akreditasi){
+        const galatAkr=window.Akreditasi.validasiRestore(akrRestore);
+        if(galatAkr)throw new Error(galatAkr);
+      }
+    }
     const tglBerkas=data.dibuat?new Date(data.dibuat).toLocaleString('id-ID'):'tanggal tidak tercatat';
     if(!await konfirmasiOdner('Pulihkan salinan cadangan','Pulihkan salinan cadangan ini? Berkas dibuat '+tglBerkas+', berisi '+s.transaksi.length+' transaksi dan '+s.siswa.length+' siswa. Data yang sekarang tampil ('+state.transaksi.length+' transaksi, '+state.siswa.length+' siswa) akan diganti seluruhnya. Kalau ragu, batalkan lalu unduh salinan cadangan dulu.','Pulihkan salinan cadangan'))
       throw new Error('pemulihan dibatalkan, data lama tidak berubah');
@@ -577,11 +940,35 @@ $('restore-file').addEventListener('change',async e=>{
     const siswaIds=new Set(s.siswa.map(x=>x.id));
     if(Object.values(s.absensi).some(h=>Object.keys(h).some(id=>!siswaIds.has(id))))
       throw new Error('absensi menunjuk siswa yang tidak ada di backup');
-    s.sekolah=(s.sekolah&&typeof s.sekolah==='object')?{nama:String(s.sekolah.nama||''),alamat:String(s.sekolah.alamat||''),kepsek:String(s.sekolah.kepsek||''),bendahara:String(s.sekolah.bendahara||'')}:state.sekolah;
+    s.sekolah=(s.sekolah&&typeof s.sekolah==='object')?{nama:String(s.sekolah.nama||''),alamat:String(s.sekolah.alamat||''),kepsek:String(s.sekolah.kepsek||''),bendahara:String(s.sekolah.bendahara||''),kota:String(s.sekolah.kota||'')}:state.sekolah;
     s.lampiran=Array.isArray(s.lampiran)?s.lampiran.filter(l=>l&&idOk(l.id)&&typeof l.nama==='string'&&typeof l.hash==='string'&&Number.isFinite(l.ukuran)&&l.ukuran>=0):[];
     s.terkunciPaket=(s.terkunciPaket&&typeof s.terkunciPaket==='object')?{transaksi:Array.isArray(s.terkunciPaket.transaksi)?s.terkunciPaket.transaksi:[],butir:Array.isArray(s.terkunciPaket.butir)?s.terkunciPaket.butir:[],lampiran:Array.isArray(s.terkunciPaket.lampiran)?s.terkunciPaket.lampiran:[]}:{transaksi:[],butir:[],lampiran:[]};
-    state=s;pisahkanDataTerkunci(paketAktif);save();isiFormSekolah();renderAll();
-    $('restore-msg').textContent='Backup pulih, kode pemeriksanya cocok.'+(allowedViews.includes('bku')?' Saldo kas sekarang '+rp(saldo())+'.':'');
+    s.drafBos=Array.isArray(s.drafBos)?s.drafBos:[];
+    s.karantinaAlat=(s.karantinaAlat&&typeof s.karantinaAlat==='object'&&!Array.isArray(s.karantinaAlat))?s.karantinaAlat:{};
+    s.karantinaKonflikAlat=(s.karantinaKonflikAlat&&typeof s.karantinaKonflikAlat==='object'&&!Array.isArray(s.karantinaKonflikAlat))?s.karantinaKonflikAlat:{};
+    state=s;pisahkanDataTerkunci(paketAktif);save();
+    tutupBingkaiTool();
+    if(alatRestore){
+      const pemilikKunci=pemilikKunciAlat();
+      Object.entries(pemilikKunci).forEach(([k,tool])=>{
+        const nilai=(alatRestore[k]&&typeof alatRestore[k]==='object')?alatRestore[k]:null;
+        if(toolTerbuka(tool,paketAktif)){
+          try{if(nilai)localStorage.setItem(k,JSON.stringify(nilai));
+            else localStorage.removeItem(k);}catch(_){}
+        }else{
+          try{localStorage.removeItem(k);}catch(_){}
+          if(nilai)state.karantinaAlat[k]=nilai;
+        }});
+      state.siswa=[];state.absensi={};save();
+    }else migrasiAbsensiR15();
+    pisahkanAlatTerkunci(paketAktif);
+    if(paketAktif&&RANK_PAKET[paketAktif]>=RANK_PAKET.sekolah)migrasiBosR15();
+    if(paketAktif==='akreditasi')await muatModulAkreditasi().then(ok=>{
+      if(ok)try{window.Akreditasi.migrasiR15();}catch(_){}});
+    save();
+    if(viewAktif==='tool'||viewAktif==='akreditasi')go('beranda');
+    isiFormSekolah();renderAll();
+    $('restore-msg').textContent='Backup pulih, kode pemeriksanya cocok.'+((paketAktif&&RANK_PAKET[paketAktif]>=RANK_PAKET.sekolah&&saldoBos()!==null)?' Saldo Dana BOS sekarang '+rp(saldo())+'.':'');
     toast('Salinan cadangan sudah dipulihkan.');
   }catch(err){
     $('restore-msg').textContent='Berkas ditolak: '+err.message+'. Data yang sedang tampil tidak berubah.';
@@ -589,129 +976,49 @@ $('restore-file').addEventListener('change',async e=>{
   e.target.value='';
 });
 $('reset-btn').addEventListener('click',async e=>{
-  if(!await konfirmasiOdner('Balik ke catatan awal','Balik ke catatan awal? '+state.transaksi.length+' transaksi, '+state.siswa.length+' siswa, dan seluruh absensi serta bukti yang sudah dicatat akan hilang. Kalau belum backup, batalkan dulu lalu tekan Unduh salinan cadangan.','Hapus siswa dan mulai lagi',e.currentTarget))return;
-  state=seed();pisahkanDataTerkunci(paketAktif);save();resetForm();initDates();renderAll();
+  if(!await konfirmasiOdner('Balik ke catatan awal','Balik ke catatan awal? Data 19 tool (11 tool utama dan 8 tool akreditasi), draf lama, serta data karantina paket di atas akan hilang. Kalau belum backup, batalkan dulu lalu tekan Unduh salinan cadangan.','Hapus catatan dan mulai lagi',e.currentTarget))return;
+  state=seed();state.siswa=[];state.absensi={};state.transaksi=[];
+  state.butir=[];state.lampiran=[];
+  state.drafBos=[];state.karantinaAlat={};state.karantinaKonflikAlat={};
+  Object.keys(pemilikKunciAlat()).forEach(k=>{try{localStorage.removeItem(k);}catch(_){}});
+  if(window.Akreditasi)window.Akreditasi.bersihkan();
+  try{localStorage.removeItem('toolssekolah.profil.v1');}catch(_){}
+  tutupBingkaiTool();
+  pisahkanDataTerkunci(paketAktif);save();initDates();renderAll();
   $('reset-msg').textContent='Sudah balik ke catatan awal bawaan aplikasi.';toast('Balik ke catatan awal.');
 });
 
-function initDates(){
-  $('f-tanggal').value=today();
-  $('spj-bulan').value=monthOf(today());
-  $('abs-tanggal').value=today();
-}
+function initDates(){}
 function renderAll(){
   renderBeranda();
-  if(allowedViews.includes('bku')){renderBku();renderSpj();}
-  else{const bb=$('bku-body');if(bb)bb.innerHTML='';const sb=$('spj-body');if(sb)sb.innerHTML='';
-    const bh=$('bku-head');if(bh)bh.innerHTML='';const sh=$('spj-head');if(sh)sh.innerHTML='';
-    const st=$('spj-total');if(st)st.textContent='';}
-  renderAbsensi();
-  if(allowedViews.includes('bukti')){renderBukti();renderLampiran();}
-  else{const bl=$('bukti-list');if(bl)bl.innerHTML='';const ll=$('lampiran-list');if(ll)ll.innerHTML='';}
+  if(paketAktif!=='akreditasi'){
+    const isi=$('akreditasi-isi');if(isi)isi.innerHTML='';
+  }
 }
 initDates();save();renderAll();
 
 /* ===== Final: sekolah, siswa, impor/ekspor, lampiran, cetak, aktivasi ===== */
-function isiFormSekolah(){$('s-nama').value=state.sekolah.nama||'';$('s-alamat').value=state.sekolah.alamat||'';$('s-kepsek').value=state.sekolah.kepsek||'';$('s-bendahara').value=state.sekolah.bendahara||'';}
-$('sekolah-form').addEventListener('submit',e=>{e.preventDefault();
-  state.sekolah={nama:$('s-nama').value.trim(),alamat:$('s-alamat').value.trim(),kepsek:$('s-kepsek').value.trim(),bendahara:$('s-bendahara').value.trim()};
-  save();renderAll();$('sekolah-msg').textContent='Tersimpan. Kop dan tanda tangan di cetakan memakai nama ini.';});
-$('siswa-form').addEventListener('submit',e=>{e.preventDefault();
-  const nama=$('sw-nama').value.trim(),rombel=$('sw-rombel').value.trim();if(!nama||!rombel)return;
-  if(state.siswa.some(s=>s.nama.toLowerCase()===nama.toLowerCase()&&s.rombel.toLowerCase()===rombel.toLowerCase())){toast('Nama tersebut sudah ada pada rombel yang sama, sehingga tidak ditambahkan lagi.');return;}
-  state.siswa.push({id:'s'+Date.now(),nama,rombel});save();e.target.reset();renderAll();toast(nama+' sudah masuk daftar siswa.');});
-function parseCsv(text){
-  const rows=[];let row=[],cell='',q=false;
-  for(let i=0;i<text.length;i++){const c=text[i];
-    if(q){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++;}else q=false;}else cell+=c;}
-    else if(c==='"')q=true;
-    else if(c===','||c===';'){row.push(cell.trim());cell='';}
-    else if(c==='\n'){row.push(cell.trim());rows.push(row);row=[];cell='';}
-    else if(c!=='\r')cell+=c;}
-  if(cell||row.length){row.push(cell.trim());rows.push(row);}
-  return rows.filter(r=>r.some(c=>c!==''));
-}
-function parseJumlahCsv(raw){
-  let t=String(raw??'').trim().replace(/^rp\.?\s*/i,'').replace(/\s+/g,'');
-  if(!t||t.startsWith('-')||t.startsWith('+'))return NaN;
-  if(/^\d{1,3}(\.\d{3})+(,0{1,2})?$/.test(t))t=t.replace(/\./g,'').replace(/,0{1,2}$/,'');
-  else if(/^\d+(,0{1,2})?$/.test(t))t=t.replace(/,0{1,2}$/,'');
-  else if(/^\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,'');
-  else return NaN;
-  const n=Number(t);
-  return Number.isInteger(n)&&n>0?n:NaN;
-}
-const isHeader=r=>/nama|tanggal|bukti|uraian/i.test(r.join(' '))&&!/^\d{4}-\d{2}-\d{2}/.test(r[0]||'');
-$('impor-siswa').addEventListener('change',async e=>{
-  const f=e.target.files[0];if(!f)return;let ok=0,lewat=0;
-  try{if(f.size>2*1024*1024)throw new Error('CSV lebih dari 2 MB');let rows=parseCsv(await f.text());if(rows.length&&isHeader(rows[0]))rows=rows.slice(1);
-    rows.forEach(r=>{const[nama,rombel]=r;
-      if(!nama||!rombel||state.siswa.some(s=>s.nama.toLowerCase()===nama.toLowerCase()&&s.rombel.toLowerCase()===rombel.toLowerCase())){lewat++;return;}
-      state.siswa.push({id:'s'+Date.now()+ok,nama,rombel});ok++;});
-    save();renderAll();$('impor-msg').textContent=`Impor siswa: ${ok} masuk, ${lewat} dilewati (dobel/kosong).`;
-  }catch(err){$('impor-msg').textContent='Impor siswa gagal: berkasnya tidak terbaca atau terlalu besar. Periksa berkas CSV-nya, lalu coba lagi. Data yang sedang tampil tidak berubah.';}
-  e.target.value='';});
-$('impor-tx').addEventListener('change',async e=>{
-  if(!allowedViews.includes('bku')){e.target.value='';bukaPanelTerkunci('bku');return;}
-  const f=e.target.files[0];if(!f)return;let ok=0,lewat=0;
-  try{if(f.size>2*1024*1024)throw new Error('CSV lebih dari 2 MB');let rows=parseCsv(await f.text());if(rows.length&&isHeader(rows[0]))rows=rows.slice(1);
-    rows.forEach(r=>{let[tanggal,bukti,uraian,jenisRaw,jumlahRaw]=r;
-      const dm=String(tanggal||'').match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
-      if(dm)tanggal=dm[3]+'-'+dm[2].padStart(2,'0')+'-'+dm[1].padStart(2,'0');
-      const jenis=/^\s*(masuk|terima|penerimaan)\s*$/i.test(jenisRaw||'')?'masuk':(/^\s*(keluar|pengeluaran)\s*$/i.test(jenisRaw||'')?'keluar':null);
-      const jumlah=parseJumlahCsv(jumlahRaw);
-      if(!validDate(tanggal)||!bukti||!uraian||!jenis||!Number.isInteger(jumlah)||jumlah<=0||jumlah>1000000000000||state.transaksi.some(t=>t.bukti.toLowerCase()===bukti.toLowerCase())){lewat++;return;}
-      state.transaksi.push({id:'t'+Date.now()+ok,tanggal,bukti,uraian,jenis,jumlah,status:'draf'});ok++;});
-    save();renderAll();$('impor-msg').textContent=`Impor transaksi: ${ok} masuk sebagai draf, ${lewat} dilewati (dobel/rusak). Periksa lalu finalkan satu per satu.`;
-  }catch(err){$('impor-msg').textContent='Impor transaksi gagal: berkasnya tidak terbaca atau terlalu besar. Periksa berkas CSV-nya, lalu coba lagi. Data yang sedang tampil tidak berubah.';}
-  e.target.value='';});
-const csvCell=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
-function unduhCsv(nama,rows){const blob=new Blob(['\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\n')],{type:'text/csv'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nama;a.click();URL.revokeObjectURL(a.href);}
-$('ekspor-tx').addEventListener('click',e=>{if(!allowedViews.includes('bku')){bukaPanelTerkunci('bku',e.currentTarget);return;}unduhCsv('transaksi-'+today()+'.csv',[['tanggal','bukti','uraian','jenis','jumlah','status'],...state.transaksi.map(t=>[t.tanggal,t.bukti,t.uraian,t.jenis,t.jumlah,t.status])]);toast('Transaksi terunduh sebagai CSV.');});
-$('ekspor-rekap').addEventListener('click',()=>{const bulan=monthOf($('abs-tanggal').value||today());
-  unduhCsv('rekap-'+bulan+'.csv',[['nama','rombel','hadir','sakit','izin','alpa'],...state.siswa.map(s=>{const c={H:0,S:0,I:0,A:0};
-    Object.entries(state.absensi).filter(([d])=>monthOf(d)===bulan).forEach(([,h])=>{if(h[s.id])c[h[s.id]]++;});
-    return [s.nama,s.rombel,c.H,c.S,c.I,c.A];})]);toast('Rekap terunduh sebagai CSV.');});
-function renderLampiran(){
-  const el=$('lampiran-list');if(!el)return;
-  el.innerHTML=state.lampiran.length?'<ul class="check">'+state.lampiran.map(l=>`<li>${esc(l.nama)} (${Math.round(l.ukuran/1024)} KB) kode pemeriksa ${esc(l.hash.slice(0,12))}… ${l.butir?('tertaut: '+esc((state.butir.find(b=>b.id===l.butir)||{}).nama||'')):''}
-    <select data-lamp-butir="${l.id}" aria-label="Butir untuk ${esc(l.nama)}">${state.butir.map(b=>`<option value="${b.id}">${esc(b.nama)}</option>`).join('')}</select>
-    <button class="btn secondary small" data-lamp-taut="${l.id}">Tautkan lampiran ini</button></li>`).join('')+'</ul>'
-    :'<div class="empty">Belum ada lampiran yang dicatat. Catat nama berkas lampiran pada formulir di atas.</div>';
-  el.querySelectorAll('[data-lamp-taut]').forEach(b=>b.addEventListener('click',()=>{
-    const l=state.lampiran.find(x=>x.id===b.dataset.lampTaut);
-    const butir=el.querySelector(`[data-lamp-butir="${l.id}"]`).value;
-    l.butir=butir;const bb=state.butir.find(x=>x.id===butir);
-    if(bb&&!bb.tautan.includes('lamp:'+l.id))bb.tautan.push('lamp:'+l.id);
-    save();renderAll();toast('Lampiran sudah ditautkan ke butir yang dipilih.');}));
-}
-$('lampiran-file').addEventListener('change',async e=>{
-  if(!allowedViews.includes('bukti')){e.target.value='';bukaPanelTerkunci('bukti');return;}
-  const f=e.target.files[0];if(!f)return;
-  const buf=await f.arrayBuffer();
-  const hash=(window.crypto&&crypto.subtle)
-    ?[...new Uint8Array(await crypto.subtle.digest('SHA-256',buf))].map(x=>x.toString(16).padStart(2,'0')).join('')
-    :await sha256hex(f.name+':'+f.size+':'+f.lastModified);
-  if(state.lampiran.some(l=>l.hash===hash)){$('lampiran-msg').textContent='Berkas ini sudah pernah dicatat. Kode pemeriksa berkasnya sama.';e.target.value='';return;}
-  state.lampiran.push({id:'l'+Date.now(),nama:f.name,ukuran:f.size,hash,butir:null});
-  save();renderAll();$('lampiran-msg').textContent='Tercatat: '+f.name+'. Berkas asli tetap Anda simpan sendiri.';
-  e.target.value='';});
-$('bku-print').addEventListener('click',()=>{if(!allowedViews.includes('bku')){bukaPanelTerkunci('bku');return;}printView('bku');});
-$('rekap-print').addEventListener('click',()=>printView('rekap'));
-isiFormSekolah();renderLampiran();
-const _contohTx=$('contoh-tx-link');
-if(_contohTx)_contohTx.addEventListener('click',e=>{
-  if(!allowedViews.includes('bku')){e.preventDefault();bukaPanelTerkunci('bku',_contohTx);}
-});
-const _wrapTx=$('impor-tx-wrap');
-if(_wrapTx)_wrapTx.addEventListener('click',e=>{
-  if(!allowedViews.includes('bku')){e.preventDefault();bukaPanelTerkunci('bku',_wrapTx.querySelector('label')||_wrapTx);}
-});
+function isiFormSekolah(){$('s-nama').value=state.sekolah.nama||'';$('s-alamat').value=state.sekolah.alamat||'';$('s-kepsek').value=state.sekolah.kepsek||'';$('s-bendahara').value=state.sekolah.bendahara||'';$('s-kota').value=state.sekolah.kota||'';}
+$('sekolah-form').addEventListener('submit',async e=>{e.preventDefault();
+  state.sekolah={nama:$('s-nama').value.trim(),alamat:$('s-alamat').value.trim(),kepsek:$('s-kepsek').value.trim(),bendahara:$('s-bendahara').value.trim(),kota:$('s-kota').value.trim()};
+  save();
+  const hasil=propagasiProfil(false);
+  let pesan='Tersimpan. Kop ini diteruskan ke profil tool yang masih kosong atau masih data contoh.';
+  if(hasil.beda.length){
+    const daftar=hasil.beda.slice(0,8).map(b=>'- '+(TOOL_BY_ID[b.tool]?TOOL_BY_ID[b.tool].nama:b.tool)+', '+LABEL_PROFIL[b.field]+': di tool "'+b.nilaiTool+'", di kop "'+b.nilaiKop+'"').join('\n');
+    const samakan=await konfirmasiOdner('Profil tool berbeda dari kop sekolah',
+      'Data tool berikut sudah diisi dan berbeda dari kop sekolah, jadi tidak ditimpa:\n'+daftar+(hasil.beda.length>8?'\n- dan '+(hasil.beda.length-8)+' perbedaan lain':'')+'\n\nSamakan profil tool itu dengan kop sekolah? Batal berarti data tool tetap seperti sekarang.',
+      'Samakan dengan kop',e.target.querySelector('button[type=submit]'));
+    if(samakan){propagasiProfil(true);pesan='Tersimpan. Profil tool yang berbeda sudah disamakan dengan kop sekolah.';}
+    else pesan='Tersimpan. Profil tool yang berbeda tidak diubah.';
+  }
+  if(toolAktif)tutupBingkaiTool();
+  renderAll();$('sekolah-msg').textContent=pesan;});
+isiFormSekolah();
+
+
 
 function printView(target){
-  if(target==='bku'&&!allowedViews.includes('bku')){bukaPanelTerkunci('bku');return;}
-  if(target==='spj'&&!allowedViews.includes('spj')){bukaPanelTerkunci('spj');return;}
   document.body.dataset.print=target;
   const bersihkan=()=>{delete document.body.dataset.print;window.removeEventListener('afterprint',bersihkan);};
   window.addEventListener('afterprint',bersihkan);
@@ -760,10 +1067,11 @@ window.addEventListener('appinstalled',()=>{$('install-btn').hidden=true;$('inst
 renderStorageStatus();
 
 /* Aktivasi: gate lama, produk+kunci+ID sama, kode pembeli lama berlaku.
-   Paket menentukan menu: guru=kelas, sekolah=+keuangan, akreditasi/cakupan semua=+bukti. */
+   Paket menentukan menu: guru=kelas, sekolah=+keuangan, akreditasi/cakupan semua=+8 tool akreditasi. */
 
 function pisahkanDataTerkunci(paket){
   if(!state.terkunciPaket)state.terkunciPaket={transaksi:[],butir:[],lampiran:[]};
+  pisahkanAlatTerkunci(paket);
   const gabung=(aktif,terkunci)=>{const ids=new Set(aktif.map(x=>x.id));terkunci.forEach(x=>{if(!ids.has(x.id))aktif.push(x);});return aktif;};
   if(paket==='sekolah'||paket==='akreditasi'){state.transaksi=gabung(state.transaksi,state.terkunciPaket.transaksi);state.terkunciPaket.transaksi=[];}
   else if(state.transaksi.length){state.terkunciPaket.transaksi=gabung(state.terkunciPaket.transaksi,state.transaksi);state.transaksi=[];}
@@ -773,85 +1081,38 @@ function pisahkanDataTerkunci(paket){
     if(state.lampiran.length){state.terkunciPaket.lampiran=gabung(state.terkunciPaket.lampiran,state.lampiran);state.lampiran=[];}
   }
 }
-const MENU_PAKET={guru:['beranda','absensi','data'],sekolah:['beranda','bku','spj','absensi','data'],
-  akreditasi:['beranda','bku','spj','absensi','bukti','data']};
-const NAMA_PAKET={guru:'Paket Guru',sekolah:'Paket Sekolah',akreditasi:'Paket Akreditasi'};
-const MENU_PAKET_TEKS={guru:'Paket Guru: Absensi Guru dan Siswa, Data dan perangkat',
-  sekolah:'Paket Sekolah: Absensi Guru dan Siswa, Laporan Dana BOS, Data dan perangkat',
-  akreditasi:'Paket Akreditasi: Absensi Guru dan Siswa, Laporan Dana BOS, Akreditasi, Data dan perangkat'};
-function badgeKunci(view){
-  return ' <span class="badge-kunci">Terkunci '+PAKET_INFO[VIEW_PAKET[view]].nama+'</span>';
-}
-const RANK_PAKET={guru:0,sekolah:1,akreditasi:2};
+/* Menu dibangkitkan dari registry: folder Paket -> Tool -> Item.
+   Tool terbuka = folder berisi item. Tool di luar paket = satu baris
+   terkunci (klik membuka panel naik paket, isi tidak dimuat).
+   Delapan tool akreditasi terbuka hanya pada Paket Akreditasi. */
 function bangunMenu(paket,boleh){
   const statusUntuk=pid=>pid===paket?'Paket Anda':(RANK_PAKET[pid]<RANK_PAKET[paket]?'Sudah termasuk':'Belum termasuk');
-  const item=(id,view,label,bagian,fokus)=>'<button type="button" class="folder-item" data-item-id="'+id+'" data-view="'+view+'"'+(bagian?' data-bagian="'+bagian+'"':'')+(fokus?' data-fokus="'+fokus+'"':'')+'>'+label+'</button>';
   const folder=(id,nama,status,isi,kelas,terbuka=true)=>'<div class="folder '+kelas+'" data-folder="'+id+'">'
     +'<button type="button" class="folder-toggle" data-folder-toggle="'+id+'" aria-expanded="'+terbuka+'" aria-controls="folder-isi-'+id+'">'
-    +'<span class="folder-chevron" aria-hidden="true"></span><span class="folder-nama">'+nama+'</span>'
-    +(status?'<span class="folder-status">'+status+'</span>':'')+'</button>'
+    +'<span class="folder-chevron" aria-hidden="true"></span><span class="folder-nama">'+esc(nama)+'</span>'
+    +(status?'<span class="folder-status">'+esc(status)+'</span>':'')+'</button>'
     +'<div class="folder-isi" id="folder-isi-'+id+'"'+(terbuka?'':' hidden')+'>'+isi+'</div></div>';
-  const toolFolder=(id,nama,items,terbuka)=>folder('tool-'+id,nama,'',items,'folder-tool',terbuka);
-  const terkunci=(view,nama,pemilik)=>'<button type="button" class="menu-terkunci-baris folder-terkunci" data-terkunci-view="'+view+'" data-tool-terkunci="'+nama+'" aria-haspopup="dialog"><span class="folder-kunci" aria-hidden="true"></span><span>'+nama+'</span><span class="terkunci-keterangan">Terkunci \u00b7 terbuka di '+PAKET_INFO[pemilik].nama+'</span></button>';
-  const toolAbsensi=()=>toolFolder('absensi','Absensi Guru dan Siswa',
-    item('tandai-absensi','absensi','Tandai absensi')
-    +item('rekap-bulan-ini','absensi','Rekap bulan ini','panel-rekap')
-    +item('daftar-siswa','absensi','Daftar siswa','daftar-siswa')
-    +item('impor-siswa-csv','data','Impor siswa CSV','data-impor','impor-siswa')
-    +item('ekspor-rekap-csv','data','Ekspor rekap CSV','data-impor','ekspor-rekap')
-    +item('cetak-rekap','absensi','Cetak rekap','panel-rekap','rekap-print'),paket==='guru');
-  const toolData=()=>toolFolder('data','Data dan perangkat',
-    item('salinan-cadangan','data','Salinan cadangan dan pulihkan','data-backup')
-    +item('kop-sekolah','data','Kop sekolah','data-sekolah')
-    +item('pasang-layar-utama','data','Pasang di layar utama','data-simpan')
-    +item('lisensi-aktivasi','data','Lisensi dan aktivasi','data-lisensi')
-    +item('batas-aplikasi','data','Batas aplikasi','data-batas'),false);
-  const toolLaporan=()=>boleh.includes('bku')
-    ?toolFolder('laporan-dana-bos','Laporan Dana BOS',
-      item('bku-saldo','bku','BKU dan saldo')
-      +item('spj-periode','spj','SPJ periode')
-      +item('impor-transaksi-csv','data','Impor transaksi CSV','data-impor','impor-tx')
-      +item('ekspor-transaksi-csv','data','Ekspor transaksi CSV','data-impor','ekspor-tx'),paket==='sekolah')
-    :terkunci('bku','Laporan Dana BOS','sekolah');
-  const toolAkreditasi=()=>boleh.includes('bukti')
-    ?toolFolder('akreditasi','Akreditasi',
-      item('bukti-akreditasi','bukti','Bukti akreditasi')
-      +item('lampiran','bukti','Lampiran','lampiran-panel'),paket==='akreditasi')
-    :terkunci('bukti','Akreditasi','akreditasi');
-  const folderGuru=()=>folder('paket-guru','Paket Guru',statusUntuk('guru'),toolAbsensi()+toolData(),'folder-paket');
-  const folderSekolah=()=>folder('paket-sekolah','Paket Sekolah',statusUntuk('sekolah'),
-    toolLaporan(),'folder-paket');
-  const folderAkreditasi=()=>folder('paket-akreditasi','Paket Akreditasi',statusUntuk('akreditasi'),
-    toolAkreditasi(),'folder-paket');
-  /* Tiga folder paket sejajar. Warisan dibaca dari status Sudah termasuk;
-     tool/item paket bawah tidak disalin ke paket atas. */
-  const pohon=folderGuru()+folderSekolah()+folderAkreditasi();
-  let h='<div class="drawer-kepala"><span>Menu</span><button type="button" id="drawer-tutup">Tutup</button></div>'
+  const itemBtn=(tool,itm)=>'<button type="button" class="folder-item" data-item-id="'+itm.id+'" data-tool-id="'+tool.id+'"'
+    +(itm.view?' data-view="'+itm.view+'"':'')
+    +(itm.bagian?' data-bagian="'+itm.bagian+'"':'')
+    +(itm.fokus?' data-fokus="'+itm.fokus+'"':'')+'>'+esc(itm.nama)+'</button>';
+  /* Satu folder tool terbuka awal: tool utama paket sendiri. */
+  const awalUntuk={guru:'absensi',sekolah:'laporan-dana-bos',akreditasi:'kesiapan-akreditasi'};
+  const toolHtml=tool=>{
+    if(RANK_PAKET[tool.pemilik]>RANK_PAKET[paket])
+      return '<button type="button" class="menu-terkunci-baris folder-terkunci" data-terkunci-tool="'+tool.id+'" data-tool-terkunci="'+esc(tool.nama)+'" aria-haspopup="dialog"><span class="folder-kunci" aria-hidden="true"></span><span>'+esc(tool.nama)+'</span><span class="terkunci-keterangan">Terkunci \u00b7 terbuka di '+PAKET_INFO[tool.pemilik].nama+'</span></button>';
+    return folder('tool-'+tool.id,tool.nama,'',tool.items.map(i=>itemBtn(tool,i)).join(''),
+      'folder-tool',tool.id===awalUntuk[paket]);
+  };
+  const pohon=REG.PAKET.map(p=>folder('paket-'+p.id,p.nama,statusUntuk(p.id),
+    REG.TOOLS.filter(t=>t.pemilik===p.id).map(toolHtml).join(''),'folder-paket')).join('');
+  $('menu').innerHTML='<div class="drawer-kepala"><span>Menu</span><button type="button" id="drawer-tutup">Tutup</button></div>'
     +'<button type="button" class="menu-hari-ini" data-view="beranda">Pekerjaan hari ini</button>'
     +'<div class="folder-pohon" aria-label="Paket, tool, dan item">'+pohon+'</div>'
     +'<div class="menu-kaki"><a href="https://dewantoro.vvpp.cc/bantuan.html">Bantuan</a><span id="menu-status-paket">'+PAKET_INFO[paket].nama+' aktif</span><a id="btn-upgrade-header" href="https://dewantoro.vvpp.cc/harga.html#beli">Naik paket</a></div>';
-  $('menu').innerHTML=h;
   tandaiAktif(viewAktif,undefined,itemAktif||undefined);
 }
-function tandaiMenuTerkunci(paket,boleh){
-  /* Impor/ekspor transaksi terlihat terkunci untuk Guru, tidak bisa dipakai. */
-  const txTerkunci=!boleh.includes('bku');
-  const wrap=$('impor-tx-wrap'),ekspor=$('ekspor-tx'),contoh=$('contoh-tx-link'),impor=$('impor-tx');
-  [wrap,ekspor,contoh].forEach(el=>{if(el)el.classList.toggle('menu-terkunci',txTerkunci);});
-  if(impor)impor.disabled=txTerkunci;
-  if(ekspor){ekspor.setAttribute('aria-disabled',txTerkunci?'true':'false');
-    if(!ekspor.dataset.labelAsli)ekspor.dataset.labelAsli=ekspor.textContent.trim();
-    ekspor.innerHTML=esc(ekspor.dataset.labelAsli)+(txTerkunci?badgeKunci('bku'):'');}
-  if(contoh){contoh.setAttribute('aria-disabled',txTerkunci?'true':'false');
-    if(!contoh.dataset.labelAsli)contoh.dataset.labelAsli=contoh.textContent.trim();
-    contoh.innerHTML=esc(contoh.dataset.labelAsli)+(txTerkunci?badgeKunci('bku'):'');}
-  if(wrap){
-    let badge=wrap.querySelector(':scope > .badge-kunci');
-    if(txTerkunci&&!badge){badge=document.createElement('span');badge.className='badge-kunci';
-      badge.textContent='Terkunci Paket Sekolah';wrap.appendChild(badge);}
-    if(!txTerkunci&&badge)badge.remove();
-  }
-}
+function tandaiMenuTerkunci(paket,boleh){}
 function kepalaAplikasi(s){
   const el=$('head-status'),peran=$('head-peran');
   const namaSekolah=state.sekolah.nama||'';
@@ -866,13 +1127,23 @@ function kepalaAplikasi(s){
     [['btn-upgrade-header'],['btn-upgrade-data']].forEach(([id])=>{
       const b=$(id);if(b){b.href=hrefUpgrade;b.textContent=labelUpgrade;}
     });
+    const sert=$('sertifikat-lisensi');
+    if(sert)sert.innerHTML='<div class="kop"><strong>Sertifikat Lisensi DewantoroLABS</strong></div>'
+      +'<table aria-label="Sertifikat lisensi"><tbody>'
+      +'<tr><td>Nama lisensi</td><td>'+esc(s.nama||'-')+'</td></tr>'
+      +'<tr><td>Paket</td><td>'+esc(PAKET_INFO[paket].nama)+'</td></tr>'
+      +'<tr><td>Sekolah pemakai</td><td>'+esc(state.sekolah.nama||'-')+'</td></tr>'
+      +'<tr><td>ID instalasi</td><td>'+esc(window.ToolsSekolahGate?window.ToolsSekolahGate.instalasiId():'-')+'</td></tr>'
+      +'<tr><td>Perangkat</td><td>'+(s.perangkatKe?('perangkat ke-'+s.perangkatKe):'-')+(s.maksPerangkat?(' dari jatah '+s.maksPerangkat):'')+'</td></tr>'
+      +'<tr><td>Kode diterbitkan</td><td>'+esc(s.terbit?tglTampil(s.terbit):'-')+'</td></tr>'
+      +'</tbody></table><p class="note">Bukti lisensi untuk arsip pembeli. Bukan dokumen resmi pemerintah dan bukan pengganti Dapodik atau ARKAS.</p>';
     const up=$('upgrade-info');
     if(up){
       if(paket==='akreditasi')up.innerHTML='<p>Paket Anda sudah yang tertinggi. Perangkat tambahan Rp149.000 per perangkat untuk sekolah pemakai yang sama.</p>';
       else{
         const jalur=paket==='guru'
-          ?'Naik ke Paket Sekolah +Rp500.000 membuka Laporan Dana BOS. Upgrade langsung ke Paket Akreditasi +Rp1.000.000 membuka Laporan Dana BOS dan Akreditasi.'
-          :'Naik ke Paket Akreditasi +Rp500.000 membuka Akreditasi.';
+          ?'Naik ke Paket Sekolah +Rp500.000 membuka Administrasi TU, Laporan Dana BOS, Kepala Sekolah, Waka Kurikulum, Perpustakaan, Laboratorium, dan Sarpras. Upgrade langsung ke Paket Akreditasi +Rp1.000.000 membuka ketujuh tool itu dan delapan tool akreditasi.'
+          :'Naik ke Paket Akreditasi +Rp500.000 membuka delapan tool akreditasi: Kesiapan Akreditasi, Indeks Bukti, Pemetaan Bukti ke 14 Butir, Penyusun DKA, Dokumen Utama dan Iklim, Persiapan Visitasi, Ekspor Paket Akreditasi, serta SPMI dan Tindak Lanjut.';
         up.innerHTML='<p>'+jalur+' Perangkat tambahan Rp149.000 per perangkat.</p>';
       }
     }
@@ -895,18 +1166,22 @@ function terapkanAktivasi(s){
        menu terkunci/terbuka, dan data dibangun bersih. Data tetap. */
     if(window.__paketTerapan&&window.__paketTerapan!==paket){location.reload();return;}
     window.__paketTerapan=paket;
-    paketAktif=paket;pisahkanDataTerkunci(paket);save();
-    const boleh=MENU_PAKET[paket]||MENU_PAKET.guru;
+    paketAktif=paket;pisahkanDataTerkunci(paket);
+    if(RANK_PAKET[paket]>=RANK_PAKET.sekolah)migrasiBosR15();
+    save();
+    const boleh=allowedViewsUntuk(paket);
     allowedViews=boleh;
     /* Koreksi sekat r10: semua menu/tools utama terlihat. Yang di luar
        paket bertanda Terkunci Paket X dan kliknya membuka panel upgrade;
        isinya tidak dirender, tidak bisa diisi/diimpor/diekspor/dicetak. */
     tandaiMenuTerkunci(paket,boleh);
     bangunMenu(paket,boleh);
+    if(paket==='akreditasi')muatModulAkreditasi();
     renderAll();kepalaAplikasi(s);
     if(!boleh.includes(viewAktif))go('beranda');else tandaiAktif(viewAktif);
   }else{
-    paketAktif=null;allowedViews=[];
+    paketAktif=null;allowedViews=[];tutupBingkaiTool();
+    const isiAkr=$('akreditasi-isi');if(isiAkr)isiAkr.innerHTML='';
     tutupPanelTerkunci();renderAll();
   }
 }
