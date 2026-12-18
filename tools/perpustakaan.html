@@ -1,0 +1,711 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Administrasi Perpustakaan Sekolah</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#172033;font:14px Arial,Helvetica,sans-serif}.top{background:#0b4d82;color:#fff;padding:18px max(16px,calc((100% - 1240px)/2))}.top h1{font-size:23px;margin:0 0 5px}.top p{margin:0;opacity:.92}.app{max-width:1240px;margin:auto;padding:16px}.card{background:#fff;border:1px solid #d7e0ea;border-radius:9px;padding:15px;margin:13px 0;box-shadow:0 1px 2px #1231}.card h2{font-size:17px;color:#0b4d82;margin:0 0 10px}.card h3{font-size:14px;color:#0b4d82;margin:14px 0 7px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}.wide{grid-column:1/-1}label{font-size:12px;color:#475569;display:block;margin:3px 0}input,select,textarea{width:100%;padding:8px;border:1px solid #b8c7d8;border-radius:5px;background:#fff;font:inherit}button{padding:8px 11px;margin:4px 5px 4px 0;border:1px solid #8aa7c1;border-radius:5px;background:#fff;color:#17324c;font:inherit;cursor:pointer}button.primary{background:#0b4d82;border-color:#0b4d82;color:#fff}button.danger{color:#9b1c1c;border-color:#dca5a5}.tabs{display:flex;overflow:auto;gap:3px;background:#dce8f3;padding:6px;border-radius:7px}.tabs button{margin:0;white-space:nowrap;border:0;background:transparent}.tabs button.active{background:#0b4d82;color:#fff}.panel{display:none}.panel.active{display:block}.notice,.example{padding:10px 12px;border-radius:7px;margin:12px 0;font-size:13px;line-height:1.55}.notice{background:#fff8df;border:1px solid #e9c65b}.example{background:#fff0ee;border:1px solid #d65a4a}.wrap{overflow:auto;border:1px solid #d4dce5;border-radius:5px;max-width:100%}table{width:100%;border-collapse:collapse;background:#fff;font-size:12.5px}th,td{border:1px solid #aebdcc;padding:6px;vertical-align:top}th{background:#e5eef6;text-align:center;color:#17324c}td.num{text-align:right;font-variant-numeric:tabular-nums}td.ctr{text-align:center}.small{font-size:12px;color:#526476}.pill{display:inline-block;border-radius:999px;background:#dcebf9;color:#0b4d82;padding:2px 7px;font-size:11px;white-space:nowrap}.bad{background:#fee2e2;color:#9b1c1c}.low{background:#fff2cc}.ok{background:#d9ead3}.summary{display:flex;gap:10px;flex-wrap:wrap}.summary div{border-left:4px solid #0b4d82;background:#eef5fb;padding:9px 12px;min-width:140px}.summary b{font-size:18px;display:block}.summary .alert{border-left-color:#b91c1c;background:#fef2f2}.actions{white-space:nowrap}.print{display:none}
+@media(max-width:560px){.app{padding:10px}.top{padding:14px}.grid{grid-template-columns:1fr}.card{padding:11px}.tabs{position:sticky;top:0;z-index:2;border-radius:0}.summary div{min-width:calc(50% - 5px)}}
+@media print{body{background:#fff;color:#000;font-size:10.5pt}.top,.no-print{display:none!important}.app{padding:0;max-width:none}.print{display:block}@page land{size:330mm 215mm;margin:10mm}@page port{size:215mm 330mm;margin:13mm}.land{page:land}.port{page:port}table{font-size:8.5pt}th,td{padding:2.5px 4px;word-break:break-word}thead{display:table-header-group}tr{break-inside:avoid}.kop{text-align:center;border-bottom:3px double #000;padding-bottom:5px;margin-bottom:8px}.kop b{display:block;font-size:15pt}.kop .sub{font-size:10pt}.judul{text-align:center;font-size:13pt;font-weight:bold;margin:8px 0 2px;text-transform:uppercase}.meta{text-align:center;margin:2px 0 8px}.label-example{text-align:center;border:1px solid #000;font-weight:bold;padding:2px;margin-bottom:6px}.ttd{display:flex;justify-content:space-between;margin-top:10px;break-inside:avoid}.ttd .box{min-width:220px}.space{height:44px}.foot{font-size:8.5pt;margin-top:8px;line-height:1.5}.labels{display:grid;grid-template-columns:repeat(4,1fr);gap:6mm}.label{border:1px solid #000;padding:4mm;text-align:center;break-inside:avoid}.label b{font-size:12pt;display:block}.kartu{border:1.5px solid #000;padding:5mm;break-inside:avoid}.kartu b{font-size:12pt}}
+</style><style id="desain-sistem">:root{--aksen-alat:#7a2e35}@media screen and (prefers-color-scheme:dark){:root{--aksen-alat:#e2a0a8}}
+/* ===== Sistem visual Tools Sekolah: buku register =====
+   Kertas hangat, tinta pekat, judul serif dokumen, aksen tinta stempel per alat.
+   Hanya layar (@media screen). Cetak F4 tidak disentuh blok ini. */
+@media screen{
+:root{--kertas:#f7f4ec;--kartu:#fffdf8;--tinta:#1c2430;--tinta-2:#55606e;--garis:#ddd5c2;--garis-kuat:#b9ae94;--aksen:var(--aksen-alat,#24507a);--aksen-lembut:#ece7d8;--fokus:#b45309;--bahaya:#9b1c1c;--baik:#1e6b4a}
+body{background:var(--kertas)!important;color:var(--tinta);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;margin:0}
+.top,body>header{background:var(--tinta)!important;color:#f3efe3!important;padding:26px max(20px,calc((100% - 1180px)/2)) 22px;border-bottom:4px solid var(--aksen)}
+.top h1,body>header h1{font-family:Georgia,"Times New Roman",serif;font-weight:600;font-size:clamp(24px,4vw,34px);letter-spacing:.2px;margin:0 0 6px;color:#f3efe3}
+.top p,body>header p{margin:0;max-width:72ch;font-size:14.5px;line-height:1.6;color:#d8d2bf;opacity:1}
+.top b,body>header b{color:#fff}
+.app,main{max-width:1180px;margin:0 auto;padding:22px 20px 40px}
+body>.noPrint{max-width:1180px;margin:0 auto;padding:26px 20px 40px}
+body>.noPrint>h1{font-family:Georgia,"Times New Roman",serif;font-weight:600;font-size:clamp(24px,4vw,34px);margin:0 0 6px}
+.card,section.card,main>section{background:var(--kartu)!important;border:1px solid var(--garis)!important;border-radius:10px;padding:20px 22px;margin:0 0 18px;box-shadow:0 1px 0 rgba(28,36,48,.05)}
+.card h2,main>section>h2,h2{font-family:Georgia,"Times New Roman",serif;font-weight:600;font-size:20px;color:var(--tinta)!important;margin:0 0 14px;padding-bottom:9px;border-bottom:2px solid var(--aksen)}
+.card h3,h3{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--aksen)!important;margin:20px 0 9px}
+p{line-height:1.6}
+.small,.hint{font-size:13px;color:var(--tinta-2)!important;line-height:1.6}
+label{font-size:13px;font-weight:600;color:var(--tinta)!important;display:block;margin:0 0 5px}
+input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--garis-kuat);border-radius:7px;background:#fff;color:var(--tinta);font:inherit;font-size:15px}
+textarea{min-height:76px}
+input:focus,select:focus,textarea:focus{border-color:var(--aksen);outline:3px solid rgba(180,83,9,.35);outline-offset:1px}
+button{min-height:44px;padding:10px 16px;margin:6px 8px 6px 0;border:1px solid var(--garis-kuat);border-radius:7px;background:#fff;color:var(--tinta);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;transition:background .12s,border-color .12s}
+button:hover{border-color:var(--tinta);background:var(--aksen-lembut)}
+button.primary,button.utama{background:var(--aksen)!important;border-color:var(--aksen)!important;color:#fff!important}
+button.primary:hover,button.utama:hover{filter:brightness(1.12)}
+button.danger,button.warn{color:var(--bahaya)!important;border-color:#d8a7a7;background:#fff}
+button.danger:hover,button.warn:hover{background:#fdf0f0;border-color:var(--bahaya)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--fokus);outline-offset:2px}
+.tabs{display:flex;gap:2px;overflow-x:auto;background:transparent!important;padding:0!important;border-bottom:2px solid var(--garis-kuat);border-radius:0!important;margin:0 0 18px;scrollbar-width:thin}
+.tabs button{margin:0;border:0;border-bottom:3px solid transparent;border-radius:7px 7px 0 0;background:transparent;color:var(--tinta-2);white-space:nowrap;padding:11px 14px}
+.tabs button:hover{background:var(--aksen-lembut);color:var(--tinta)}
+.tabs button.active{background:transparent!important;color:var(--aksen)!important;border-bottom-color:var(--aksen);font-weight:700}
+nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 14px}nav a{color:var(--aksen);font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+.notice,.warn{background:#fbf6e3!important;border:1px dashed var(--garis-kuat)!important;border-radius:8px;padding:13px 16px;margin:0 0 16px;font-size:14px;line-height:1.65}
+.example,.contoh{background:#fdf1ec!important;border:1px dashed #c98a76!important;border-radius:8px;padding:13px 16px;margin:0 0 16px;font-size:14px;line-height:1.65}
+.wrap{overflow-x:auto;border:1px solid var(--garis);border-radius:8px;max-width:100%;background:#fff}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:13.5px}
+th,td{border:0;border-bottom:1px solid var(--garis);padding:9px 10px;vertical-align:top}
+th{background:var(--aksen-lembut)!important;color:var(--tinta)!important;font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;text-align:left}
+tbody tr:nth-child(even) td{background:#faf7ef}
+tbody tr:hover td{background:#f3eedd}
+td.num,.num{text-align:right;font-variant-numeric:tabular-nums}
+td.ctr{text-align:center}
+.pill{display:inline-block;border:1px solid currentColor;border-radius:4px;background:transparent!important;padding:1px 7px;font-size:11.5px;font-weight:700;letter-spacing:.03em;white-space:nowrap;color:var(--aksen)}
+.pill.bad,.bad{color:var(--bahaya)}
+.pill.ok,.ok{color:var(--baik)}
+.summary,.cards{display:flex;gap:14px;flex-wrap:wrap}
+.summary div,.cards .card{border:0!important;border-top:3px solid var(--aksen)!important;background:transparent!important;box-shadow:none;border-radius:0;padding:10px 4px 4px;min-width:150px;flex:1 1 150px;margin:0}
+.summary b,.cards .card b{font-family:Georgia,"Times New Roman",serif;font-size:28px;font-weight:600;display:block;line-height:1.15;font-variant-numeric:tabular-nums}
+.summary .alert{border-top-color:var(--bahaya)!important;background:transparent!important}
+.grid{gap:14px}
+a{color:var(--aksen)}
+::selection{background:#e8d9ae}
+@media(max-width:640px){
+ .app,main{padding:16px 14px 34px}
+ body>.noPrint{padding:18px 14px 34px}
+ .card,section.card,main>section{padding:16px 15px}
+ .top,body>header{padding:20px 16px 17px}
+ .tabs{position:sticky;top:0;z-index:5;background:var(--kertas)!important}
+ .summary div,.cards .card{min-width:calc(50% - 8px);flex-basis:calc(50% - 8px)}
+ button{padding:10px 13px}
+ th,td{padding:8px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-color-scheme:dark){
+ :root{--kertas:#171a16;--kartu:#20241f;--tinta:#e9e4d3;--tinta-2:#b6b09c;--garis:#3a3f36;--garis-kuat:#5c6257;--aksen-lembut:#2b2f28;--fokus:#e8a33d;--bahaya:#f0a3a3;--baik:#8fd0ae}
+ .top,body>header{background:#101208!important;border-bottom-color:var(--aksen)}
+ input,select,textarea,button,.wrap,table{background:#262b24;color:var(--tinta)}
+ button.primary,button.utama{color:#171a16!important;font-weight:700}
+ tbody tr:nth-child(even) td{background:#232820}
+ tbody tr:hover td{background:#2c322a}
+ .notice,.warn{background:#2a2718!important}
+ .example,.contoh{background:#2e211c!important}
+ .summary .alert{background:transparent!important}
+ .H{background:#274a33!important}.S{background:#4a3f1c!important}.I{background:#24425e!important}.A{background:#5e2a2a!important}.DL{background:#3d2f4d!important}
+}
+}
+</style>
+</head><body>
+<div class="top"><h1>Administrasi Perpustakaan Sekolah</h1><p>Katalog judul, eksemplar (tiap buku fisik), anggota, pinjam dan kembali, denda, serta label dan kartu anggota. Data hanya di perangkat ini, tanpa internet. <b>Alat bantu sederhana, bukan pengganti SLiMS (aplikasi perpustakaan) atau sistem resmi perpustakaan.</b>.</p></div>
+<main class="app"><div class="no-print">
+<div id="example"></div>
+<div class="notice"><b>Nomor klasifikasi buku (DDC) diisi bebas sesuai rak sekolah. Lama pinjam dan denda per hari <b>bisa diatur sendiri dan tidak diambil dari aturan resmi</b>; denda boleh 0 bila sekolah tidak menarik denda. Sesuaikan dengan kebijakan sekolah. Data hanya di perangkat ini, jadi unduh file cadangan secara berkala.</div>
+<div class="tabs" id="tabs">
+<button data-tab="beranda">Beranda</button><button data-tab="katalog">Katalog Judul</button><button data-tab="eksemplar">Eksemplar</button><button data-tab="anggota">Anggota</button><button data-tab="sirkulasi">Pinjam &amp; Kembali</button><button data-tab="laporan">Laporan &amp; Cetak</button><button data-tab="profil">Profil &amp; File Cadangan</button>
+</div>
+
+<section class="panel" id="beranda"><div class="card"><h2>Ringkasan</h2><div class="summary" id="summary"></div>
+<h3>Perlu perhatian</h3><div id="dashWarn"></div>
+<p class="small">Urutan kerja: isi Profil dan Pengaturan, catat katalog judul, tambah eksemplar dengan kode masing-masing, catat anggota, layani pinjam dan kembali setiap hari, lalu buat laporan akhir bulan. Judul dan eksemplar dipisah supaya jumlah buku dan nomor induk tidak kacau.</p></div></section>
+
+<section class="panel" id="katalog"><div class="card"><h2>Katalog Judul</h2>
+<div class="grid">
+<div class="wide"><label for="jJudul">Judul *</label><input id="jJudul"></div>
+<div><label for="jPengarang">Pengarang</label><input id="jPengarang"></div>
+<div><label for="jPenerbit">Penerbit</label><input id="jPenerbit"></div>
+<div><label for="jTahun">Tahun</label><input id="jTahun" type="number" min="0" max="9999"></div>
+<div><label for="jIsbn">ISBN (opsional)</label><input id="jIsbn"></div>
+<div><label for="jDdc">Kategori / nomor klasifikasi DDC</label><input id="jDdc" placeholder="mis. 500 / 813"></div>
+<div><label for="jRak">Rak</label><input id="jRak"></div>
+</div>
+<button class="primary" id="saveJudul">Simpan Judul</button><button id="resetJudul">Batal mengubah</button>
+<h3>Pencarian katalog</h3>
+<div class="grid"><div class="wide"><label for="cari">Cari judul, pengarang, ISBN, DDC, atau rak</label><input id="cari" placeholder="ketik untuk menyaring…"></div></div>
+<div class="wrap"><table><thead><tr><th>Judul</th><th>Pengarang</th><th>Penerbit/Tahun</th><th>ISBN</th><th>DDC</th><th>Rak</th><th>Eksemplar</th><th>Tersedia</th><th>Aksi</th></tr></thead><tbody id="judulRows"></tbody></table></div>
+<p class="small">Impor katalog dari file .xlsx/.csv/.tsv. File hasil unduhan SLiMS (bibliografi 18 kolom) bisa dipakai: Item Code menjadi kode eksemplar, Classification menjadi DDC, Call Number menjadi rak. File lain perlu judul kolom judul, pengarang, penerbit, tahun, isbn, ddc, rak, kode eksemplar. Format lama tanpa judul kolom dengan urutan judul; pengarang; penerbit; tahun; isbn; ddc; rak tetap diterima. Kode eksemplar yang sudah ada dilewati dan dilaporkan. Anda bisa memeriksa kolom yang akan diambil sebelum menyimpan.</p>
+<input type="file" id="importJudul" accept=".xlsx,.csv,.tsv,.txt">
+</div></section>
+
+<section class="panel" id="eksemplar"><div class="card"><h2>Eksemplar (tiap buku fisik)</h2>
+<div class="grid">
+<div><label for="eKode">Kode eksemplar *</label><input id="eKode" placeholder="mis. INV-001"></div>
+<div class="wide"><label for="eJudul">Judul *</label><select id="eJudul"></select></div>
+<div><label for="eKondisi">Kondisi</label><select id="eKondisi"><option>Baik</option><option>Rusak ringan</option><option>Rusak berat</option></select></div>
+<div><label for="eStatus">Keadaan buku</label><select id="eStatus"><option value="tersedia">Tersedia</option><option value="rusak">Rusak</option><option value="hilang">Hilang</option></select></div>
+</div>
+<button class="primary" id="saveEks">Simpan Eksemplar</button><button id="resetEks">Batal mengubah</button>
+<button id="printLabel">Cetak Label Eksemplar</button>
+<div class="wrap"><table><thead><tr><th>Kode</th><th>Judul</th><th>DDC/Rak</th><th>Kondisi</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="eksRows"></tbody></table></div>
+</div></section>
+
+<section class="panel" id="anggota"><div class="card"><h2>Anggota</h2>
+<div class="grid">
+<div><label for="aNomor">Nomor anggota *</label><input id="aNomor"></div>
+<div><label for="aNama">Nama *</label><input id="aNama"></div>
+<div><label for="aKelas">Kelas / Jabatan</label><input id="aKelas" placeholder="mis. 8A / Guru"></div>
+<div><label for="aStatus">Status anggota</label><select id="aStatus"><option value="aktif">Aktif</option><option value="nonaktif">Nonaktif (tidak bisa pinjam)</option></select></div>
+</div>
+<button class="primary" id="saveAnggota">Simpan Anggota</button><button id="resetAnggota">Batal mengubah</button>
+<button id="printKartu">Cetak Kartu Anggota</button>
+<div class="wrap"><table><thead><tr><th>Nomor</th><th>Nama</th><th>Kelas/Jabatan</th><th>Status</th><th>Sedang pinjam</th><th>Aksi</th></tr></thead><tbody id="anggotaRows"></tbody></table></div>
+<p class="small">Impor anggota dari file .xlsx/.csv/.tsv, termasuk file SLiMS (member_id/member_name) dan file Senayan 18 kolom tanpa judul kolom. File lain perlu judul kolom nomor, nama, kelas, status. Format lama tanpa judul kolom dengan urutan nomor; nama; kelas; status tetap diterima. Nomor yang sudah ada dilewati dan dilaporkan. Anda bisa memeriksa isi file sebelum menyimpan. Anggota nonaktif tidak bisa meminjam.</p>
+<input type="file" id="importAnggota" accept=".xlsx,.csv,.tsv,.txt">
+</div></section>
+
+<section class="panel" id="sirkulasi"><div class="card"><h2>Pinjam &amp; Kembali</h2>
+<div class="grid">
+<div><label for="sAnggota">Anggota *</label><select id="sAnggota"></select></div>
+<div><label for="sEks">Eksemplar tersedia *</label><select id="sEks"></select></div>
+<div><label for="sTanggal">Tanggal pinjam *</label><input id="sTanggal" type="date"></div>
+<div><label for="sKembaliTanggal">Tanggal kembali (untuk tombol Catat kembali)</label><input id="sKembaliTanggal" type="date"></div>
+</div>
+<button class="primary" id="pinjam">Catat pinjaman</button>
+<p class="small" id="sirkInfo"></p>
+<h3>Sedang dipinjam</h3>
+<div class="wrap"><table><thead><tr><th>Anggota</th><th>Eksemplar/Judul</th><th>Tanggal pinjam</th><th>Jatuh tempo</th><th>Status</th><th>Denda berjalan</th><th>Aksi</th></tr></thead><tbody id="aktifRows"></tbody></table></div>
+<h3>Riwayat &amp; denda</h3>
+<div class="wrap"><table><thead><tr><th>Anggota</th><th>Eksemplar/Judul</th><th>Tanggal pinjam</th><th>Jatuh tempo</th><th>Tanggal kembali</th><th>Terlambat</th><th>Denda</th><th>Lunas</th><th>Aksi</th></tr></thead><tbody id="riwayatRows"></tbody></table></div>
+</div></section>
+
+<section class="panel" id="laporan"><div class="card"><h2>Laporan &amp; Cetak</h2>
+<button class="primary" id="printRekap">Cetak rekap pinjam kembali, buku terlaris, dan keterlambatan (F4 mendatar)</button>
+<button id="printKatalog">Cetak buku induk dan katalog (F4 mendatar)</button>
+<button id="printLabel2">Cetak Label Eksemplar</button>
+<button id="printKartu2">Cetak Kartu Anggota</button>
+<h3>Buku terlaris</h3><div id="terlaris"></div>
+<h3>Terlambat saat ini</h3><div id="terlambat"></div>
+</div></section>
+
+<section class="panel" id="profil"><div class="card"><h2>Profil &amp; Pengaturan</h2>
+<div class="grid">
+<div><label for="pSekolah">Nama sekolah</label><input id="pSekolah"></div>
+<div><label for="pPerpus">Nama perpustakaan</label><input id="pPerpus"></div>
+<div><label for="pKepala">Kepala perpustakaan</label><input id="pKepala"></div>
+<div><label for="pNip">NIP (opsional)</label><input id="pNip"></div>
+<div><label for="pKota">Kota</label><input id="pKota"></div>
+<div><label for="cDurasi">Lama pinjam (hari) *</label><input id="cDurasi" type="number" min="1" step="1"></div>
+<div><label for="cDenda">Denda per hari (Rp, boleh 0) *</label><input id="cDenda" type="number" min="0" step="1"></div>
+<div><label for="cBatas">Batas pinjam per anggota (0 berarti tanpa batas)</label><input id="cBatas" type="number" min="0" step="1"></div>
+<div><label for="cMaksPerpanjang">Paling banyak perpanjang per pinjaman (0 berarti tanpa batas)</label><input id="cMaksPerpanjang" type="number" min="0" step="1"></div>
+</div>
+<button class="primary" id="saveProfil">Simpan Profil &amp; Pengaturan</button>
+<h3>File Cadangan, Pulihkan &amp; Unduh Data</h3>
+<button id="backup">Unduh file cadangan</button>
+<label for="restoreFile">Pulihkan dari file cadangan (mengganti semua data, diminta persetujuan dulu)</label><input type="file" id="restoreFile" accept=".json,application/json">
+<button id="csvKatalog">Unduh katalog dan eksemplar (CSV)</button>
+<button id="csvAnggota">Unduh anggota (CSV)</button>
+<button id="csvSirkulasi">Unduh pinjam kembali (CSV)</button>
+<button class="danger" id="resetContoh">Muat ulang data contoh</button>
+<button class="danger" id="kosongkan">Mulai dari data kosong</button>
+<p class="small" id="msg"></p>
+</div></section>
+</div><div class="print" id="printArea"></div></main>
+<script>
+/* ===IMPORTER-BERSAMA-START=== */
+/* Importer bersama Tools Sekolah — pola dari demo SPJ BOSP.
+   Murni (tanpa DOM) kecuali impPratinjau. Nol library/CDN.
+   API: Imp.parseCSVText, Imp.parseXLSXSheets(buf)->[{name,rows}],
+   Imp.bacaFile(file)->Promise<[{name,rows}]>, Imp.cariHeader(rows,alias,wajib),
+   Imp.barisKeObjek(rows,headerIdx,mapping), Imp.angkaID, Imp.tanggalID,
+   Imp.idTeks, Imp.normHeader, Imp.pratinjau({judul,sheet,mapping,header,contoh,ringkasan},onOk) */
+const Imp=(()=>{
+function normHeader(c){return String(c==null?"":c).trim().toLowerCase().replace(/[\s_]+/g," ").replace(/[.:]+$/,"").trim();}
+function idTeks(v){if(v==null)return "";if(typeof v==="number"){return Number.isInteger(v)?String(v):String(v);}return String(v).trim().replace(/^'/,"");}
+function angkaID(raw){if(raw==null)return null;if(typeof raw==="number")return raw;let s=String(raw).trim();if(!s)return null;const neg=s.startsWith("(")&&s.endsWith(")");s=s.replace(/[()]/g,"").replace(/rp\.?/gi,"").replace(/[^0-9.,-]/g,"");if(!s||s==="-")return null;
+ if(s.includes(",")&&s.includes("."))s=s.replace(/\./g,"").replace(",",".");
+ else if(s.includes(",")){const i=s.lastIndexOf(","),t=s.slice(i+1);s=(t.length===2)?s.slice(0,i).replace(/\./g,"")+"."+t:s.replace(/,/g,"");}
+ else if(s.includes(".")){const p=s.split(".");if(p.slice(1).every(x=>x.length===3))s=p.join("");}
+ const v=parseFloat(s);return isNaN(v)?null:(neg?-v:v);}
+function _iso(y,m,d){if(m<1||m>12||d<1||d>31)return null;const dt=new Date(Date.UTC(y,m-1,d));if(dt.getUTCMonth()!==m-1||dt.getUTCDate()!==d)return null;const p=x=>String(x).padStart(2,"0");return y+"-"+p(m)+"-"+p(d);}
+function tanggalID(raw){if(raw==null)return null;if(typeof raw==="number"){if(raw>=30000&&raw<=60000){const d=new Date(Math.round((raw-25569)*86400000));return _iso(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate());}return null;}
+ const s=String(raw).trim();if(!s)return null;let m;
+ if(m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))return _iso(+m[1],+m[2],+m[3]);
+ if(m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/))return _iso(+m[3],+m[2],+m[1]);
+ if(m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2})$/))return _iso(2000+(+m[3]),+m[2],+m[1]);
+ const bln={jan:1,feb:2,mar:3,apr:4,mei:5,jun:6,jul:7,agu:8,sep:9,okt:10,nov:11,des:12};
+ m=s.toLowerCase().match(/^(\d{1,2})[\s\-]([a-z]{3})[a-z]*[\s\-](\d{4})/);if(m&&bln[m[2]])return _iso(+m[3],bln[m[2]],+m[1]);
+ return null;}
+function parseCSVText(text){if(text.charCodeAt(0)===0xFEFF)text=text.slice(1);
+ const counts={",":0,";":0,"\t":0};
+ for(const line of text.split(/\r\n|\r|\n/).filter(l=>l.trim()).slice(0,8)){let q=false;for(const ch of line){if(ch==='"')q=!q;else if(!q&&ch in counts)counts[ch]++;}}
+ let delim=",";for(const k of [";","\t",","])if(counts[k]>counts[delim])delim=k;
+ const rows=[];let row=[],f="",q=false;
+ for(let i=0;i<text.length;i++){const ch=text[i];
+  if(q){if(ch==='"'){if(text[i+1]==='"'){f+='"';i++;}else q=false;}else f+=ch;}
+  else if(ch==='"')q=true;
+  else if(ch===delim){row.push(f);f="";}
+  else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&text[i+1]==="\n")i++;row.push(f);f="";rows.push(row);row=[];}
+  else f+=ch;}
+ row.push(f);rows.push(row);
+ while(rows.length&&rows[rows.length-1].every(c=>String(c).trim()===""))rows.pop();
+ return rows;}
+/* Batas ukuran impor (R4): file sekolah asli jauh di bawah ini; batas
+   menolak file raksasa/zip-bomb sebelum memori habis. Ditegakkan pada
+   ukuran terdeklarasi DAN byte hasil dekompresi yang benar-benar dibaca
+   (header ZIP bisa berbohong), per catatan dan kumulatif yang diekstrak. */
+const BATAS_FILE=32*1024*1024,BATAS_ENTRI=32*1024*1024,BATAS_TOTAL=64*1024*1024,BATAS_JUMLAH_ENTRI=512;
+function _pesanTerlaluBesar(){return new Error("File terlalu besar untuk diimpor (batas 32 MB). Ekspor ulang dari Dapodik/Excel sebagai .xlsx atau CSV yang lebih kecil, lalu coba lagi.");}
+async function _unzip(buf){const u8=new Uint8Array(buf),dv=new DataView(buf);let eocd=-1;
+ if(u8.length>BATAS_FILE)throw _pesanTerlaluBesar();
+ for(let i=u8.length-22;i>=Math.max(0,u8.length-22-65536);i--){if(dv.getUint32(i,true)===0x06054b50){eocd=i;break;}}
+ if(eocd<0)throw new Error("File ini bukan file Excel (.xlsx) yang bisa dibaca. Ekspor ulang file-nya, lalu coba lagi.");
+ const entries={},count=dv.getUint16(eocd+10,true);let off=dv.getUint32(eocd+16,true);const dec=new TextDecoder("utf-8");
+ if(count>BATAS_JUMLAH_ENTRI)throw _pesanTerlaluBesar();
+ for(let n=0;n<count;n++){if(off+46>u8.length||dv.getUint32(off,true)!==0x02014b50)break;
+  const nl=dv.getUint16(off+28,true),el=dv.getUint16(off+30,true),cl=dv.getUint16(off+32,true);
+  if(off+46+nl>u8.length)throw new Error("File Excel (.xlsx) ini rusak dan tidak bisa dibaca. Ekspor ulang file-nya, lalu coba lagi.");
+  entries[dec.decode(u8.subarray(off+46,off+46+nl))]={method:dv.getUint16(off+10,true),csize:dv.getUint32(off+20,true),usize:dv.getUint32(off+24,true),lho:dv.getUint32(off+42,true)};
+  off+=46+nl+el+cl;}
+ let totalEkstrak=0;
+ async function extract(name){const e=entries[name];if(!e)return null;
+  if(e.csize===0xFFFFFFFF||e.usize===0xFFFFFFFF||e.usize>BATAS_ENTRI||totalEkstrak+e.usize>BATAS_TOTAL)throw _pesanTerlaluBesar();
+  if(e.lho+30>u8.length)throw new Error("File Excel (.xlsx) ini rusak dan tidak bisa dibaca. Ekspor ulang file-nya, lalu coba lagi.");
+  const start=e.lho+30+dv.getUint16(e.lho+26,true)+dv.getUint16(e.lho+28,true);
+  if(start>u8.length||start+e.csize>u8.length)throw new Error("File Excel (.xlsx) ini rusak dan tidak bisa dibaca. Ekspor ulang file-nya, lalu coba lagi.");
+  const comp=u8.subarray(start,start+e.csize);
+  if(e.method===0){if(comp.length>BATAS_ENTRI||totalEkstrak+comp.length>BATAS_TOTAL)throw _pesanTerlaluBesar();totalEkstrak+=comp.length;return comp;}
+  if(e.method===8){const ds=new DecompressionStream("deflate-raw");
+   const reader=new Blob([comp]).stream().pipeThrough(ds).getReader();
+   const potongan=[];let terbaca=0;
+   for(;;){const{done,value}=await reader.read();if(done)break;
+    terbaca+=value.length;
+    if(terbaca>BATAS_ENTRI||totalEkstrak+terbaca>BATAS_TOTAL){try{await reader.cancel();}catch(_){}throw _pesanTerlaluBesar();}
+    potongan.push(value);}
+   totalEkstrak+=terbaca;
+   const hasil=new Uint8Array(terbaca);let pos=0;
+   for(const p of potongan){hasil.set(p,pos);pos+=p.length;}
+   return hasil;}
+  throw new Error("Isi file Excel ini memakai cara simpan yang tidak didukung aplikasi ini: "+e.method);}
+ return{entries,extract};}
+function _xmlDec(s){return s.replace(/&#x([0-9a-fA-F]+);/g,(_,h)=>String.fromCodePoint(parseInt(h,16))).replace(/&#(\d+);/g,(_,d)=>String.fromCodePoint(+d)).replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,"&");}
+function _shared(xml){const out=[];if(!xml)return out;let m;const re=/<si>([\s\S]*?)<\/si>/g;
+ while((m=re.exec(xml)))out.push([...m[1].matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map(x=>_xmlDec(x[1])).join(""));return out;}
+function _colIdx(l){let n=0;for(const ch of l)n=n*26+(ch.charCodeAt(0)-64);return n-1;}
+function _sheet(xml,shared){const rows=[];let rm;const rowRe=/<row[^>]*>([\s\S]*?)<\/row>/g;
+ while((rm=rowRe.exec(xml))){const cells=[];let max=-1,cm;const cRe=/<c\s+([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;
+  while((cm=cRe.exec(rm[1]))){const attrs=cm[1],inner=cm[2]||"";
+   const rM=attrs.match(/r="([A-Z]+)\d+"/),idx=rM?_colIdx(rM[1]):max+1;
+   const tM=attrs.match(/t="([^"]+)"/),t=tM?tM[1]:"n";let val=null;
+   if(t==="inlineStr"){const parts=[...inner.matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map(x=>_xmlDec(x[1]));val=parts.join("");}
+   else{const vm=inner.match(/<v>([\s\S]*?)<\/v>/);if(vm){const raw=vm[1];
+    if(t==="s")val=shared[+raw]!==undefined?shared[+raw]:"";
+    else if(t==="b")val=raw==="1";
+    else if(t==="str")val=_xmlDec(raw);
+    else{const num=parseFloat(raw);val=isNaN(num)?_xmlDec(raw):num;}}}
+   cells[idx]=val;if(idx>max)max=idx;}
+  const row=[];for(let i=0;i<=max;i++)row.push(cells[i]===undefined?null:cells[i]);rows.push(row);}
+ return rows;}
+async function parseXLSXSheets(buf){const zip=await _unzip(buf),dec=new TextDecoder("utf-8");
+ const ss=await zip.extract("xl/sharedStrings.xml"),shared=ss?_shared(dec.decode(ss)):[];
+ const wb=await zip.extract("xl/workbook.xml"),rels=await zip.extract("xl/_rels/workbook.xml.rels");
+ const sheets=[];
+ if(wb&&rels){const wbX=dec.decode(wb),relX=dec.decode(rels),relMap={};
+  for(const m of relX.matchAll(/<Relationship\b[^>]*>/g)){const id=/Id="([^"]+)"/.exec(m[0]),tg=/Target="([^"]+)"/.exec(m[0]);if(id&&tg)relMap[id[1]]=tg[1];}
+  for(const m of wbX.matchAll(/<sheet\b[^>]*>/g)){const nm=/name="([^"]*)"/.exec(m[0]),id=/r:id="([^"]+)"/.exec(m[0]);
+   if(id&&relMap[id[1]]){let t=relMap[id[1]].replace(/^\//,"");const path=t.startsWith("xl/")?t:"xl/"+t.replace(/^\.\//,"");
+    const bytes=await zip.extract(path);if(bytes)sheets.push({name:nm?_xmlDec(nm[1]):path,rows:_sheet(dec.decode(bytes),shared)});}}}
+ if(!sheets.length){for(const k of Object.keys(zip.entries).filter(k=>/^xl\/worksheets\/[^/]+\.xml$/.test(k)).sort()){
+   const bytes=await zip.extract(k);if(bytes)sheets.push({name:k,rows:_sheet(dec.decode(bytes),shared)});}}
+ if(!sheets.length)throw new Error("Lembar kerja tidak ditemukan di file Excel ini. Periksa file-nya, lalu coba lagi.");
+ return sheets;}
+async function bacaFile(file){
+ if(file&&file.size>BATAS_FILE)throw _pesanTerlaluBesar();
+ const buf=await file.arrayBuffer();const u8=new Uint8Array(buf);
+ if(u8.length>BATAS_FILE)throw _pesanTerlaluBesar();
+ /* .xls lama (format biner OLE) tidak didukung: kenali dari nama dan
+    dari tanda tangannya, jangan biarkan jatuh ke parser CSV yang
+    menghasilkan pesan "header tidak ditemukan" yang menyesatkan. */
+ const nama=String((file&&file.name)||"");
+ const ole=u8[0]===0xD0&&u8[1]===0xCF&&u8[2]===0x11&&u8[3]===0xE0;
+ if(ole||/\.xls$/i.test(nama))throw new Error("File .xls lama tidak bisa dibaca. Buka file itu di Excel, simpan sebagai .xlsx atau CSV, lalu impor file barunya.");
+ if(u8[0]===0x50&&u8[1]===0x4B)return parseXLSXSheets(buf);
+ return[{name:file.name||"CSV",rows:parseCSVText(new TextDecoder("utf-8").decode(buf))}];}
+function bacaTeks(text){return[{name:"Tempel",rows:parseCSVText(text)}];}
+/* alias: {field:[nama header...]}; wajib: [field...]. Dua putaran exact->prefix.
+   Field boleh punya alias sama? Tidak: field pertama menang exact. */
+function petakanHeader(row,alias){const mapping={},dipakai=new Set();
+ for(const exact of[true,false]){row.forEach((cell,idx)=>{const h=normHeader(cell);if(!h||dipakai.has(idx))return;
+  for(const field of Object.keys(alias)){if(field in mapping)continue;
+   const hit=exact?alias[field].some(a=>normHeader(a)===h):alias[field].some(a=>{const na=normHeader(a);return na.length>=3&&h.startsWith(na);});
+   if(hit){mapping[field]=idx;dipakai.add(idx);break;}}});}
+ return mapping;}
+function cariHeader(rows,alias,wajib,maxScan){maxScan=maxScan||15;let terbaik=null;
+ for(let i=0;i<Math.min(rows.length,maxScan);i++){const m=petakanHeader(rows[i]||[],alias);
+  const skor=Object.keys(m).length;
+  if(wajib.every(f=>f in m))return{headerIdx:i,mapping:m,header:rows[i]};
+  if(!terbaik||skor>terbaik.skor)terbaik={headerIdx:i,mapping:m,header:rows[i],skor};}
+ return null;}
+function barisKeObjek(rows,headerIdx,mapping){const out=[];
+ for(const row of rows.slice(headerIdx+1)){if(!row||row.every(c=>c==null||String(c).trim()===""))continue;
+  const o={}; /* audit 15 Des: baris mentah (_row) TIDAK ikut objek — kolom sensitif (NIK/email/telepon) tidak pernah masuk objek/pratinjau */for(const f of Object.keys(mapping)){const i=mapping[f];o[f]=i<row.length?row[i]:null;}out.push(o);}
+ return out;}
+/* Pilih sheet terbaik: yang headernya ketemu; bila >1 ketemu, yang skor mapping terbesar. */
+function pilihSheet(sheets,alias,wajib){let best=null;
+ for(const s of sheets){const h=cariHeader(s.rows,alias,wajib);if(h){const skor=Object.keys(h.mapping).length;
+  if(!best||skor>best.skor)best={sheet:s,headerIdx:h.headerIdx,mapping:h.mapping,header:h.header,skor};}}
+ return best;}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+/* Pratinjau pemetaan + konfirmasi. info:{judul,sheetNama,mapping,header,contoh:[objek],ringkasan} */
+function pratinjau(info,onOk){const lama=document.getElementById("impPratinjau");if(lama)lama.remove();
+ const wrap=document.createElement("div");wrap.id="impPratinjau";
+ wrap.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:center;justify-content:center;padding:12px";
+ const LABEL={nama:"Nama",nis:"NIS/NIPD",nisn:"NISN",kelas:"Kelas/rombel",jk:"Jenis kelamin",lahir:"Tanggal lahir",ortu:"Orang tua/wali",telp:"Telepon",alamat:"Alamat",status:"Status",nip:"NIP",nuptk:"NUPTK",jabatan:"Jabatan",mapel:"Mata pelajaran",jenis:"Jenis",tanggal:"Tanggal",nominal:"Nominal",keterangan:"Keterangan",kode:"Kode",judul:"Judul",pengarang:"Pengarang"};const lab=f=>LABEL[f]||f.replace(/([a-z])([A-Z])/g,"$1 $2").replace(/^./,c=>c.toUpperCase());
+ const peta=Object.keys(info.mapping).map(f=>"<tr><td style='padding:4px 8px;border:1px solid #ccc'>"+esc(lab(f))+"</td><td style='padding:4px 8px;border:1px solid #ccc'>"+esc(info.header[info.mapping[f]])+"</td></tr>").join("");
+ const contoh=(info.contoh||[]).slice(0,5).map(o=>"<tr>"+Object.keys(info.mapping).map(f=>"<td style='padding:4px 8px;border:1px solid #ccc'>"+esc(idTeks(o[f]))+"</td>").join("")+"</tr>").join("");
+ wrap.innerHTML="<div style='background:#fff;color:#111;max-width:760px;width:100%;max-height:90vh;overflow:auto;border-radius:10px;padding:18px;font-family:system-ui,sans-serif'>"
+  +"<h3 style='margin:0 0 8px'>Periksa sebelum impor: "+esc(info.judul||"")+"</h3>"
+  +"<p style='margin:0 0 8px'>Lembar: <b>"+esc(info.sheetNama||"-")+"</b>. "+esc(info.ringkasan||"")+"</p>"
+  +"<p style='margin:0 0 4px'><b>Kolom yang akan diambil</b> (kolom lain diabaikan, tidak disimpan):</p>"
+  +"<table style='border-collapse:collapse;margin-bottom:10px'><tr><th style='padding:4px 8px;border:1px solid #ccc;text-align:left'>Isian di aplikasi</th><th style='padding:4px 8px;border:1px solid #ccc;text-align:left'>Kolom file</th></tr>"+peta+"</table>"
+  +(contoh?"<p style='margin:0 0 4px'><b>Contoh baris</b>:</p><div style='overflow:auto'><table style='border-collapse:collapse;margin-bottom:10px'><tr>"+Object.keys(info.mapping).map(f=>"<th style='padding:4px 8px;border:1px solid #ccc;text-align:left'>"+esc(lab(f))+"</th>").join("")+"</tr>"+contoh+"</table></div>":"")
+  +"<div style='display:flex;gap:8px;justify-content:flex-end'><button id='impBatal' style='padding:8px 16px'>Batal</button><button id='impOk' style='padding:8px 16px;font-weight:bold'>Impor sekarang</button></div></div>";
+ document.body.appendChild(wrap);
+ wrap.querySelector("#impBatal").onclick=()=>wrap.remove();
+ wrap.querySelector("#impOk").onclick=()=>{wrap.remove();onOk();};}
+return{normHeader,idTeks,angkaID,tanggalID,parseCSVText,parseXLSXSheets,bacaFile,bacaTeks,petakanHeader,cariHeader,barisKeObjek,pilihSheet,pratinjau,esc,BATAS:{file:BATAS_FILE,entri:BATAS_ENTRI,catatan:BATAS_ENTRI,total:BATAS_TOTAL}};
+})();
+if(typeof module!=="undefined"&&module.exports)module.exports=Imp;
+/* ===IMPORTER-BERSAMA-END=== */
+/*CORE-START*/
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function iso(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function parseTanggal(s){if(!s)return null;var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s));if(!m)return null;var y=+m[1],mo=+m[2],da=+m[3];var d=new Date(y,mo-1,da);if(d.getFullYear()!==y||d.getMonth()!==mo-1||d.getDate()!==da)return null;return d}
+var BULAN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+function tglIndo(s){if(!s)return"…";var d=parseTanggal(s);if(!d)return"-";return d.getDate()+" "+BULAN[d.getMonth()]+" "+d.getFullYear()}
+function tambahHari(s,n){var d=parseTanggal(s);if(!d||!Number.isFinite(n))return null;d.setDate(d.getDate()+Math.trunc(n));return iso(d)}
+function selisihHari(a,b){var da=parseTanggal(a),db=parseTanggal(b);if(!da||!db)return null;return Math.round((db-da)/86400000)}
+function hitungDenda(jatuhTempo,tanggalAcuan,dendaPerHari){var s=selisihHari(jatuhTempo,tanggalAcuan);if(s===null)return{hariTerlambat:0,denda:0,valid:false};var hari=Math.max(0,s);var tarif=Number.isFinite(dendaPerHari)&&dendaPerHari>0?Math.trunc(dendaPerHari):0;return{hariTerlambat:hari,denda:hari*tarif,valid:true}}
+function pinjamanAktif(sirkulasi,eksemplarId){return (sirkulasi||[]).find(function(x){return x.eksemplarId===eksemplarId&&!x.kembali})||null}
+function statusEksemplar(eks,sirkulasi){if(!eks)return"tidak ada";if(pinjamanAktif(sirkulasi,eks.id))return"dipinjam";return eks.status||"tersedia"}
+function tarifDendaTransaksi(x,fallback){return x&&Number.isSafeInteger(x.snapshotDendaPerHari)&&x.snapshotDendaPerHari>=0?x.snapshotDendaPerHari:fallback}
+function durasiTransaksi(x,fallback){return x&&Number.isSafeInteger(x.snapshotDurasiHari)&&x.snapshotDurasiHari>=1?x.snapshotDurasiHari:fallback}
+function anggotaAktif(a){return!!a&&a.status!=="nonaktif"}
+function validasiPerpanjang(x,maksPerpanjang){if(!x)return{ok:false,error:"Catatan pinjaman tidak ditemukan."};if(x.kembali)return{ok:false,error:"Transaksi sudah selesai (sudah kembali); tidak bisa diperpanjang."};var maks=Number.isSafeInteger(maksPerpanjang)&&maksPerpanjang>0?maksPerpanjang:0;if(maks>0&&(x.perpanjang||0)>=maks)return{ok:false,error:"Sudah mencapai batas perpanjang "+maks+" kali."};return{ok:true}}
+function validasiKembali(x){if(!x)return{ok:false,error:"Catatan pinjaman tidak ditemukan."};if(x.kembali)return{ok:false,error:"Transaksi sudah selesai (sudah kembali "+x.kembali+"); pengembalian ditolak."};return{ok:true}}
+function normalisasiData(d){if(!objBiasa(d))return d;if(objBiasa(d.config)&&!Number.isSafeInteger(d.config.maksPerpanjang))d.config.maksPerpanjang=0;(d.anggota||[]).forEach(function(a){if(a&&a.status!=="nonaktif")a.status="aktif"});(d.sirkulasi||[]).forEach(function(x){if(!x)return;if(!Number.isSafeInteger(x.snapshotDurasiHari)||x.snapshotDurasiHari<1)x.snapshotDurasiHari=objBiasa(d.config)?d.config.durasiHari:7;if(!Number.isSafeInteger(x.snapshotDendaPerHari)||x.snapshotDendaPerHari<0)x.snapshotDendaPerHari=objBiasa(d.config)?d.config.dendaPerHari:0;if(!Number.isSafeInteger(x.perpanjang)||x.perpanjang<0)x.perpanjang=0;if(!Array.isArray(x.riwayatPerpanjang))x.riwayatPerpanjang=[]});return d}
+function statusPinjaman(x,hariIni,dendaPerHari){var tarif=tarifDendaTransaksi(x,dendaPerHari);if(x.kembali){var h=hitungDenda(x.jatuhTempo,x.kembali,tarif);return{status:h.hariTerlambat>0?"kembali terlambat":"kembali",hariTerlambat:h.hariTerlambat,denda:(typeof x.denda==="number"?x.denda:h.denda)}}var a=hitungDenda(x.jatuhTempo,hariIni,tarif);return{status:a.hariTerlambat>0?"terlambat":"dipinjam",hariTerlambat:a.hariTerlambat,denda:a.denda}}
+function bukuTerlaris(judul,eksemplar,sirkulasi){var judulDariEks={};(eksemplar||[]).forEach(function(e){judulDariEks[e.id]=e.judulId});var hitung={};(sirkulasi||[]).forEach(function(x){var j=judulDariEks[x.eksemplarId];if(j)hitung[j]=(hitung[j]||0)+1});return (judul||[]).map(function(j){return{judulId:j.id,judul:j.judul,jumlah:hitung[j.id]||0}}).filter(function(x){return x.jumlah>0}).sort(function(a,b){return b.jumlah-a.jumlah||String(a.judul).localeCompare(String(b.judul))})}
+function csvCell(v){var s=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'}
+function csvText(rows){return"\ufeff"+rows.map(function(r){return r.map(csvCell).join(";")}).join("\r\n")}
+function parseCsvLine(line){var delim=",",q=false,commas=0,semis=0,i,ch;for(i=0;i<line.length;i++){ch=line[i];if(ch==='"'){if(q&&line[i+1]==='"')i++;else q=!q}else if(!q){if(ch===",")commas++;else if(ch===";")semis++}}if(semis>commas)delim=";";var out=[],cell="",inq=false;for(i=0;i<line.length;i++){ch=line[i];if(ch==='"'){if(inq&&line[i+1]==='"'){cell+='"';i++}else inq=!inq}else if(ch===delim&&!inq){out.push(cell.trim());cell=""}else cell+=ch}out.push(cell.trim());return out}
+function rp(n){return"Rp"+String(Math.trunc(Number(n)||0)).replace(/\B(?=(\d{3})+(?!\d))/g,".")}
+function objBiasa(x){return!!x&&typeof x==="object"&&!Array.isArray(x)}
+function idValid(id){return typeof id==="string"&&/^[A-Za-z0-9_-]{1,80}$/.test(id)}
+function validBackup(o){
+ if(!objBiasa(o)||o.app!=="perpustakaan.v1"||!objBiasa(o.data))return false;
+ var d=o.data;
+ if(d.versi!==1||!objBiasa(d.profil)||!objBiasa(d.config))return false;
+ if(!Number.isSafeInteger(d.config.durasiHari)||d.config.durasiHari<1)return false;
+ if(!Number.isSafeInteger(d.config.dendaPerHari)||d.config.dendaPerHari<0)return false;
+ if(!Number.isSafeInteger(d.config.batasPinjam)||d.config.batasPinjam<0)return false;
+ if(d.config.maksPerpanjang!==undefined&&(!Number.isSafeInteger(d.config.maksPerpanjang)||d.config.maksPerpanjang<0))return false;
+ if(!Array.isArray(d.judul)||!Array.isArray(d.eksemplar)||!Array.isArray(d.anggota)||!Array.isArray(d.sirkulasi))return false;
+ var jid={},eid={},aid={},kode={},nomor={},i,x;
+ for(i=0;i<d.judul.length;i++){x=d.judul[i];if(!objBiasa(x)||!idValid(x.id)||jid[x.id]||typeof x.judul!=="string"||!x.judul.trim())return false;jid[x.id]=1}
+ for(i=0;i<d.eksemplar.length;i++){x=d.eksemplar[i];if(!objBiasa(x)||!idValid(x.id)||eid[x.id]||!jid[x.judulId]||typeof x.kode!=="string"||!x.kode.trim()||kode[x.kode.toLowerCase()]||["tersedia","rusak","hilang"].indexOf(x.status)<0)return false;eid[x.id]=1;kode[x.kode.toLowerCase()]=1}
+ for(i=0;i<d.anggota.length;i++){x=d.anggota[i];if(!objBiasa(x)||!idValid(x.id)||aid[x.id]||typeof x.nama!=="string"||!x.nama.trim()||typeof x.nomor!=="string"||!x.nomor.trim()||nomor[x.nomor.toLowerCase()]||(x.status!==undefined&&["aktif","nonaktif"].indexOf(x.status)<0))return false;aid[x.id]=1;nomor[x.nomor.toLowerCase()]=1}
+ var aktifEks={};
+ for(i=0;i<d.sirkulasi.length;i++){x=d.sirkulasi[i];if(!objBiasa(x)||!idValid(x.id)||!aid[x.anggotaId]||!eid[x.eksemplarId]||!parseTanggal(x.pinjam)||!parseTanggal(x.jatuhTempo)||selisihHari(x.pinjam,x.jatuhTempo)<0)return false;
+  if(x.kembali){if(!parseTanggal(x.kembali)||selisihHari(x.pinjam,x.kembali)<0)return false}else{if(aktifEks[x.eksemplarId])return false;aktifEks[x.eksemplarId]=1}
+  if(typeof x.denda!=="number"||!Number.isFinite(x.denda)||x.denda<0)return false;
+  if(x.snapshotDurasiHari!==undefined&&(!Number.isSafeInteger(x.snapshotDurasiHari)||x.snapshotDurasiHari<1))return false;
+  if(x.snapshotDendaPerHari!==undefined&&(!Number.isSafeInteger(x.snapshotDendaPerHari)||x.snapshotDendaPerHari<0))return false;
+  if(x.perpanjang!==undefined&&(!Number.isSafeInteger(x.perpanjang)||x.perpanjang<0))return false;
+  if(x.riwayatPerpanjang!==undefined&&(!Array.isArray(x.riwayatPerpanjang)||!x.riwayatPerpanjang.every(function(r){return objBiasa(r)&&parseTanggal(r.tanggal)&&parseTanggal(r.jatuhTempoLama)&&parseTanggal(r.jatuhTempoBaru)})))return false}
+ return true;
+}
+/* --- Adapter importer bersama: katalog SLiMS/generik + anggota SLiMS/generik --- */
+function impTeks(v){return Imp.idTeks(v).trim()}
+function impNorm(v){return impTeks(v).toLowerCase().replace(/\s+/g," ")}
+function impBarisIsi(rows){for(var i=0;i<rows.length;i++){if(rows[i]&&rows[i].some(function(c){return impTeks(c)!==""}))return i}return -1}
+function impHeaderSebagian(sheets,alias){var semua=[];Object.keys(alias).forEach(function(f){alias[f].forEach(function(a){semua.push(Imp.normHeader(a))})});for(var s=0;s<sheets.length;s++){var rows=sheets[s].rows||[];for(var i=0;i<Math.min(rows.length,15);i++){var cocok=0;(rows[i]||[]).forEach(function(c){if(semua.indexOf(Imp.normHeader(c))>=0)cocok++});if(cocok>=2)return true}}return false}
+function impPilihValid(pilih,alias,wajib){if(!pilih)return null;var adaPersis=Object.keys(pilih.mapping).some(function(f){var sel=Imp.normHeader(pilih.header[pilih.mapping[f]]);return alias[f].some(function(a){return Imp.normHeader(a)===sel})});return adaPersis?pilih:null}
+var ALIAS_KATALOG={judul:["title","judul buku","judul","nama buku"],pengarang:["author","pengarang","penulis"],penerbit:["publisher","penerbit"],tahun:["publishing year","tahun terbit","tahun","year"],isbn:["isbn/issn","isbn","issn"],ddc:["classification","klasifikasi","kategori / ddc","ddc","kategori"],rak:["call number","nomor panggil","rak","lokasi rak"],itemCode:["item code","kode eksemplar","kode item","barcode","kode inventaris"]};
+var SLIMS_BIBLIO=["Title","GMD","Edition","ISBN/ISSN","Publisher","Publishing Year","Collation","Series Title","Call Number","Language","Publishing Place","Classification","Abstract/Notes","Cover File Name","Attachment File Name","Author","Subjects","Item Code"];
+function parseImportKatalog(sheets,st){
+ var pilih=impPilihValid(Imp.pilihSheet(sheets,ALIAS_KATALOG,["judul"]),ALIAS_KATALOG,"judul"),sheet,mapping,header,headerIdx,mode;
+ if(pilih){sheet=pilih.sheet;mapping=pilih.mapping;header=pilih.header;headerIdx=pilih.headerIdx;mode="header"}
+ else{
+  var s18=null;for(var i=0;i<sheets.length;i++){var bi=impBarisIsi(sheets[i].rows||[]);if(bi>=0&&(sheets[i].rows[bi]||[]).length>=18){s18={sheet:sheets[i],bi:bi};break}}
+  if(s18){sheet=s18.sheet;headerIdx=s18.bi-1;header=SLIMS_BIBLIO;mapping={judul:0,isbn:3,penerbit:4,tahun:5,rak:8,ddc:11,pengarang:15,itemCode:17};mode="slims-tanpa-header"}
+  else if(impHeaderSebagian(sheets,ALIAS_KATALOG))return{ok:false,pesan:"Kolom judul tidak ditemukan di file katalog. Periksa judul kolom file, lalu coba lagi."};
+  else{sheet=sheets[0];if(!sheet||impBarisIsi(sheet.rows||[])<0)return{ok:false,pesan:"File kosong. Pilih file lain, lalu coba lagi."};headerIdx=-1;header=["judul","pengarang","penerbit","tahun","isbn","ddc","rak"];mapping={judul:0,pengarang:1,penerbit:2,tahun:3,isbn:4,ddc:5,rak:6};mode="urutan-lama"}
+ }
+ var objek=Imp.barisKeObjek(sheet.rows,headerIdx,mapping);
+ var kodeSet={};(st.eksemplar||[]).forEach(function(e){kodeSet[impNorm(e.kode)]=1});
+ var judulAda=(st.judul||[]).map(function(j){return{rec:j,id:j.id,idx:-1}});
+ var judulBaru=[],eksemplarBaru=[],duplikat=0,lewat=0;
+ objek.forEach(function(o){
+  var judul=impTeks(o.judul);if(!judul){lewat++;return}
+  var kode=impTeks(o.itemCode);
+  if(kode&&kodeSet[impNorm(kode)]){duplikat++;return}
+  var pengarang=impTeks(o.pengarang),isbn=impTeks(o.isbn);
+  var cocok=null;
+  judulAda.concat(judulBaru.map(function(j,idx){return{rec:j,id:null,idx:idx}})).forEach(function(k){
+   if(cocok)return;
+   if(impNorm(k.rec.judul)===impNorm(judul)&&impNorm(k.rec.pengarang)===impNorm(pengarang)&&(!isbn||!impTeks(k.rec.isbn)||impNorm(k.rec.isbn)===impNorm(isbn)))cocok=k});
+  if(!cocok){
+   var th=Imp.angkaID(o.tahun);
+   var rec={judul:judul,pengarang:pengarang,penerbit:impTeks(o.penerbit),tahun:(th!==null&&Number.isSafeInteger(Math.round(th))&&th>=1000&&th<=9999)?Math.round(th):"",isbn:isbn,ddc:impTeks(o.ddc),rak:impTeks(o.rak)};
+   judulBaru.push(rec);cocok={rec:rec,id:null,idx:judulBaru.length-1};
+  }else if(!kode){duplikat++;return}
+  if(kode){eksemplarBaru.push({kode:kode,judulId:cocok.id,judulBaruIdx:cocok.idx});kodeSet[impNorm(kode)]=1}
+ });
+ return{ok:true,mode:mode,sheetNama:sheet.name,mapping:mapping,header:header,contoh:objek,
+  judulBaru:judulBaru,eksemplarBaru:eksemplarBaru,duplikat:duplikat,lewat:lewat,
+  ringkasan:judulBaru.length+" judul baru, "+eksemplarBaru.length+" eksemplar baru, "+duplikat+" yang sudah ada dilewati, "+lewat+" baris tidak terbaca dilewati."+(mode==="slims-tanpa-header"?" File terbaca sebagai file SLiMS 18 kolom tanpa judul kolom.":"")};
+}
+var ALIAS_ANGGOTA={nomor:["member_id","member id","id anggota","nomor anggota","nomor","id"],nama:["member_name","member name","nama anggota","nama"],kelas:["kelas / jabatan","kelas","jabatan","institusi","institution"],jenis:["member type","jenis anggota","jenis"],status:["status anggota","status"]};
+var SENAYAN_ANGGOTA=["id","nama","gender","jenis","email","alamat","kode pos","institusi","penundaan","foto","identitas","telepon","faks","sejak","registrasi","expired","lahir","catatan"];
+function parseImportAnggota(sheets,st){
+ var pilih=Imp.pilihSheet(sheets,ALIAS_ANGGOTA,["nomor","nama"]),sheet,mapping,header,headerIdx,mode;
+ if(pilih){sheet=pilih.sheet;mapping=pilih.mapping;header=pilih.header;headerIdx=pilih.headerIdx;mode="header"}
+ else{
+  var s18=null;for(var i=0;i<sheets.length;i++){var bi=impBarisIsi(sheets[i].rows||[]);if(bi>=0&&(sheets[i].rows[bi]||[]).length>=18){s18={sheet:sheets[i],bi:bi};break}}
+  if(s18){sheet=s18.sheet;headerIdx=s18.bi-1;header=SENAYAN_ANGGOTA;mapping={nomor:0,nama:1,jenis:3,kelas:7};mode="senayan-tanpa-header"}
+  else if(impHeaderSebagian(sheets,ALIAS_ANGGOTA))return{ok:false,pesan:"Kolom nomor dan nama anggota wajib ada di file. Periksa judul kolom file, lalu coba lagi."};
+  else{sheet=sheets[0];if(!sheet||impBarisIsi(sheet.rows||[])<0)return{ok:false,pesan:"File kosong. Pilih file lain, lalu coba lagi."};headerIdx=-1;header=["nomor","nama","kelas","status"];mapping={nomor:0,nama:1,kelas:2,status:3};mode="urutan-lama"}
+ }
+ var objek=Imp.barisKeObjek(sheet.rows,headerIdx,mapping);
+ var nomorSet={};(st.anggota||[]).forEach(function(a){nomorSet[impNorm(a.nomor)]=1});
+ var baru=[],duplikat=0,lewat=0;
+ objek.forEach(function(o){
+  var nomor=impTeks(o.nomor),nama=impTeks(o.nama);
+  if(!nomor||!nama){lewat++;return}
+  if(nomorSet[impNorm(nomor)]){duplikat++;return}
+  nomorSet[impNorm(nomor)]=1;
+  baru.push({nomor:nomor,nama:nama,kelas:impTeks(o.kelas)||impTeks(o.jenis),
+   status:/nonaktif|inactive|tidak aktif/.test(impNorm(o.status))?"nonaktif":"aktif"});
+ });
+ return{ok:true,mode:mode,sheetNama:sheet.name,mapping:mapping,header:header,contoh:objek,
+  anggotaBaru:baru,duplikat:duplikat,lewat:lewat,
+  ringkasan:baru.length+" anggota baru, "+duplikat+" nomor yang sudah ada dilewati, "+lewat+" baris tidak terbaca dilewati."+(mode==="senayan-tanpa-header"?" File terbaca sebagai file anggota Senayan 18 kolom tanpa judul kolom.":"")};
+}
+/*CORE-END*/
+var KEY="perpustakaan.v1.data";
+function $(id){return document.getElementById(id)}
+function uid(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function seed(){
+ /* Data contoh perpustakaan satu SD utuh: 48 judul, 1.240 eksemplar.
+    Buku paket per rombel sekitar 30 eksemplar, bacaan dan referensi lebih
+    sedikit. Semua judul/penerbit contoh, ISBN sengaja kosong. Eksemplar
+    dibangkitkan programatik agar file tetap ringkas: tiap eksemplar satu
+    baris data dengan kode BK-0001 sampai BK-1240. */
+ var hariIni=iso(),judul=[],eksemplar=[];
+ function J(nama,pengarang,ddc,rak,jumlah){var id="j"+(judul.length+1);
+  judul.push({id:id,judul:nama,pengarang:pengarang,penerbit:"Penerbit Contoh",tahun:2021+(judul.length%4),isbn:"",ddc:ddc,rak:rak});
+  for(var k=0;k<jumlah;k++){var no=eksemplar.length+1;
+   eksemplar.push({id:"e"+no,kode:"BK-"+String(no).padStart(4,"0"),judulId:id,
+    kondisi:no%211===0?"Rusak berat":(no%89===0?"Rusak ringan":"Baik"),
+    status:no%211===0?"rusak":(no%307===0?"hilang":"tersedia")})}}
+ var romawi=["I","II","III","IV","V","VI"];
+ romawi.forEach(function(r){J("Matematika untuk SD Kelas "+r,"Tim Penyusun Contoh","510","A1",32)});
+ romawi.forEach(function(r){J("Bahasa Indonesia untuk SD Kelas "+r,"Tim Penyusun Contoh","499","A2",32)});
+ romawi.slice(2).forEach(function(r){J("IPAS untuk SD Kelas "+r,"Tim Penyusun Contoh","500","A3",32)});
+ romawi.forEach(function(r){J("Pendidikan Pancasila Kelas "+r,"Tim Penyusun Contoh","320","A4",30)});
+ romawi.forEach(function(r){J("Pendidikan Jasmani, Olahraga, dan Kesehatan Kelas "+r,"Tim Penyusun Contoh","796","A5",15)});
+ romawi.slice(2).forEach(function(r){J("Seni Budaya Kelas "+r,"Tim Penyusun Contoh","700","A6",20)});
+ romawi.slice(4).forEach(function(r){J("Bahasa Inggris Kelas "+r,"Tim Penyusun Contoh","420","A7",30)});
+ ["Dongeng Rakyat Nusantara","Cerita Rakyat Jawa Barat","Fabel Anak Indonesia","Legenda Danau dan Gunung","Kisah Pahlawan Cilik","Cerita Persahabatan di Sekolah"].forEach(function(nama){J(nama,"Penulis Contoh","398","B1",18)});
+ [["Mengenal Tata Surya","520"],["Hewan dan Tumbuhan di Sekitar Kita","590"],["Tubuh Manusia untuk Anak","612"],["Lingkungan Bersih, Hidup Sehat","613"]].forEach(function(x){J(x[0],"Penulis Contoh",x[1],"B2",20)});
+ J("Kamus Bahasa Indonesia untuk Pelajar","Tim Penyusun Contoh","499","C1",24);
+ J("Atlas Indonesia untuk SD","Tim Penyusun Contoh","912","C1",24);
+ J("Ensiklopedia Anak: Sains dan Alam","Tim Penyusun Contoh","030","C2",32);
+ J("Buku Panduan Pramuka Siaga dan Penggalang","Tim Penyusun Contoh","369","C2",50);
+ /* Anggota contoh: 28 siswa kelas 5A (wali Siti Rahayu), 2 siswa kelas 4A,
+    dan 2 guru. Sekolah utuhnya 159 siswa; yang dicontohkan di sini 32. */
+ var nama5A=["Alya Prameswari","Bima Aditya","Citra Lestari","Dimas Prasetyo","Eka Putri","Fajar Ramadhan","Gilang Saputra","Hana Kirana","Ilham Fauzi","Kayla Zahra","Lukman Hakim","Maya Anggraini","Nadia Putri","Rizky Pratama","Salsa Amelia","Taufik Hidayat","Umi Kulsum","Vina Oktavia","Wahyu Nugroho","Yara Safitri","Yoga Saputra","Zahra Aulia","Andra Wijaya","Bella Safira","Candra Kirana","Dina Mariana","Edo Firmansyah","Fitri Rahmawati"];
+ var anggota=nama5A.map(function(nama,i){return{id:"a"+(i+1),nomor:"AGT-"+String(i+1).padStart(3,"0"),nama:nama,kelas:"5A",status:"aktif"}});
+ anggota.push(
+  {id:"a29",nomor:"AGT-029",nama:"Gita Maharani",kelas:"4A",status:"aktif"},
+  {id:"a30",nomor:"AGT-030",nama:"Hadi Kurniawan",kelas:"4A",status:"aktif"},
+  {id:"a31",nomor:"AGT-031",nama:"Siti Rahayu, S.Pd.",kelas:"Guru / Wali Kelas 5A",status:"aktif"},
+  {id:"a32",nomor:"AGT-032",nama:"Agus Wijaya, S.Pd.",kelas:"Guru",status:"aktif"});
+ /* Sirkulasi: lama pinjam 7 hari, denda Rp500/hari (snapshot per pinjaman).
+    Aktif 18 (4 terlambat, 1 pernah diperpanjang), riwayat kembali 12
+    (3 pernah terlambat, 1 denda belum lunas). */
+ var sirkulasi=[],ns=0;
+ function S(noAnggota,noEks,pinjamOffset,kembaliOffset,denda,lunas,perpanjang){ns++;
+  var pinjam=tambahHari(hariIni,pinjamOffset),jatuh=tambahHari(pinjam,7),riwayat=[];
+  if(perpanjang){riwayat.push({tanggal:tambahHari(pinjam,6),jatuhTempoLama:jatuh,jatuhTempoBaru:tambahHari(jatuh,7)});jatuh=tambahHari(jatuh,7)}
+  sirkulasi.push({id:"s"+ns,anggotaId:"a"+noAnggota,eksemplarId:"e"+noEks,pinjam:pinjam,jatuhTempo:jatuh,
+   kembali:kembaliOffset===null?"":tambahHari(hariIni,kembaliOffset),denda:denda,lunas:lunas,
+   perpanjang:perpanjang||0,riwayatPerpanjang:riwayat,snapshotDurasiHari:7,snapshotDendaPerHari:500})}
+ var aktifEks=[925,943,961,979,997,1015,1033,1053,1073,1093,1195,1200,930,950,970,990,31,32];
+ var aktifPinjam=[-12,-11,-10,-9,-13,-6,-5,-5,-4,-4,-3,-3,-2,-2,-1,-1,-6,-4];
+ aktifEks.forEach(function(noEks,i){S(i<16?i+1:(i===16?31:32),noEks,aktifPinjam[i],null,0,false,i===4?1:0)});
+ [[19,5,-30,-22,500,true],[20,40,-28,-18,1500,false],[21,200,-25,-16,1000,true],
+  [22,230,-24,-19,0,true],[23,390,-22,-17,0,true],[24,420,-21,-15,0,true],
+  [25,520,-20,-14,0,true],[26,550,-18,-12,0,true],[27,700,-16,-10,0,true],
+  [28,790,-14,-8,0,true],[29,870,-12,-6,0,true],[30,1115,-10,-4,0,true]
+ ].forEach(function(x){S(x[0],x[1],x[2],x[3],x[4],x[5],0)});
+ return{versi:1,example:true,
+ profil:{sekolah:"SDN Contoh 01 Sukamaju",perpustakaan:"Perpustakaan SDN Contoh 01 Sukamaju",kepala:"Dewi Anggraini, S.Pd.",nip:"199003032015032003",kota:"Bogor",npsn:"20101234",alamat:"Jl. Pendidikan No. 12, Desa Sukamaju"},
+ config:{durasiHari:7,dendaPerHari:500,batasPinjam:2,maksPerpanjang:2},
+ judul:judul,eksemplar:eksemplar,anggota:anggota,sirkulasi:sirkulasi};
+}
+function kosong(){return{versi:1,example:false,profil:{sekolah:"",perpustakaan:"",kepala:"",nip:"",kota:""},config:{durasiHari:7,dendaPerHari:0,batasPinjam:0,maksPerpanjang:0},judul:[],eksemplar:[],anggota:[],sirkulasi:[]}}
+var state;
+function load(){try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(validBackup({app:"perpustakaan.v1",data:o})){state=normalisasiData(o);return}}}catch(e){}state=seed()}
+function save(){var old=null;try{old=localStorage.getItem(KEY);localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){try{if(old===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,old)}catch(_){}alert("Data belum tersimpan karena penyimpanan perangkat mungkin penuh. Segera unduh file cadangan.");return false}}
+function commit(mutasi){var sebelum=JSON.stringify(state);mutasi();state.example=false;if(!save()){state=JSON.parse(sebelum);renderAll();return false}renderAll();return true}
+var editJudul=null,editEks=null,editAnggota=null;
+function judulById(id){return state.judul.find(function(j){return j.id===id})}
+function eksById(id){return state.eksemplar.find(function(e){return e.id===id})}
+function anggotaById(id){return state.anggota.find(function(a){return a.id===id})}
+function msg(t){$("msg").textContent=t}
+function pillStatus(s){var cls=s==="tersedia"||s==="kembali"||s==="aktif"?"ok":(s==="terlambat"||s==="hilang"||s==="kembali terlambat"||s==="nonaktif"?"bad":"low");return'<span class="pill '+cls+'">'+esc(s)+"</span>"}
+
+function renderAll(){
+ $("example").innerHTML=state.example?'<div class="example"><b>DATA CONTOH.</b> Ganti dengan data perpustakaan sekolah Anda, atau mulai dari kosong di bagian Profil &amp; File Cadangan.</div>':"";
+ var aktif=state.sirkulasi.filter(function(x){return!x.kembali});
+ var terlambat=aktif.filter(function(x){return statusPinjaman(x,iso(),state.config.dendaPerHari).hariTerlambat>0});
+ var tersedia=state.eksemplar.filter(function(e){return statusEksemplar(e,state.sirkulasi)==="tersedia"}).length;
+ var dendaBelum=state.sirkulasi.filter(function(x){return x.kembali&&x.denda>0&&!x.lunas}).reduce(function(s,x){return s+x.denda},0);
+ $("summary").innerHTML=[[state.judul.length,"Judul"],[state.eksemplar.length,"Eksemplar"],[tersedia,"Tersedia"],[state.anggota.length,"Anggota"],[aktif.length,"Sedang dipinjam"],[terlambat.length,"Terlambat"],[rp(dendaBelum),"Denda belum lunas"]].map(function(x,i){return'<div'+(i===5&&x[0]>0?' class="alert"':"")+'><b>'+esc(x[0])+"</b>"+esc(x[1])+"</div>"}).join("");
+ var warn=[];
+ terlambat.forEach(function(x){var a=anggotaById(x.anggotaId),e=eksById(x.eksemplarId);warn.push("Terlambat: "+(a?a.nama:"?")+" — "+(e?e.kode:"?")+" jatuh tempo "+tglIndo(x.jatuhTempo))});
+ if(dendaBelum>0)warn.push("Denda belum lunas: "+rp(dendaBelum));
+ if(!warn.length)warn.push("Tidak ada buku terlambat dan tidak ada denda yang belum lunas.");
+ $("dashWarn").innerHTML="<ul>"+warn.map(function(w){return"<li>"+esc(w)+"</li>"}).join("")+"</ul>";
+ // katalog
+ var q=($("cari").value||"").toLowerCase();
+ $("judulRows").innerHTML=state.judul.filter(function(j){return!q||[j.judul,j.pengarang,j.isbn,j.ddc,j.rak].join(" ").toLowerCase().indexOf(q)>=0}).map(function(j){
+  var eks=state.eksemplar.filter(function(e){return e.judulId===j.id});
+  var av=eks.filter(function(e){return statusEksemplar(e,state.sirkulasi)==="tersedia"}).length;
+  return"<tr><td>"+esc(j.judul)+"</td><td>"+esc(j.pengarang)+"</td><td>"+esc(j.penerbit)+(j.tahun?" / "+esc(j.tahun):"")+"</td><td>"+esc(j.isbn)+"</td><td class='ctr'>"+esc(j.ddc)+"</td><td class='ctr'>"+esc(j.rak)+"</td><td class='ctr'>"+eks.length+"</td><td class='ctr'>"+av+"</td><td class='actions'><button data-edit-judul='"+esc(j.id)+"'>Ubah</button><button class='danger' data-del-judul='"+esc(j.id)+"'>Hapus</button></td></tr>"}).join("")||"<tr><td colspan='9'>Belum ada judul buku. Isi judul di formulir di atas lalu tekan Simpan Judul, atau impor katalog dari file.</td></tr>";
+ // eksemplar
+ $("eJudul").innerHTML=state.judul.map(function(j){return"<option value='"+esc(j.id)+"'>"+esc(j.judul)+"</option>"}).join("");
+ $("eksRows").innerHTML=state.eksemplar.map(function(e){var j=judulById(e.judulId);return"<tr><td>"+esc(e.kode)+"</td><td>"+esc(j?j.judul:"?")+"</td><td class='ctr'>"+esc(j?j.ddc:"")+" / "+esc(j?j.rak:"")+"</td><td>"+esc(e.kondisi)+"</td><td>"+pillStatus(statusEksemplar(e,state.sirkulasi))+"</td><td class='actions'><button data-edit-eks='"+esc(e.id)+"'>Ubah</button><button class='danger' data-del-eks='"+esc(e.id)+"'>Hapus</button></td></tr>"}).join("")||"<tr><td colspan='6'>Belum ada eksemplar. Tambah judul dulu, lalu catat tiap buku fisik di formulir di atas.</td></tr>";
+ // anggota
+ $("anggotaRows").innerHTML=state.anggota.map(function(a){var n=aktif.filter(function(x){return x.anggotaId===a.id}).length;return"<tr><td>"+esc(a.nomor)+"</td><td>"+esc(a.nama)+"</td><td>"+esc(a.kelas)+"</td><td>"+pillStatus(anggotaAktif(a)?"aktif":"nonaktif")+"</td><td class='ctr'>"+n+"</td><td class='actions'><button data-edit-anggota='"+esc(a.id)+"'>Ubah</button><button class='danger' data-del-anggota='"+esc(a.id)+"'>Hapus</button></td></tr>"}).join("")||"<tr><td colspan='6'>Belum ada anggota. Isi nomor dan nama di atas lalu tekan Simpan Anggota, atau impor dari file.</td></tr>";
+ // sirkulasi formulir
+ $("sAnggota").innerHTML=state.anggota.map(function(a){return"<option value='"+esc(a.id)+"'>"+esc(a.nomor)+" — "+esc(a.nama)+" ("+esc(a.kelas)+")"+(anggotaAktif(a)?"":" — NONAKTIF")+"</option>"}).join("");
+ $("sEks").innerHTML=state.eksemplar.filter(function(e){return statusEksemplar(e,state.sirkulasi)==="tersedia"}).map(function(e){var j=judulById(e.judulId);return"<option value='"+esc(e.id)+"'>"+esc(e.kode)+" — "+esc(j?j.judul:"?")+"</option>"}).join("");
+ if(!$("sTanggal").value)$("sTanggal").value=iso();
+ if(!$("sKembaliTanggal").value)$("sKembaliTanggal").value=iso();
+ $("sirkInfo").textContent="Lama pinjam "+state.config.durasiHari+" hari · denda "+rp(state.config.dendaPerHari)+"/hari · batas "+(state.config.batasPinjam||"tanpa batas")+" per anggota · maks. perpanjang "+(state.config.maksPerpanjang||"tanpa batas")+" (0 = tanpa batas; pengaturan di tab Profil). Tarif & durasi tersimpan sebagai snapshot per pinjaman: ubah pengaturan tidak mengubah pinjaman lama.";
+ function barisSirk(x,riwayat){var a=anggotaById(x.anggotaId),e=eksById(x.eksemplarId),j=e?judulById(e.judulId):null;var st=statusPinjaman(x,iso(),state.config.dendaPerHari);
+  var riw=(x.riwayatPerpanjang||[]).map(function(r){return"perpanjang "+tglIndo(r.tanggal)+": "+tglIndo(r.jatuhTempoLama)+" → "+tglIndo(r.jatuhTempoBaru)}).join("<br>");
+  var dasar="<td>"+esc(a?a.nomor+" — "+a.nama:"?")+"</td><td>"+esc(e?e.kode:"?")+"<br>"+esc(j?j.judul:"")+"</td><td>"+tglIndo(x.pinjam)+"</td><td>"+tglIndo(x.jatuhTempo)+(riw?"<br><span class='small'>"+riw+"</span>":"")+"</td>";
+  if(!riwayat)return"<tr>"+dasar+"<td>"+pillStatus(st.status)+(x.perpanjang?" <span class='pill'>perpanjang "+x.perpanjang+"×</span>":"")+"</td><td class='num'>"+rp(st.denda)+"</td><td class='actions'><button data-kembali='"+esc(x.id)+"'>Catat kembali</button><button data-perpanjang='"+esc(x.id)+"'>Perpanjang pinjaman</button></td></tr>";
+  return"<tr>"+dasar+"<td>"+tglIndo(x.kembali)+"</td><td class='ctr'>"+st.hariTerlambat+" hari</td><td class='num'>"+rp(x.denda)+"</td><td class='ctr'>"+(x.denda>0?(x.lunas?"Lunas":"Belum"):"—")+"</td><td class='actions'>"+(x.denda>0&&!x.lunas?"<button data-lunas='"+esc(x.id)+"'>Tandai denda lunas</button>":"")+"</td></tr>"}
+ $("aktifRows").innerHTML=aktif.map(function(x){return barisSirk(x,false)}).join("")||"<tr><td colspan='7'>Tidak ada buku yang sedang dipinjam. Catat pinjaman baru di formulir di atas.</td></tr>";
+ $("riwayatRows").innerHTML=state.sirkulasi.filter(function(x){return x.kembali}).slice().reverse().map(function(x){return barisSirk(x,true)}).join("")||"<tr><td colspan='9'>Belum ada buku yang kembali tercatat.</td></tr>";
+ // laporan ringkas
+ var top=bukuTerlaris(state.judul,state.eksemplar,state.sirkulasi).slice(0,10);
+ $("terlaris").innerHTML=top.length?"<ol>"+top.map(function(t){return"<li>"+esc(t.judul)+" — "+t.jumlah+"× dipinjam</li>"}).join("")+"</ol>":"<p class='small'>Belum ada peminjaman tercatat.</p>";
+ $("terlambat").innerHTML=terlambat.length?"<ul>"+terlambat.map(function(x){var a=anggotaById(x.anggotaId),e=eksById(x.eksemplarId);var st=statusPinjaman(x,iso(),state.config.dendaPerHari);return"<li>"+esc(a?a.nama:"?")+" — "+esc(e?e.kode:"?")+", terlambat "+st.hariTerlambat+" hari, denda berjalan "+rp(st.denda)+"</li>"}).join("")+"</ul>":"<p class='small'>Tidak ada buku yang terlambat saat ini.</p>";
+ // profil
+ var p=state.profil;$("pSekolah").value=p.sekolah||"";$("pPerpus").value=p.perpustakaan||"";$("pKepala").value=p.kepala||"";$("pNip").value=p.nip||"";$("pKota").value=p.kota||"";
+ $("cDurasi").value=state.config.durasiHari;$("cDenda").value=state.config.dendaPerHari;$("cBatas").value=state.config.batasPinjam;$("cMaksPerpanjang").value=state.config.maksPerpanjang||0;
+ bindRowButtons();
+}
+function bindRowButtons(){
+ document.querySelectorAll("[data-edit-judul]").forEach(function(b){b.onclick=function(){var j=judulById(b.dataset.editJudul);if(!j)return;editJudul=j.id;$("jJudul").value=j.judul;$("jPengarang").value=j.pengarang||"";$("jPenerbit").value=j.penerbit||"";$("jTahun").value=j.tahun||"";$("jIsbn").value=j.isbn||"";$("jDdc").value=j.ddc||"";$("jRak").value=j.rak||""}});
+ document.querySelectorAll("[data-del-judul]").forEach(function(b){b.onclick=function(){if(state.eksemplar.some(function(e){return e.judulId===b.dataset.delJudul}))return alert("Judul ini masih punya eksemplar, jadi tidak bisa dihapus. Hapus eksemplarnya dulu.");if(!confirm("Hapus judul ini? Yang sudah dihapus tidak bisa dikembalikan."))return;commit(function(){state.judul=state.judul.filter(function(j){return j.id!==b.dataset.delJudul})})}});
+ document.querySelectorAll("[data-edit-eks]").forEach(function(b){b.onclick=function(){var e=eksById(b.dataset.editEks);if(!e)return;editEks=e.id;$("eKode").value=e.kode;$("eJudul").value=e.judulId;$("eKondisi").value=e.kondisi;$("eStatus").value=e.status}});
+ document.querySelectorAll("[data-del-eks]").forEach(function(b){b.onclick=function(){if(pinjamanAktif(state.sirkulasi,b.dataset.delEks))return alert("Eksemplar ini sedang dipinjam, jadi tidak bisa dihapus. Catat pengembaliannya dulu.");if(state.sirkulasi.some(function(x){return x.eksemplarId===b.dataset.delEks}))return alert("Eksemplar ini punya riwayat pinjam kembali, jadi tidak bisa dihapus. Tandai hilang atau rusak saja supaya riwayatnya tetap ada.");if(!confirm("Hapus eksemplar ini? Yang sudah dihapus tidak bisa dikembalikan."))return;commit(function(){state.eksemplar=state.eksemplar.filter(function(e){return e.id!==b.dataset.delEks})})}});
+ document.querySelectorAll("[data-edit-anggota]").forEach(function(b){b.onclick=function(){var a=anggotaById(b.dataset.editAnggota);if(!a)return;editAnggota=a.id;$("aNomor").value=a.nomor;$("aNama").value=a.nama;$("aKelas").value=a.kelas||"";$("aStatus").value=anggotaAktif(a)?"aktif":"nonaktif"}});
+ document.querySelectorAll("[data-del-anggota]").forEach(function(b){b.onclick=function(){if(state.sirkulasi.some(function(x){return x.anggotaId===b.dataset.delAnggota&&!x.kembali}))return alert("Anggota ini masih punya buku yang belum kembali, jadi tidak bisa dihapus. Catat pengembaliannya dulu.");if(state.sirkulasi.some(function(x){return x.anggotaId===b.dataset.delAnggota}))return alert("Anggota ini punya riwayat pinjam kembali, jadi tidak bisa dihapus supaya riwayatnya tetap ada.");if(!confirm("Hapus anggota ini? Yang sudah dihapus tidak bisa dikembalikan."))return;commit(function(){state.anggota=state.anggota.filter(function(a){return a.id!==b.dataset.delAnggota})})}});
+ document.querySelectorAll("[data-kembali]").forEach(function(b){b.onclick=function(){var tgl=$("sKembaliTanggal").value;var x=state.sirkulasi.find(function(s){return s.id===b.dataset.kembali});var v=validasiKembali(x);if(!v.ok)return alert(v.error);if(!parseTanggal(tgl))return alert("Tanggal kembali belum benar. Periksa lagi.");if(selisihHari(x.pinjam,tgl)<0)return alert("Tanggal kembali tidak boleh sebelum tanggal pinjam.");var h=hitungDenda(x.jatuhTempo,tgl,tarifDendaTransaksi(x,state.config.dendaPerHari));commit(function(){x.kembali=tgl;x.denda=h.denda;x.lunas=h.denda===0});alert("Pengembalian tercatat. Terlambat "+h.hariTerlambat+" hari, denda "+rp(h.denda)+" (denda dihitung dengan tarif saat meminjam, "+rp(tarifDendaTransaksi(x,state.config.dendaPerHari))+"/hari).")}});
+ document.querySelectorAll("[data-perpanjang]").forEach(function(b){b.onclick=function(){var x=state.sirkulasi.find(function(s){return s.id===b.dataset.perpanjang});var v=validasiPerpanjang(x,state.config.maksPerpanjang);if(!v.ok)return alert(v.error);var lama=x.jatuhTempo,baru=tambahHari(lama,durasiTransaksi(x,state.config.durasiHari));commit(function(){x.jatuhTempo=baru;x.perpanjang=(x.perpanjang||0)+1;if(!Array.isArray(x.riwayatPerpanjang))x.riwayatPerpanjang=[];x.riwayatPerpanjang.push({tanggal:iso(),jatuhTempoLama:lama,jatuhTempoBaru:baru})});alert("Pinjaman diperpanjang sampai "+tglIndo(baru)+" (lama pinjam mengikuti aturan saat meminjam, "+durasiTransaksi(x,state.config.durasiHari)+" hari, ke-"+x.perpanjang+").")}});
+ document.querySelectorAll("[data-lunas]").forEach(function(b){b.onclick=function(){var x=state.sirkulasi.find(function(s){return s.id===b.dataset.lunas});if(x)commit(function(){x.lunas=true})}});
+}
+// Tabs
+document.querySelectorAll("#tabs button").forEach(function(b){b.onclick=function(){document.querySelectorAll("#tabs button").forEach(function(x){x.classList.toggle("active",x===b)});document.querySelectorAll(".panel").forEach(function(p){p.classList.toggle("active",p.id===b.dataset.tab)})}});
+document.querySelector('#tabs button[data-tab="beranda"]').click();
+$("cari").oninput=renderAll;
+$("saveJudul").onclick=function(){var judul=$("jJudul").value.trim();if(!judul)return alert("Judul wajib diisi.");var tahun=$("jTahun").value===""?"":Number($("jTahun").value);if(tahun!==""&&(!Number.isSafeInteger(tahun)||tahun<0||tahun>9999))return alert("Tahun belum benar. Periksa lagi.");
+ var data={judul:judul,pengarang:$("jPengarang").value.trim(),penerbit:$("jPenerbit").value.trim(),tahun:tahun,isbn:$("jIsbn").value.trim(),ddc:$("jDdc").value.trim(),rak:$("jRak").value.trim()};
+ commit(function(){if(editJudul){Object.assign(judulById(editJudul),data)}else{data.id=uid("j");state.judul.push(data)}});editJudul=null;$("jJudul").value=""};
+$("resetJudul").onclick=function(){editJudul=null;["jJudul","jPengarang","jPenerbit","jTahun","jIsbn","jDdc","jRak"].forEach(function(id){$(id).value=""})};
+$("saveEks").onclick=function(){var kode=$("eKode").value.trim();if(!kode)return alert("Kode eksemplar wajib diisi.");if(!$("eJudul").value)return alert("Pilih judul dulu.");
+ if(state.eksemplar.some(function(e){return e.kode.toLowerCase()===kode.toLowerCase()&&e.id!==editEks}))return alert("Kode eksemplar sudah dipakai.");
+ if(editEks&&pinjamanAktif(state.sirkulasi,editEks)&&$("eStatus").value!=="tersedia")return alert("Eksemplar ini sedang dipinjam, jadi keadaannya tidak bisa diubah. Catat pengembaliannya dulu.");
+ var data={kode:kode,judulId:$("eJudul").value,kondisi:$("eKondisi").value,status:$("eStatus").value};
+ commit(function(){if(editEks)Object.assign(eksById(editEks),data);else{data.id=uid("e");state.eksemplar.push(data)}});editEks=null;$("eKode").value=""};
+$("resetEks").onclick=function(){editEks=null;$("eKode").value=""};
+$("saveAnggota").onclick=function(){var nomor=$("aNomor").value.trim(),nama=$("aNama").value.trim();if(!nomor||!nama)return alert("Nomor dan nama wajib diisi.");
+ if(state.anggota.some(function(a){return a.nomor.toLowerCase()===nomor.toLowerCase()&&a.id!==editAnggota}))return alert("Nomor anggota sudah dipakai.");
+ var data={nomor:nomor,nama:nama,kelas:$("aKelas").value.trim(),status:$("aStatus").value==="nonaktif"?"nonaktif":"aktif"};
+ commit(function(){if(editAnggota)Object.assign(anggotaById(editAnggota),data);else{data.id=uid("a");state.anggota.push(data)}});editAnggota=null;$("aNomor").value="";$("aNama").value=""};
+$("resetAnggota").onclick=function(){editAnggota=null;$("aNomor").value="";$("aNama").value="";$("aKelas").value="";$("aStatus").value="aktif"};
+$("pinjam").onclick=function(){var anggotaId=$("sAnggota").value,eksId=$("sEks").value,tgl=$("sTanggal").value;
+ if(!anggotaId||!eksId)return alert("Pilih anggota dan buku yang tersedia dulu, lalu tekan Catat pinjaman.");
+ if(!parseTanggal(tgl))return alert("Tanggal pinjam belum benar. Periksa lagi.");
+ var ang=anggotaById(anggotaId);if(!anggotaAktif(ang))return alert("Anggota nonaktif tidak bisa meminjam. Aktifkan dulu di bagian Anggota.");
+ var e=eksById(eksId);if(statusEksemplar(e,state.sirkulasi)!=="tersedia")return alert("Buku ini tidak tersedia karena sedang dipinjam, rusak, atau hilang.");
+ var aktifAnggota=state.sirkulasi.filter(function(x){return x.anggotaId===anggotaId&&!x.kembali}).length;
+ if(state.config.batasPinjam>0&&aktifAnggota>=state.config.batasPinjam)return alert("Anggota ini sudah mencapai batas pinjam "+state.config.batasPinjam+".");
+ commit(function(){state.sirkulasi.push({id:uid("s"),anggotaId:anggotaId,eksemplarId:eksId,pinjam:tgl,jatuhTempo:tambahHari(tgl,state.config.durasiHari),kembali:"",denda:0,lunas:false,perpanjang:0,riwayatPerpanjang:[],snapshotDurasiHari:state.config.durasiHari,snapshotDendaPerHari:state.config.dendaPerHari})})};
+$("saveProfil").onclick=function(){var durasi=Number($("cDurasi").value),denda=Number($("cDenda").value),batas=Number($("cBatas").value),maksPerpanjang=Number($("cMaksPerpanjang").value);
+ if(!Number.isSafeInteger(durasi)||durasi<1)return alert("Lama pinjam harus bilangan bulat minimal 1 hari.");
+ if(!Number.isSafeInteger(denda)||denda<0)return alert("Denda per hari harus bilangan bulat 0 atau lebih.");
+ if(!Number.isSafeInteger(batas)||batas<0)return alert("Batas pinjam harus bilangan bulat 0 atau lebih.");
+ if(!Number.isSafeInteger(maksPerpanjang)||maksPerpanjang<0)return alert("Maks. perpanjang harus bilangan bulat 0 atau lebih (0 = tanpa batas).");
+ commit(function(){state.profil={sekolah:$("pSekolah").value.trim(),perpustakaan:$("pPerpus").value.trim(),kepala:$("pKepala").value.trim(),nip:$("pNip").value.trim(),kota:$("pKota").value.trim()};state.config={durasiHari:durasi,dendaPerHari:denda,batasPinjam:batas,maksPerpanjang:maksPerpanjang}});msg("Profil & pengaturan tersimpan. Pinjaman lama memakai snapshot tarif/durasi saat pinjam.")};
+// Impor katalog/anggota: SLiMS + generik xlsx/csv/tsv (importer bersama, pratinjau dulu)
+function importPerpus(jenis){return function(){var f=this.files[0];this.value="";if(!f)return;
+ Imp.bacaFile(f).then(function(sheets){
+  var h=jenis==="katalog"?parseImportKatalog(sheets,state):parseImportAnggota(sheets,state);
+  if(!h.ok)return alert(h.pesan);
+  Imp.pratinjau({judul:jenis==="katalog"?"Katalog":"Anggota",sheetNama:h.sheetNama,mapping:h.mapping,header:h.header,contoh:h.contoh,ringkasan:h.ringkasan},function(){
+   commit(function(){
+    if(jenis==="katalog"){
+     var ids=h.judulBaru.map(function(j){var id=uid("j");state.judul.push(Object.assign({id:id},j));return id});
+     h.eksemplarBaru.forEach(function(e){state.eksemplar.push({id:uid("e"),kode:e.kode,
+      judulId:e.judulId||ids[e.judulBaruIdx],kondisi:"Baik",status:"tersedia"})});
+    }else h.anggotaBaru.forEach(function(a){state.anggota.push(Object.assign({id:uid("a")},a))});
+   });
+   alert("Impor "+jenis+" selesai: "+h.ringkasan);
+  });
+ }).catch(function(e){alert("File tidak bisa dibaca. Periksa file-nya, lalu coba lagi. Rincian: "+(e&&e.message?e.message:e))});
+}}
+$("importJudul").onchange=importPerpus("katalog");
+$("importAnggota").onchange=importPerpus("anggota");
+// File Cadangan/pulihkan/unduh
+function unduh(nama,isi,tipe){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([isi],{type:tipe}));a.download=nama;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},500)}
+$("backup").onclick=function(){if(state.example&&!confirm("Data masih data contoh. Tetap unduh file cadangan?"))return;unduh("cadangan-perpustakaan-"+iso()+".json",JSON.stringify({app:"perpustakaan.v1",data:state},null,2),"application/json")};
+$("restoreFile").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var o;try{o=JSON.parse(String(r.result))}catch(e){return alert("Isi file cadangan tidak dapat dibaca. Data saat ini tidak berubah.")}
+ if(!validBackup(o))return alert("File cadangan ditolak karena isinya tidak cocok untuk alat ini. Data lama tetap ada.");
+ if(!confirm("Memulihkan akan mengganti seluruh data perpustakaan saat ini dengan isi file cadangan. Data yang diganti tidak bisa dikembalikan. Lanjutkan?"))return;
+ var lama=state;state=normalisasiData(o.data);if(!save()){state=lama;renderAll();return}renderAll();msg("Data berhasil dipulihkan dari file cadangan.")};r.readAsText(f)};
+$("csvKatalog").onclick=function(){var rows=[["kode_eksemplar","judul","pengarang","penerbit","tahun","isbn","ddc","rak","kondisi","status"]];state.eksemplar.forEach(function(e){var j=judulById(e.judulId)||{};rows.push([e.kode,j.judul,j.pengarang,j.penerbit,j.tahun,j.isbn,j.ddc,j.rak,e.kondisi,statusEksemplar(e,state.sirkulasi)])});unduh("katalog-eksemplar.csv",csvText(rows),"text/csv")};
+$("csvAnggota").onclick=function(){var rows=[["nomor","nama","kelas_jabatan","status"]];state.anggota.forEach(function(a){rows.push([a.nomor,a.nama,a.kelas,anggotaAktif(a)?"aktif":"nonaktif"])});unduh("anggota.csv",csvText(rows),"text/csv")};
+$("csvSirkulasi").onclick=function(){var rows=[["nomor_anggota","nama","kode_eksemplar","judul","pinjam","jatuh_tempo","kembali","denda","lunas","snapshot_durasi_hari","snapshot_denda_per_hari","perpanjang_kali","riwayat_perpanjang"]];state.sirkulasi.forEach(function(x){var a=anggotaById(x.anggotaId)||{},e=eksById(x.eksemplarId)||{},j=e.judulId?judulById(e.judulId)||{}:{};rows.push([a.nomor,a.nama,e.kode,j.judul,x.pinjam,x.jatuhTempo,x.kembali,x.denda,x.lunas?"ya":"tidak",x.snapshotDurasiHari,x.snapshotDendaPerHari,x.perpanjang||0,(x.riwayatPerpanjang||[]).map(function(r){return r.tanggal+":"+r.jatuhTempoLama+"->"+r.jatuhTempoBaru}).join(" | ")])});unduh("sirkulasi.csv",csvText(rows),"text/csv")};
+$("resetContoh").onclick=function(){if(!confirm("Muat ulang data contoh? Data saat ini diganti."))return;state=seed();save();renderAll()};
+$("kosongkan").onclick=function(){if(!confirm("Hapus semua data dan mulai dari kosong? Data yang dihapus tidak bisa dikembalikan. Unduh file cadangan dulu bila masih dibutuhkan."))return;state=kosong();save();renderAll()};
+// Cetak
+function kop(){var p=state.profil;return'<div class="kop"><b>'+esc(p.perpustakaan||p.sekolah||"Perpustakaan Sekolah")+'</b><span class="sub">'+esc([p.sekolah,p.alamat].filter(Boolean).join(" · "))+(p.npsn?" · NPSN "+esc(p.npsn):"")+"</span></div>"+(state.example?'<div class="label-example">DATA CONTOH — ganti dengan data sekolah Anda</div>':"")}
+function ttd(){var p=state.profil;return'<div class="ttd"><div class="box">Mengetahui,<br>Kepala Sekolah<div class="space"></div>(…………………………)</div><div class="box">'+esc(p.kota||"………………")+", "+tglIndo(iso())+"<br>Kepala Perpustakaan<div class=\"space\"></div><b>"+esc(p.kepala||"…………………………")+"</b>"+(p.nip?"<br>NIP. "+esc(p.nip):"")+"</div></div>"}
+function cetak(html){$("printArea").innerHTML=html;window.print()}
+function cetakLabel(){if(!state.eksemplar.length)return alert("Belum ada eksemplar. Tambah judul dulu, lalu catat tiap buku fisik di formulir di atas.");cetak('<div class="port">'+kop()+'<div class="judul">Label Eksemplar</div><div class="labels">'+state.eksemplar.map(function(e){var j=judulById(e.judulId)||{};var punggung=[j.ddc||"-",String(j.pengarang||"").replace(/[^A-Za-z]/g,"").slice(0,3).toUpperCase(),String(j.judul||"").replace(/[^A-Za-z]/g,"").slice(0,1).toLowerCase()].filter(Boolean).join(" ");return'<div class="label"><b>'+esc(e.kode)+"</b>"+esc(punggung)+"<br>"+esc(j.judul||"")+(j.pengarang?"<br>"+esc(j.pengarang):"")+"<br>Rak "+esc(j.rak||"-")+"</div>"}).join("")+"</div></div>")}
+function cetakKartu(){if(!state.anggota.length)return alert("Belum ada anggota. Isi nomor dan nama di atas lalu tekan Simpan Anggota, atau impor dari file.");cetak('<div class="port">'+kop()+'<div class="judul">Kartu Anggota Perpustakaan</div><div class="labels" style="grid-template-columns:repeat(2,1fr)">'+state.anggota.map(function(a){return'<div class="kartu"><b>'+esc(state.profil.perpustakaan||"Perpustakaan Sekolah")+"</b><div style=\"font-family:monospace;font-size:16pt;font-weight:bold;letter-spacing:2px;margin:4px 0\">"+esc(a.nomor)+"</div>Nomor anggota/NIS: "+esc(a.nomor)+"<br>Nama: <b>"+esc(a.nama)+"</b><br>Kelas/Jabatan: "+esc(a.kelas||"-")+(anggotaAktif(a)?"":"<br><b>NONAKTIF</b>")+"</div>"}).join("")+"</div></div>")}
+$("printLabel").onclick=cetakLabel;$("printLabel2").onclick=cetakLabel;$("printKartu").onclick=cetakKartu;$("printKartu2").onclick=cetakKartu;
+$("printKatalog").onclick=function(){
+ var titik='…………';
+ var urut=state.eksemplar.slice().sort(function(a,b){
+  return String(a.kode).localeCompare(String(b.kode),undefined,{numeric:true})});
+ var induk=urut.map(function(e,i){var j=judulById(e.judulId)||{};
+  return "<tr><td class='ctr'>"+(i+1)+"</td><td>"+titik+"</td><td>"+esc(e.kode)+"</td><td>"+
+   esc(j.pengarang)+"</td><td>"+esc(j.judul)+"</td><td>"+titik+"</td><td>"+titik+"</td><td>"+
+   esc(j.penerbit)+"</td><td class='ctr'>"+esc(j.tahun||"")+"</td><td>"+titik+"</td><td>"+
+   titik+"</td><td class='ctr'>"+esc(j.ddc)+"</td><td>"+esc(e.kondisi||"")+
+   (e.kondisi?" · ":"")+esc(statusEksemplar(e,state.sirkulasi))+"</td></tr>"}).join("");
+ var katalog=urut.map(function(e,i){var j=judulById(e.judulId)||{};
+  return "<tr><td class='ctr'>"+(i+1)+"</td><td>"+esc(e.kode)+"</td><td>"+esc(j.judul)+
+   "</td><td>"+esc(j.pengarang)+"</td><td>"+esc(j.penerbit)+(j.tahun?" / "+esc(j.tahun):"")+
+   "</td><td>"+esc(j.isbn)+"</td><td class='ctr'>"+esc(j.ddc)+"</td><td class='ctr'>"+
+   esc(j.rak)+"</td><td>"+esc(e.kondisi)+"</td><td>"+esc(statusEksemplar(e,state.sirkulasi))+"</td></tr>"}).join("");
+ var meta='<div class="meta">Per '+tglIndo(iso())+" · "+state.judul.length+" judul · "+
+  state.eksemplar.length+' eksemplar</div>';
+ cetak('<div class="land">'+kop()+'<div class="judul">Buku Induk Perpustakaan</div>'+meta+
+  '<table><thead><tr><th>No. Urut</th><th>Tanggal Masuk</th><th>No. Induk</th><th>Pengarang</th><th>Judul</th><th>Edisi / Cetakan</th><th>Kota Terbit</th><th>Penerbit</th><th>Tahun Terbit</th><th>Asal / Sumber</th><th>Harga</th><th>No. Klasifikasi (DDC)</th><th>Keterangan</th></tr></thead><tbody>'+
+  (induk||'<tr><td colspan="13">Belum ada eksemplar. Tambah judul dulu, lalu catat tiap buku fisik di formulir di atas.</td></tr>')+"</tbody></table>"+ttd()+
+  '<p class="foot">Kolom bertitik-titik (tanggal masuk, edisi/cetakan, kota terbit, asal/sumber, harga) belum tercatat di aplikasi dan diisi tulis tangan. No. induk unik per eksemplar dan tidak dipakai ulang untuk eksemplar lain, termasuk setelah eksemplar dihapus dari koleksi.</p></div>'+
+  '<div class="land" style="page-break-before:always">'+kop()+'<div class="judul">Katalog Koleksi Perpustakaan</div>'+meta+
+  '<table><thead><tr><th>No</th><th>Kode</th><th>Judul</th><th>Pengarang</th><th>Penerbit/Tahun</th><th>ISBN</th><th>DDC</th><th>Rak</th><th>Kondisi</th><th>Status</th></tr></thead><tbody>'+
+  (katalog||'<tr><td colspan="10">Belum ada eksemplar. Tambah judul dulu, lalu catat tiap buku fisik di formulir di atas.</td></tr>')+"</tbody></table>"+ttd()+'</div>')};
+$("printRekap").onclick=function(){var aktif=state.sirkulasi.filter(function(x){return!x.kembali});
+ var terlambat=aktif.filter(function(x){return statusPinjaman(x,iso(),state.config.dendaPerHari).hariTerlambat>0});
+ var top=bukuTerlaris(state.judul,state.eksemplar,state.sirkulasi).slice(0,10);
+ var totalDenda=state.sirkulasi.reduce(function(s,x){return s+(x.denda||0)},0);
+ var belum=state.sirkulasi.filter(function(x){return x.denda>0&&!x.lunas}).reduce(function(s,x){return s+x.denda},0);
+ function tabelSirk(list){return list.map(function(x,i){var a=anggotaById(x.anggotaId)||{},e=eksById(x.eksemplarId)||{},j=e.judulId?judulById(e.judulId)||{}:{};var st=statusPinjaman(x,iso(),state.config.dendaPerHari);return"<tr><td class='ctr'>"+(i+1)+"</td><td>"+esc(a.nomor)+" — "+esc(a.nama)+"</td><td>"+esc(e.kode)+"</td><td>"+esc(j.judul)+"</td><td>"+tglIndo(x.pinjam)+"</td><td>"+tglIndo(x.jatuhTempo)+"</td><td>"+(x.kembali?tglIndo(x.kembali):"-")+"</td><td>"+esc(st.status)+"</td><td class='ctr'>"+st.hariTerlambat+"</td><td class='num'>"+rp(x.kembali?x.denda:st.denda)+"</td></tr>"}).join("")||"<tr><td colspan='10'>Tidak ada data.</td></tr>"}
+ cetak('<div class="land">'+kop()+'<div class="judul">Rekap Sirkulasi Perpustakaan</div><div class="meta">Per '+tglIndo(iso())+" · durasi "+state.config.durasiHari+" hari · denda "+rp(state.config.dendaPerHari)+"/hari</div>"
+ +"<p>Total peminjaman tercatat: <b>"+state.sirkulasi.length+"</b> · sedang dipinjam: <b>"+aktif.length+"</b> · terlambat: <b>"+terlambat.length+"</b> · total denda tercatat: <b>"+rp(totalDenda)+"</b> · belum lunas: <b>"+rp(belum)+"</b></p>"
+ +"<h3>Seluruh sirkulasi</h3><table><thead><tr><th>No</th><th>Anggota</th><th>Kode</th><th>Judul</th><th>Tanggal pinjam</th><th>Jatuh tempo</th><th>Tanggal kembali</th><th>Status</th><th>Terlambat (hari)</th><th>Denda</th></tr></thead><tbody>"+tabelSirk(state.sirkulasi)+"</tbody></table>"
+ +"<h3>Buku terlaris</h3><table><thead><tr><th>No</th><th>Judul</th><th>Kali dipinjam</th></tr></thead><tbody>"+(top.map(function(t,i){return"<tr><td class='ctr'>"+(i+1)+"</td><td>"+esc(t.judul)+"</td><td class='ctr'>"+t.jumlah+"</td></tr>"}).join("")||"<tr><td colspan='3'>Belum ada.</td></tr>")+"</tbody></table>"
+ +"<h3>Terlambat saat ini</h3><table><thead><tr><th>No</th><th>Anggota</th><th>Kode</th><th>Judul</th><th>Tanggal pinjam</th><th>Jatuh tempo</th><th>Tanggal kembali</th><th>Status</th><th>Terlambat (hari)</th><th>Denda berjalan</th></tr></thead><tbody>"+tabelSirk(terlambat)+"</tbody></table>"
+ +ttd()+'<p class="foot">Format GENERIK-WAJAR praktik umum; durasi/denda mengikuti pengaturan sekolah, bukan aturan resmi yang di-hardcode. Pendamping sederhana, bukan pengganti SLiMS.</p></div>')};
+load();renderAll();
+</script></body></html>

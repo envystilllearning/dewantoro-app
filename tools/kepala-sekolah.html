@@ -1,0 +1,915 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Administrasi Kepala Sekolah</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#172033;font:14px Arial,Helvetica,sans-serif}.top{background:#0b4d82;color:#fff;padding:18px max(16px,calc((100% - 1240px)/2))}.top h1{font-size:23px;margin:0 0 5px}.top p{margin:0;opacity:.92}.app{max-width:1240px;margin:auto;padding:16px}.card{background:#fff;border:1px solid #d7e0ea;border-radius:9px;padding:15px;margin:13px 0;box-shadow:0 1px 2px #1231}.card h2{font-size:17px;color:#0b4d82;margin:0 0 10px}.card h3{font-size:14px;color:#0b4d82;margin:14px 0 7px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}.wide{grid-column:1/-1}label{font-size:12px;color:#475569;display:block;margin:3px 0}input,select,textarea{width:100%;padding:8px;border:1px solid #b8c7d8;border-radius:5px;background:#fff;font:inherit}textarea{resize:vertical}button{padding:8px 11px;margin:4px 5px 4px 0;border:1px solid #8aa7c1;border-radius:5px;background:#fff;color:#17324c;font:inherit;cursor:pointer}button.primary{background:#0b4d82;border-color:#0b4d82;color:#fff}button.danger{color:#9b1c1c;border-color:#dca5a5}.tabs{display:flex;overflow:auto;gap:3px;background:#dce8f3;padding:6px;border-radius:7px}.tabs button{margin:0;white-space:nowrap;border:0;background:transparent}.tabs button.active{background:#0b4d82;color:#fff}.panel{display:none}.panel.active{display:block}.notice,.example,.warn{padding:10px 12px;border-radius:7px;margin:12px 0;font-size:13px;line-height:1.55}.notice{background:#fff8df;border:1px solid #e9c65b}.example{background:#fff0ee;border:1px solid #d65a4a}.warn{background:#eef5fb;border:1px solid #9bbbd7}.wrap{overflow:auto;border:1px solid #d4dce5;border-radius:5px;max-width:100%}table{width:100%;border-collapse:collapse;background:#fff;font-size:12.5px}th,td{border:1px solid #aebdcc;padding:6px;vertical-align:top}th{background:#e5eef6;text-align:center;color:#17324c}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}td.ctr{text-align:center}.small,.muted{font-size:12px;color:#526476}.pill{display:inline-block;border-radius:999px;background:#dcebf9;color:#0b4d82;padding:2px 7px;font-size:11px}.bad{background:#fee2e2;color:#9b1c1c}.low{background:#fff2cc}.ok{background:#d9ead3}.summary{display:flex;gap:10px;flex-wrap:wrap}.summary div{border-left:4px solid #0b4d82;background:#eef5fb;padding:9px 12px;min-width:140px}.summary b{font-size:18px;display:block}.summary .alert{border-left-color:#b91c1c;background:#fef2f2}.actions{white-space:nowrap}.print{display:none}.bar{height:9px;background:#e2e8f0;border-radius:99px;overflow:hidden;min-width:70px}.bar i{display:block;height:100%;background:#0284c7}
+@media(max-width:560px){.app{padding:10px}.top{padding:14px}.grid{grid-template-columns:1fr}.card{padding:11px}.tabs{position:sticky;top:0;z-index:2;border-radius:0}.summary div{min-width:calc(50% - 5px)}}
+@media print{body{background:#fff;color:#000;font-size:10.5pt}.top,.no-print{display:none!important}.app{padding:0;max-width:none}.print{display:block}@page land{size:330mm 215mm;margin:10mm}@page port{size:215mm 330mm;margin:13mm}.land{page:land}.port{page:port}table{font-size:8.5pt}th,td{padding:2.5px 4px;word-break:break-word}thead{display:table-header-group}tr{break-inside:avoid}.kop{text-align:center;border-bottom:3px double #000;padding-bottom:5px;margin-bottom:8px}.kop b{display:block;font-size:15pt}.kop .sub{font-size:10pt}.judul{text-align:center;font-size:13pt;font-weight:bold;margin:8px 0 2px;text-transform:uppercase}.meta{text-align:center;margin:2px 0 8px}.label-example{text-align:center;border:1px solid #000;font-weight:bold;padding:2px;margin-bottom:6px}.isi{line-height:1.45}.isi p{margin:5px 0;text-align:justify}.isi ol,.isi ul{margin:4px 0 4px 18px;padding:0}.ttd{display:flex;justify-content:space-between;margin-top:10px;break-inside:avoid}.ttd .box{min-width:220px}.ttd.right{justify-content:flex-end}.space{height:44px}.foot{font-size:8.5pt;margin-top:8px;line-height:1.5}}
+</style><style id="desain-sistem">:root{--aksen-alat:#7a5a10}@media screen and (prefers-color-scheme:dark){:root{--aksen-alat:#dcb95e}}
+/* ===== Sistem visual Tools Sekolah: buku register =====
+   Kertas hangat, tinta pekat, judul serif dokumen, aksen tinta stempel per alat.
+   Hanya layar (@media screen). Cetak F4 tidak disentuh blok ini. */
+@media screen{
+:root{--kertas:#f7f4ec;--kartu:#fffdf8;--tinta:#1c2430;--tinta-2:#55606e;--garis:#ddd5c2;--garis-kuat:#b9ae94;--aksen:var(--aksen-alat,#24507a);--aksen-lembut:#ece7d8;--fokus:#b45309;--bahaya:#9b1c1c;--baik:#1e6b4a}
+body{background:var(--kertas)!important;color:var(--tinta);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;margin:0}
+.top,body>header{background:var(--tinta)!important;color:#f3efe3!important;padding:26px max(20px,calc((100% - 1180px)/2)) 22px;border-bottom:4px solid var(--aksen)}
+.top h1,body>header h1{font-family:Georgia,"Times New Roman",serif;font-weight:600;font-size:clamp(24px,4vw,34px);letter-spacing:.2px;margin:0 0 6px;color:#f3efe3}
+.top p,body>header p{margin:0;max-width:72ch;font-size:14.5px;line-height:1.6;color:#d8d2bf;opacity:1}
+.top b,body>header b{color:#fff}
+.app,main{max-width:1180px;margin:0 auto;padding:22px 20px 40px}
+body>.noPrint{max-width:1180px;margin:0 auto;padding:26px 20px 40px}
+body>.noPrint>h1{font-family:Georgia,"Times New Roman",serif;font-weight:600;font-size:clamp(24px,4vw,34px);margin:0 0 6px}
+.card,section.card,main>section{background:var(--kartu)!important;border:1px solid var(--garis)!important;border-radius:10px;padding:20px 22px;margin:0 0 18px;box-shadow:0 1px 0 rgba(28,36,48,.05)}
+.card h2,main>section>h2,h2{font-family:Georgia,"Times New Roman",serif;font-weight:600;font-size:20px;color:var(--tinta)!important;margin:0 0 14px;padding-bottom:9px;border-bottom:2px solid var(--aksen)}
+.card h3,h3{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--aksen)!important;margin:20px 0 9px}
+p{line-height:1.6}
+.small,.hint{font-size:13px;color:var(--tinta-2)!important;line-height:1.6}
+label{font-size:13px;font-weight:600;color:var(--tinta)!important;display:block;margin:0 0 5px}
+input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--garis-kuat);border-radius:7px;background:#fff;color:var(--tinta);font:inherit;font-size:15px}
+textarea{min-height:76px}
+input:focus,select:focus,textarea:focus{border-color:var(--aksen);outline:3px solid rgba(180,83,9,.35);outline-offset:1px}
+button{min-height:44px;padding:10px 16px;margin:6px 8px 6px 0;border:1px solid var(--garis-kuat);border-radius:7px;background:#fff;color:var(--tinta);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;transition:background .12s,border-color .12s}
+button:hover{border-color:var(--tinta);background:var(--aksen-lembut)}
+button.primary,button.utama{background:var(--aksen)!important;border-color:var(--aksen)!important;color:#fff!important}
+button.primary:hover,button.utama:hover{filter:brightness(1.12)}
+button.danger,button.warn{color:var(--bahaya)!important;border-color:#d8a7a7;background:#fff}
+button.danger:hover,button.warn:hover{background:#fdf0f0;border-color:var(--bahaya)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--fokus);outline-offset:2px}
+.tabs{display:flex;gap:2px;overflow-x:auto;background:transparent!important;padding:0!important;border-bottom:2px solid var(--garis-kuat);border-radius:0!important;margin:0 0 18px;scrollbar-width:thin}
+.tabs button{margin:0;border:0;border-bottom:3px solid transparent;border-radius:7px 7px 0 0;background:transparent;color:var(--tinta-2);white-space:nowrap;padding:11px 14px}
+.tabs button:hover{background:var(--aksen-lembut);color:var(--tinta)}
+.tabs button.active{background:transparent!important;color:var(--aksen)!important;border-bottom-color:var(--aksen);font-weight:700}
+nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 14px}nav a{color:var(--aksen);font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+.notice,.warn{background:#fbf6e3!important;border:1px dashed var(--garis-kuat)!important;border-radius:8px;padding:13px 16px;margin:0 0 16px;font-size:14px;line-height:1.65}
+.example,.contoh{background:#fdf1ec!important;border:1px dashed #c98a76!important;border-radius:8px;padding:13px 16px;margin:0 0 16px;font-size:14px;line-height:1.65}
+.wrap{overflow-x:auto;border:1px solid var(--garis);border-radius:8px;max-width:100%;background:#fff}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:13.5px}
+th,td{border:0;border-bottom:1px solid var(--garis);padding:9px 10px;vertical-align:top}
+th{background:var(--aksen-lembut)!important;color:var(--tinta)!important;font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;text-align:left}
+tbody tr:nth-child(even) td{background:#faf7ef}
+tbody tr:hover td{background:#f3eedd}
+td.num,.num{text-align:right;font-variant-numeric:tabular-nums}
+td.ctr{text-align:center}
+.pill{display:inline-block;border:1px solid currentColor;border-radius:4px;background:transparent!important;padding:1px 7px;font-size:11.5px;font-weight:700;letter-spacing:.03em;white-space:nowrap;color:var(--aksen)}
+.pill.bad,.bad{color:var(--bahaya)}
+.pill.ok,.ok{color:var(--baik)}
+.summary,.cards{display:flex;gap:14px;flex-wrap:wrap}
+.summary div,.cards .card{border:0!important;border-top:3px solid var(--aksen)!important;background:transparent!important;box-shadow:none;border-radius:0;padding:10px 4px 4px;min-width:150px;flex:1 1 150px;margin:0}
+.summary b,.cards .card b{font-family:Georgia,"Times New Roman",serif;font-size:28px;font-weight:600;display:block;line-height:1.15;font-variant-numeric:tabular-nums}
+.summary .alert{border-top-color:var(--bahaya)!important;background:transparent!important}
+.grid{gap:14px}
+a{color:var(--aksen)}
+::selection{background:#e8d9ae}
+@media(max-width:640px){
+ .app,main{padding:16px 14px 34px}
+ body>.noPrint{padding:18px 14px 34px}
+ .card,section.card,main>section{padding:16px 15px}
+ .top,body>header{padding:20px 16px 17px}
+ .tabs{position:sticky;top:0;z-index:5;background:var(--kertas)!important}
+ .summary div,.cards .card{min-width:calc(50% - 8px);flex-basis:calc(50% - 8px)}
+ button{padding:10px 13px}
+ th,td{padding:8px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-color-scheme:dark){
+ :root{--kertas:#171a16;--kartu:#20241f;--tinta:#e9e4d3;--tinta-2:#b6b09c;--garis:#3a3f36;--garis-kuat:#5c6257;--aksen-lembut:#2b2f28;--fokus:#e8a33d;--bahaya:#f0a3a3;--baik:#8fd0ae}
+ .top,body>header{background:#101208!important;border-bottom-color:var(--aksen)}
+ input,select,textarea,button,.wrap,table{background:#262b24;color:var(--tinta)}
+ button.primary,button.utama{color:#171a16!important;font-weight:700}
+ tbody tr:nth-child(even) td{background:#232820}
+ tbody tr:hover td{background:#2c322a}
+ .notice,.warn{background:#2a2718!important}
+ .example,.contoh{background:#2e211c!important}
+ .summary .alert{background:transparent!important}
+ .H{background:#274a33!important}.S{background:#4a3f1c!important}.I{background:#24425e!important}.A{background:#5e2a2a!important}.DL{background:#3d2f4d!important}
+}
+}
+</style>
+</head><body>
+<div class="top"><h1>Administrasi Kepala Sekolah</h1><p>Rencana Kerja Jangka Menengah (RKJM) dan Rencana Kerja Tahunan (RKT), supervisi guru, daftar bukti kerja kepala sekolah, serta rapat dan notulen. Data hanya di perangkat ini, tanpa internet. <b>Alat bantu administrasi, bukan pengganti sistem resmi</b> seperti Pengelolaan Kinerja dan Dapodik.</p></div>
+<main class="app"><div class="no-print">
+<div id="example"></div>
+<div class="notice"><b>Format dokumen mengikuti praktik umum sekolah,</b> bukan format baku nasional. Aspek dan skala supervisi <b>tidak diambil dari instrumen resmi</b>, sesuaikan dengan instrumen yang berlaku di sekolah atau dinas Anda. Hasil supervisi adalah data kinerja pegawai: batasi siapa yang bisa melihatnya dan jangan bagikan ke grup umum. Data hanya tersimpan di perangkat ini, jadi unduh file cadangan secara berkala.</div>
+<div class="tabs" id="tabs">
+<button data-tab="beranda">Beranda</button><button data-tab="rencana">RKJM / RKT</button><button data-tab="supervisi">Supervisi</button><button data-tab="bukti">Daftar Bukti Kerja Kepala Sekolah</button><button data-tab="rapat">Rapat &amp; Notulen</button><button data-tab="profil">Profil &amp; File Cadangan</button>
+</div>
+
+<section class="panel" id="beranda"><div class="card"><h2>Ringkasan</h2><div class="summary" id="summary"></div>
+<h3>Perlu perhatian</h3><div id="dashWarn"></div>
+<p class="small">Urutan kerja: isi Profil, susun RKJM/RKT, jadwalkan dan isi supervisi, lengkapi daftar bukti kerja sepanjang tahun (jangan menunggu menjelang visitasi), lalu catat rapat beserta tindak lanjutnya. Sesuaikan dokumen akhir dengan format dinas atau pengawas setempat.</p></div></section>
+
+<section class="panel" id="rencana"><div class="card"><h2>Program RKJM / RKT</h2>
+<div class="grid">
+<div><label for="rJenis">Jenis rencana</label><select id="rJenis"><option>RKJM</option><option selected>RKT</option></select></div>
+<div><label for="rBidang">Bidang</label><select id="rBidang"><option>Kurikulum &amp; pembelajaran</option><option>Tenaga kependidikan</option><option>Sarana prasarana</option><option>Penganggaran</option><option>Kemitraan &amp; humas</option><option>Lainnya</option></select></div>
+<div><label for="rProgram">Program / kegiatan *</label><input id="rProgram"></div>
+<div><label for="rTarget">Target / tanda keberhasilan</label><input id="rTarget"></div>
+<div><label for="rPj">Penanggung jawab</label><input id="rPj"></div>
+<div><label for="rMulai">Mulai</label><input id="rMulai" type="date"></div>
+<div><label for="rSelesai">Selesai (target)</label><input id="rSelesai" type="date"></div>
+<div><label for="rStatus">Status</label><select id="rStatus"><option>Belum mulai</option><option>Berjalan</option><option>Selesai</option><option>Tertunda</option></select></div>
+<div><label for="rProgres">Kemajuan % (0-100)</label><input id="rProgres" type="number" min="0" max="100" step="1" value="0"></div>
+<div><label for="rDana">Sumber dana</label><input id="rDana" placeholder="mis. BOSP / komite / dinas"></div>
+</div>
+<button class="primary" id="saveRencana">Simpan program</button><button id="clearRencana">Batal mengubah</button>
+<button id="printRencana">Cetak RKJM/RKT (F4 mendatar)</button><button id="csvRencana">Unduh RKJM/RKT (CSV)</button>
+<h3>Impor rencana RKJM/RKT dari Excel, CSV, atau tempelan tabel</h3>
+<p class="small">Pilih file .xlsx/.csv/.tsv atau tempel tabel dari Word/Excel. Kolom dikenali dari judulnya: program, kegiatan, indikator, target, penanggung jawab, sumber dana, jadwal, bidang. Urutan kolom bebas dan baris judul di atasnya dilewati. Bila file tidak punya judul kolom, urutannya: program; target; penanggung jawab; sumber dana; jadwal; bidang. Program yang sama persis dilewati dan dilaporkan. Anda bisa memeriksa kolom yang akan diambil sebelum menyimpan.</p>
+<div class="grid">
+<div><label for="impJenisRencana">Jenis bila file tidak menyebut</label><select id="impJenisRencana"><option>RKT</option><option>RKJM</option></select></div>
+<div><label for="impFileRencana">File rencana</label><input type="file" id="impFileRencana" accept=".xlsx,.csv,.tsv,.txt"></div>
+<div class="wide"><label for="impTeksRencana">Atau tempel tabel rencana di sini</label><textarea id="impTeksRencana" rows="3" placeholder="Program&#9;Indikator&#9;Target&#9;Penanggung Jawab&#9;Sumber Dana&#9;Jadwal"></textarea></div>
+</div>
+<button id="impBtnRencana">Impor rencana dari tempelan</button>
+<div id="rencanaRekap" style="margin:10px 0"></div>
+<div class="wrap"><table><thead><tr><th>Jenis</th><th>Bidang</th><th>Program</th><th>Target</th><th>Penanggung jawab</th><th>Jadwal</th><th>Status</th><th>Kemajuan</th><th>Aksi</th></tr></thead><tbody id="rencanaBody"></tbody></table></div>
+</div></section>
+
+<section class="panel" id="supervisi"><div class="card"><h2>Supervisi guru</h2>
+<h3>Daftar guru yang disupervisi</h3>
+<div class="grid">
+<div><label for="gNama">Nama guru *</label><input id="gNama"></div>
+<div><label for="gNip">NIP/NUPTK (opsional)</label><input id="gNip"></div>
+<div><label for="gMapel">Mata pelajaran / tugas</label><input id="gMapel"></div>
+</div>
+<button class="primary" id="saveGuru">Simpan guru</button><button id="clearGuru">Batal mengubah</button>
+<div class="wrap" style="margin-top:8px"><table><thead><tr><th>Nama</th><th>NIP/NUPTK</th><th>Mata pelajaran/tugas</th><th>Supervisi</th><th>Rata-rata skor</th><th>Aksi</th></tr></thead><tbody id="guruBody"></tbody></table></div>
+
+<h3>Instrumen supervisi: aspek dan skala nilai</h3>
+<p class="small">Aspek dan skala di bawah hanya contoh. Ganti sesuai instrumen supervisi yang dipakai sekolah atau dinas Anda. Setiap catatan supervisi menyimpan aspek dan skala pada saat dibuat, jadi mengubah aspek atau skala sesudahnya tidak mengubah hasil lama.</p>
+<div class="grid">
+<div><label for="aNama">Nama aspek baru</label><input id="aNama"></div>
+<div><label for="cfgMin">Skala minimum</label><input id="cfgMin" type="number" step="1"></div>
+<div><label for="cfgMaks">Skala maksimum</label><input id="cfgMaks" type="number" step="1"></div>
+</div>
+<button id="addAspek">Tambah aspek</button><button id="saveConfig">Simpan skala</button>
+<h3>Impor instrumen supervisi dari Excel, CSV, atau tempelan tabel</h3>
+<p class="small">File perlu kolom aspek dan/atau indikator. Setiap baris menambah satu aspek. Aspek yang sudah ada dilewati dan dilaporkan. Catatan supervisi lama tidak berubah.</p>
+<div class="grid">
+<div><label for="impFileInstrumen">File instrumen</label><input type="file" id="impFileInstrumen" accept=".xlsx,.csv,.tsv,.txt"></div>
+<div class="wide"><label for="impTeksInstrumen">Atau tempel tabel instrumen di sini</label><textarea id="impTeksInstrumen" rows="3" placeholder="Aspek&#9;Indikator/Kriteria"></textarea></div>
+</div>
+<button id="impBtnInstrumen">Impor instrumen dari tempelan</button>
+<div id="aspekList" style="margin:8px 0"></div>
+
+<h3>Jadwal &amp; hasil supervisi</h3>
+<div class="grid">
+<div><label for="sGuru">Guru *</label><select id="sGuru"></select></div>
+<div><label for="sTanggal">Tanggal</label><input id="sTanggal" type="date"></div>
+<div><label for="sJenis">Jenis</label><select id="sJenis"><option>Akademik</option><option>Manajerial</option><option>Administrasi pembelajaran</option></select></div>
+<div><label for="sKelas">Kelas / rombel</label><input id="sKelas"></div>
+<div><label for="sMapel">Mapel / materi</label><input id="sMapel"></div>
+<div><label for="sStatusTindak">Status tindak lanjut</label><select id="sStatusTindak"><option>Belum ditindaklanjuti</option><option>Berproses</option><option>Selesai</option></select></div>
+</div>
+<div id="skorForm" class="grid" style="margin-top:8px"></div>
+<div class="grid">
+<div class="wide"><label for="sCatatan">Catatan / temuan</label><textarea id="sCatatan" rows="2"></textarea></div>
+<div class="wide"><label for="sTindak">Tindak lanjut</label><textarea id="sTindak" rows="2"></textarea></div>
+</div>
+<button class="primary" id="saveSupervisi">Simpan supervisi</button><button id="clearSupervisi">Batal mengubah</button>
+<button id="printRekapSup">Cetak rekap supervisi (F4 mendatar)</button><button id="csvSup">Unduh rekap supervisi (CSV)</button>
+<div class="wrap" style="margin-top:8px"><table><thead><tr><th>Tanggal</th><th>Guru</th><th>Jenis</th><th>Kelas/mapel</th><th>Skor</th><th>Tindak lanjut</th><th>Aksi</th></tr></thead><tbody id="supBody"></tbody></table></div>
+</div></section>
+
+<section class="panel" id="bukti"><div class="card"><h2>Daftar Bukti Kerja Kepala Sekolah</h2>
+<p class="small">Daftar dasar bukti kerja kepala sekolah, termasuk dalam Paket Sekolah. Pemetaan ke 14 butir akreditasi ada di modul Akreditasi terpisah yang belum dijual.</p>
+<div class="grid">
+<div><label for="bNama">Nama dokumen / bukti *</label><input id="bNama"></div>
+<div><label for="bKategori">Kategori / indikator</label><input id="bKategori" placeholder="mis. Manajerial / Supervisi / Kurikulum"></div>
+<div><label for="bLokasi">Lokasi fisik / tautan</label><input id="bLokasi" placeholder="mis. Lemari TU map 3 / tautan Drive"></div>
+<div><label for="bStatus">Status</label><select id="bStatus"><option>Tersedia</option><option>Sebagian</option><option>Belum ada</option></select></div>
+<div><label for="bKet">Keterangan</label><input id="bKet"></div>
+</div>
+<button class="primary" id="saveBukti">Simpan bukti</button><button id="clearBukti">Batal mengubah</button>
+<button id="printBukti">Cetak daftar bukti (F4 mendatar)</button><button id="csvBukti">Unduh daftar bukti (CSV)</button>
+<div id="buktiRekap" style="margin:10px 0"></div>
+<div class="wrap"><table><thead><tr><th>Dokumen</th><th>Kategori</th><th>Lokasi/tautan</th><th>Status</th><th>Keterangan</th><th>Aksi</th></tr></thead><tbody id="buktiBody"></tbody></table></div>
+</div></section>
+
+<section class="panel" id="rapat"><div class="card"><h2>Agenda rapat &amp; notulen</h2>
+<div class="grid">
+<div><label for="pTanggal">Tanggal</label><input id="pTanggal" type="date"></div>
+<div><label for="pJudul">Judul rapat *</label><input id="pJudul"></div>
+<div><label for="pTempat">Tempat</label><input id="pTempat"></div>
+<div class="wide"><label for="pPeserta">Peserta (satu nama per baris)</label><textarea id="pPeserta" rows="3"></textarea></div>
+<div class="wide"><label for="pKeputusan">Keputusan (satu keputusan per baris)</label><textarea id="pKeputusan" rows="3"></textarea></div>
+<div class="wide"><label for="pTindak">Tindak lanjut (satu per baris, sertakan PJ &amp; tenggat)</label><textarea id="pTindak" rows="2"></textarea></div>
+</div>
+<button class="primary" id="saveRapat">Simpan rapat</button><button id="clearRapat">Batal mengubah</button><button id="csvRapat">Unduh rapat dan notulen (CSV)</button>
+<div class="wrap" style="margin-top:8px"><table><thead><tr><th>Tanggal</th><th>Judul</th><th>Peserta</th><th>Keputusan</th><th>Aksi</th></tr></thead><tbody id="rapatBody"></tbody></table></div>
+</div></section>
+
+<section class="panel" id="profil"><div class="card"><h2>Profil sekolah &amp; kepala sekolah</h2>
+<div class="grid" id="profilForm"></div>
+<button class="primary" id="saveProfil">Simpan profil</button>
+<h3>File cadangan &amp; pulihkan</h3>
+<p class="small">File cadangan memuat seluruh data alat ini. Sebelum memulihkan, aplikasi memeriksa isi file dan kaitan guru pada catatan supervisi. Data hanya diganti setelah Anda menyetujui.</p>
+<button id="backupBtn">Unduh file cadangan</button>
+<label for="restoreFile" style="display:inline-block">Pulihkan dari file cadangan</label>
+<input id="restoreFile" type="file" accept=".json,application/json" style="max-width:320px">
+<h3>Data contoh</h3>
+<button id="resetExample">Muat ulang data contoh</button><button class="danger" id="clearAll">Mulai dari data kosong</button>
+</div></section>
+</div>
+<div class="print" id="printArea"></div>
+</main>
+<script>
+/* ===IMPORTER-BERSAMA-START=== */
+/* Importer bersama Tools Sekolah — pola dari demo SPJ BOSP.
+   Murni (tanpa DOM) kecuali impPratinjau. Nol library/CDN.
+   API: Imp.parseCSVText, Imp.parseXLSXSheets(buf)->[{name,rows}],
+   Imp.bacaFile(file)->Promise<[{name,rows}]>, Imp.cariHeader(rows,alias,wajib),
+   Imp.barisKeObjek(rows,headerIdx,mapping), Imp.angkaID, Imp.tanggalID,
+   Imp.idTeks, Imp.normHeader, Imp.pratinjau({judul,sheet,mapping,header,contoh,ringkasan},onOk) */
+const Imp=(()=>{
+function normHeader(c){return String(c==null?"":c).trim().toLowerCase().replace(/[\s_]+/g," ").replace(/[.:]+$/,"").trim();}
+function idTeks(v){if(v==null)return "";if(typeof v==="number"){return Number.isInteger(v)?String(v):String(v);}return String(v).trim().replace(/^'/,"");}
+function angkaID(raw){if(raw==null)return null;if(typeof raw==="number")return raw;let s=String(raw).trim();if(!s)return null;const neg=s.startsWith("(")&&s.endsWith(")");s=s.replace(/[()]/g,"").replace(/rp\.?/gi,"").replace(/[^0-9.,-]/g,"");if(!s||s==="-")return null;
+ if(s.includes(",")&&s.includes("."))s=s.replace(/\./g,"").replace(",",".");
+ else if(s.includes(",")){const i=s.lastIndexOf(","),t=s.slice(i+1);s=(t.length===2)?s.slice(0,i).replace(/\./g,"")+"."+t:s.replace(/,/g,"");}
+ else if(s.includes(".")){const p=s.split(".");if(p.slice(1).every(x=>x.length===3))s=p.join("");}
+ const v=parseFloat(s);return isNaN(v)?null:(neg?-v:v);}
+function _iso(y,m,d){if(m<1||m>12||d<1||d>31)return null;const dt=new Date(Date.UTC(y,m-1,d));if(dt.getUTCMonth()!==m-1||dt.getUTCDate()!==d)return null;const p=x=>String(x).padStart(2,"0");return y+"-"+p(m)+"-"+p(d);}
+function tanggalID(raw){if(raw==null)return null;if(typeof raw==="number"){if(raw>=30000&&raw<=60000){const d=new Date(Math.round((raw-25569)*86400000));return _iso(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate());}return null;}
+ const s=String(raw).trim();if(!s)return null;let m;
+ if(m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))return _iso(+m[1],+m[2],+m[3]);
+ if(m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/))return _iso(+m[3],+m[2],+m[1]);
+ if(m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2})$/))return _iso(2000+(+m[3]),+m[2],+m[1]);
+ const bln={jan:1,feb:2,mar:3,apr:4,mei:5,jun:6,jul:7,agu:8,sep:9,okt:10,nov:11,des:12};
+ m=s.toLowerCase().match(/^(\d{1,2})[\s\-]([a-z]{3})[a-z]*[\s\-](\d{4})/);if(m&&bln[m[2]])return _iso(+m[3],bln[m[2]],+m[1]);
+ return null;}
+function parseCSVText(text){if(text.charCodeAt(0)===0xFEFF)text=text.slice(1);
+ const counts={",":0,";":0,"\t":0};
+ for(const line of text.split(/\r\n|\r|\n/).filter(l=>l.trim()).slice(0,8)){let q=false;for(const ch of line){if(ch==='"')q=!q;else if(!q&&ch in counts)counts[ch]++;}}
+ let delim=",";for(const k of [";","\t",","])if(counts[k]>counts[delim])delim=k;
+ const rows=[];let row=[],f="",q=false;
+ for(let i=0;i<text.length;i++){const ch=text[i];
+  if(q){if(ch==='"'){if(text[i+1]==='"'){f+='"';i++;}else q=false;}else f+=ch;}
+  else if(ch==='"')q=true;
+  else if(ch===delim){row.push(f);f="";}
+  else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&text[i+1]==="\n")i++;row.push(f);f="";rows.push(row);row=[];}
+  else f+=ch;}
+ row.push(f);rows.push(row);
+ while(rows.length&&rows[rows.length-1].every(c=>String(c).trim()===""))rows.pop();
+ return rows;}
+/* Batas ukuran impor (R4): file sekolah asli jauh di bawah ini; batas
+   menolak file raksasa/zip-bomb sebelum memori habis. Ditegakkan pada
+   ukuran terdeklarasi DAN byte hasil dekompresi yang benar-benar dibaca
+   (header ZIP bisa berbohong), per catatan dan kumulatif yang diekstrak. */
+const BATAS_FILE=32*1024*1024,BATAS_ENTRI=32*1024*1024,BATAS_TOTAL=64*1024*1024,BATAS_JUMLAH_ENTRI=512;
+function _pesanTerlaluBesar(){return new Error("File terlalu besar untuk diimpor (batas 32 MB). Ekspor ulang dari Dapodik/Excel sebagai .xlsx atau CSV yang lebih kecil, lalu coba lagi.");}
+async function _unzip(buf){const u8=new Uint8Array(buf),dv=new DataView(buf);let eocd=-1;
+ if(u8.length>BATAS_FILE)throw _pesanTerlaluBesar();
+ for(let i=u8.length-22;i>=Math.max(0,u8.length-22-65536);i--){if(dv.getUint32(i,true)===0x06054b50){eocd=i;break;}}
+ if(eocd<0)throw new Error("File ini bukan file Excel (.xlsx) yang bisa dibaca. Ekspor ulang file-nya, lalu coba lagi.");
+ const entries={},count=dv.getUint16(eocd+10,true);let off=dv.getUint32(eocd+16,true);const dec=new TextDecoder("utf-8");
+ if(count>BATAS_JUMLAH_ENTRI)throw _pesanTerlaluBesar();
+ for(let n=0;n<count;n++){if(off+46>u8.length||dv.getUint32(off,true)!==0x02014b50)break;
+  const nl=dv.getUint16(off+28,true),el=dv.getUint16(off+30,true),cl=dv.getUint16(off+32,true);
+  if(off+46+nl>u8.length)throw new Error("File Excel (.xlsx) ini rusak dan tidak bisa dibaca. Ekspor ulang file-nya, lalu coba lagi.");
+  entries[dec.decode(u8.subarray(off+46,off+46+nl))]={method:dv.getUint16(off+10,true),csize:dv.getUint32(off+20,true),usize:dv.getUint32(off+24,true),lho:dv.getUint32(off+42,true)};
+  off+=46+nl+el+cl;}
+ let totalEkstrak=0;
+ async function extract(name){const e=entries[name];if(!e)return null;
+  if(e.csize===0xFFFFFFFF||e.usize===0xFFFFFFFF||e.usize>BATAS_ENTRI||totalEkstrak+e.usize>BATAS_TOTAL)throw _pesanTerlaluBesar();
+  if(e.lho+30>u8.length)throw new Error("File Excel (.xlsx) ini rusak dan tidak bisa dibaca. Ekspor ulang file-nya, lalu coba lagi.");
+  const start=e.lho+30+dv.getUint16(e.lho+26,true)+dv.getUint16(e.lho+28,true);
+  if(start>u8.length||start+e.csize>u8.length)throw new Error("File Excel (.xlsx) ini rusak dan tidak bisa dibaca. Ekspor ulang file-nya, lalu coba lagi.");
+  const comp=u8.subarray(start,start+e.csize);
+  if(e.method===0){if(comp.length>BATAS_ENTRI||totalEkstrak+comp.length>BATAS_TOTAL)throw _pesanTerlaluBesar();totalEkstrak+=comp.length;return comp;}
+  if(e.method===8){const ds=new DecompressionStream("deflate-raw");
+   const reader=new Blob([comp]).stream().pipeThrough(ds).getReader();
+   const potongan=[];let terbaca=0;
+   for(;;){const{done,value}=await reader.read();if(done)break;
+    terbaca+=value.length;
+    if(terbaca>BATAS_ENTRI||totalEkstrak+terbaca>BATAS_TOTAL){try{await reader.cancel();}catch(_){}throw _pesanTerlaluBesar();}
+    potongan.push(value);}
+   totalEkstrak+=terbaca;
+   const hasil=new Uint8Array(terbaca);let pos=0;
+   for(const p of potongan){hasil.set(p,pos);pos+=p.length;}
+   return hasil;}
+  throw new Error("Isi file Excel ini memakai cara simpan yang tidak didukung aplikasi ini: "+e.method);}
+ return{entries,extract};}
+function _xmlDec(s){return s.replace(/&#x([0-9a-fA-F]+);/g,(_,h)=>String.fromCodePoint(parseInt(h,16))).replace(/&#(\d+);/g,(_,d)=>String.fromCodePoint(+d)).replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,"&");}
+function _shared(xml){const out=[];if(!xml)return out;let m;const re=/<si>([\s\S]*?)<\/si>/g;
+ while((m=re.exec(xml)))out.push([...m[1].matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map(x=>_xmlDec(x[1])).join(""));return out;}
+function _colIdx(l){let n=0;for(const ch of l)n=n*26+(ch.charCodeAt(0)-64);return n-1;}
+function _sheet(xml,shared){const rows=[];let rm;const rowRe=/<row[^>]*>([\s\S]*?)<\/row>/g;
+ while((rm=rowRe.exec(xml))){const cells=[];let max=-1,cm;const cRe=/<c\s+([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;
+  while((cm=cRe.exec(rm[1]))){const attrs=cm[1],inner=cm[2]||"";
+   const rM=attrs.match(/r="([A-Z]+)\d+"/),idx=rM?_colIdx(rM[1]):max+1;
+   const tM=attrs.match(/t="([^"]+)"/),t=tM?tM[1]:"n";let val=null;
+   if(t==="inlineStr"){const parts=[...inner.matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map(x=>_xmlDec(x[1]));val=parts.join("");}
+   else{const vm=inner.match(/<v>([\s\S]*?)<\/v>/);if(vm){const raw=vm[1];
+    if(t==="s")val=shared[+raw]!==undefined?shared[+raw]:"";
+    else if(t==="b")val=raw==="1";
+    else if(t==="str")val=_xmlDec(raw);
+    else{const num=parseFloat(raw);val=isNaN(num)?_xmlDec(raw):num;}}}
+   cells[idx]=val;if(idx>max)max=idx;}
+  const row=[];for(let i=0;i<=max;i++)row.push(cells[i]===undefined?null:cells[i]);rows.push(row);}
+ return rows;}
+async function parseXLSXSheets(buf){const zip=await _unzip(buf),dec=new TextDecoder("utf-8");
+ const ss=await zip.extract("xl/sharedStrings.xml"),shared=ss?_shared(dec.decode(ss)):[];
+ const wb=await zip.extract("xl/workbook.xml"),rels=await zip.extract("xl/_rels/workbook.xml.rels");
+ const sheets=[];
+ if(wb&&rels){const wbX=dec.decode(wb),relX=dec.decode(rels),relMap={};
+  for(const m of relX.matchAll(/<Relationship\b[^>]*>/g)){const id=/Id="([^"]+)"/.exec(m[0]),tg=/Target="([^"]+)"/.exec(m[0]);if(id&&tg)relMap[id[1]]=tg[1];}
+  for(const m of wbX.matchAll(/<sheet\b[^>]*>/g)){const nm=/name="([^"]*)"/.exec(m[0]),id=/r:id="([^"]+)"/.exec(m[0]);
+   if(id&&relMap[id[1]]){let t=relMap[id[1]].replace(/^\//,"");const path=t.startsWith("xl/")?t:"xl/"+t.replace(/^\.\//,"");
+    const bytes=await zip.extract(path);if(bytes)sheets.push({name:nm?_xmlDec(nm[1]):path,rows:_sheet(dec.decode(bytes),shared)});}}}
+ if(!sheets.length){for(const k of Object.keys(zip.entries).filter(k=>/^xl\/worksheets\/[^/]+\.xml$/.test(k)).sort()){
+   const bytes=await zip.extract(k);if(bytes)sheets.push({name:k,rows:_sheet(dec.decode(bytes),shared)});}}
+ if(!sheets.length)throw new Error("Lembar kerja tidak ditemukan di file Excel ini. Periksa file-nya, lalu coba lagi.");
+ return sheets;}
+async function bacaFile(file){
+ if(file&&file.size>BATAS_FILE)throw _pesanTerlaluBesar();
+ const buf=await file.arrayBuffer();const u8=new Uint8Array(buf);
+ if(u8.length>BATAS_FILE)throw _pesanTerlaluBesar();
+ /* .xls lama (format biner OLE) tidak didukung: kenali dari nama dan
+    dari tanda tangannya, jangan biarkan jatuh ke parser CSV yang
+    menghasilkan pesan "header tidak ditemukan" yang menyesatkan. */
+ const nama=String((file&&file.name)||"");
+ const ole=u8[0]===0xD0&&u8[1]===0xCF&&u8[2]===0x11&&u8[3]===0xE0;
+ if(ole||/\.xls$/i.test(nama))throw new Error("File .xls lama tidak bisa dibaca. Buka file itu di Excel, simpan sebagai .xlsx atau CSV, lalu impor file barunya.");
+ if(u8[0]===0x50&&u8[1]===0x4B)return parseXLSXSheets(buf);
+ return[{name:file.name||"CSV",rows:parseCSVText(new TextDecoder("utf-8").decode(buf))}];}
+function bacaTeks(text){return[{name:"Tempel",rows:parseCSVText(text)}];}
+/* alias: {field:[nama header...]}; wajib: [field...]. Dua putaran exact->prefix.
+   Field boleh punya alias sama? Tidak: field pertama menang exact. */
+function petakanHeader(row,alias){const mapping={},dipakai=new Set();
+ for(const exact of[true,false]){row.forEach((cell,idx)=>{const h=normHeader(cell);if(!h||dipakai.has(idx))return;
+  for(const field of Object.keys(alias)){if(field in mapping)continue;
+   const hit=exact?alias[field].some(a=>normHeader(a)===h):alias[field].some(a=>{const na=normHeader(a);return na.length>=3&&h.startsWith(na);});
+   if(hit){mapping[field]=idx;dipakai.add(idx);break;}}});}
+ return mapping;}
+function cariHeader(rows,alias,wajib,maxScan){maxScan=maxScan||15;let terbaik=null;
+ for(let i=0;i<Math.min(rows.length,maxScan);i++){const m=petakanHeader(rows[i]||[],alias);
+  const skor=Object.keys(m).length;
+  if(wajib.every(f=>f in m))return{headerIdx:i,mapping:m,header:rows[i]};
+  if(!terbaik||skor>terbaik.skor)terbaik={headerIdx:i,mapping:m,header:rows[i],skor};}
+ return null;}
+function barisKeObjek(rows,headerIdx,mapping){const out=[];
+ for(const row of rows.slice(headerIdx+1)){if(!row||row.every(c=>c==null||String(c).trim()===""))continue;
+  const o={}; /* audit 15 Des: baris mentah (_row) TIDAK ikut objek — kolom sensitif (NIK/email/telepon) tidak pernah masuk objek/pratinjau */for(const f of Object.keys(mapping)){const i=mapping[f];o[f]=i<row.length?row[i]:null;}out.push(o);}
+ return out;}
+/* Pilih sheet terbaik: yang headernya ketemu; bila >1 ketemu, yang skor mapping terbesar. */
+function pilihSheet(sheets,alias,wajib){let best=null;
+ for(const s of sheets){const h=cariHeader(s.rows,alias,wajib);if(h){const skor=Object.keys(h.mapping).length;
+  if(!best||skor>best.skor)best={sheet:s,headerIdx:h.headerIdx,mapping:h.mapping,header:h.header,skor};}}
+ return best;}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+/* Pratinjau pemetaan + konfirmasi. info:{judul,sheetNama,mapping,header,contoh:[objek],ringkasan} */
+function pratinjau(info,onOk){const lama=document.getElementById("impPratinjau");if(lama)lama.remove();
+ const wrap=document.createElement("div");wrap.id="impPratinjau";
+ wrap.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:center;justify-content:center;padding:12px";
+ const LABEL={nama:"Nama",nis:"NIS/NIPD",nisn:"NISN",kelas:"Kelas/rombel",jk:"Jenis kelamin",lahir:"Tanggal lahir",ortu:"Orang tua/wali",telp:"Telepon",alamat:"Alamat",status:"Status",nip:"NIP",nuptk:"NUPTK",jabatan:"Jabatan",mapel:"Mata pelajaran",jenis:"Jenis",tanggal:"Tanggal",nominal:"Nominal",keterangan:"Keterangan",kode:"Kode",judul:"Judul",pengarang:"Pengarang"};const lab=f=>LABEL[f]||f.replace(/([a-z])([A-Z])/g,"$1 $2").replace(/^./,c=>c.toUpperCase());
+ const peta=Object.keys(info.mapping).map(f=>"<tr><td style='padding:4px 8px;border:1px solid #ccc'>"+esc(lab(f))+"</td><td style='padding:4px 8px;border:1px solid #ccc'>"+esc(info.header[info.mapping[f]])+"</td></tr>").join("");
+ const contoh=(info.contoh||[]).slice(0,5).map(o=>"<tr>"+Object.keys(info.mapping).map(f=>"<td style='padding:4px 8px;border:1px solid #ccc'>"+esc(idTeks(o[f]))+"</td>").join("")+"</tr>").join("");
+ wrap.innerHTML="<div style='background:#fff;color:#111;max-width:760px;width:100%;max-height:90vh;overflow:auto;border-radius:10px;padding:18px;font-family:system-ui,sans-serif'>"
+  +"<h3 style='margin:0 0 8px'>Periksa sebelum impor: "+esc(info.judul||"")+"</h3>"
+  +"<p style='margin:0 0 8px'>Lembar: <b>"+esc(info.sheetNama||"-")+"</b>. "+esc(info.ringkasan||"")+"</p>"
+  +"<p style='margin:0 0 4px'><b>Kolom yang akan diambil</b> (kolom lain diabaikan, tidak disimpan):</p>"
+  +"<table style='border-collapse:collapse;margin-bottom:10px'><tr><th style='padding:4px 8px;border:1px solid #ccc;text-align:left'>Isian di aplikasi</th><th style='padding:4px 8px;border:1px solid #ccc;text-align:left'>Kolom file</th></tr>"+peta+"</table>"
+  +(contoh?"<p style='margin:0 0 4px'><b>Contoh baris</b>:</p><div style='overflow:auto'><table style='border-collapse:collapse;margin-bottom:10px'><tr>"+Object.keys(info.mapping).map(f=>"<th style='padding:4px 8px;border:1px solid #ccc;text-align:left'>"+esc(lab(f))+"</th>").join("")+"</tr>"+contoh+"</table></div>":"")
+  +"<div style='display:flex;gap:8px;justify-content:flex-end'><button id='impBatal' style='padding:8px 16px'>Batal</button><button id='impOk' style='padding:8px 16px;font-weight:bold'>Impor sekarang</button></div></div>";
+ document.body.appendChild(wrap);
+ wrap.querySelector("#impBatal").onclick=()=>wrap.remove();
+ wrap.querySelector("#impOk").onclick=()=>{wrap.remove();onOk();};}
+return{normHeader,idTeks,angkaID,tanggalID,parseCSVText,parseXLSXSheets,bacaFile,bacaTeks,petakanHeader,cariHeader,barisKeObjek,pilihSheet,pratinjau,esc,BATAS:{file:BATAS_FILE,entri:BATAS_ENTRI,catatan:BATAS_ENTRI,total:BATAS_TOTAL}};
+})();
+if(typeof module!=="undefined"&&module.exports)module.exports=Imp;
+/* ===IMPORTER-BERSAMA-END=== */
+/*CORE-START*/
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function iso(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function parseTanggal(s){if(!s)return null;var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s));if(!m)return null;var y=+m[1],mo=+m[2],da=+m[3];if(mo<1||mo>12||da<1)return null;var dim=new Date(y,mo,0).getDate();if(da>dim)return null;return new Date(y,mo-1,da)}
+function tglIndo(s){var d=parseTanggal(s);if(!d)return s?"-":"…";var bln=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];return d.getDate()+" "+bln[d.getMonth()]+" "+d.getFullYear()}
+function csvCell(v){var s=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
+function csvText(rows){return "\uFEFF"+rows.map(function(r){return r.map(csvCell).join(";")}).join("\r\n")}
+function validId(id){return typeof id==="string"&&/^[A-Za-z0-9_-]{1,80}$/.test(id)}
+function objBiasa(x){return !!x&&typeof x==="object"&&!Array.isArray(x)}
+function clampProgres(r){if(r.status==="Selesai")return 100;var n=Number(r.progres);if(!isFinite(n))return 0;return Math.min(100,Math.max(0,Math.round(n)))}
+function progresProgram(rencana){
+  var per={};["RKJM","RKT"].forEach(function(j){per[j]={total:0,selesai:0,jumlahProgres:0,rata:0}});
+  var total=0,selesai=0,jp=0,tertunda=0;
+  (rencana||[]).forEach(function(r){var p=clampProgres(r);total++;jp+=p;if(r.status==="Selesai")selesai++;if(r.status==="Tertunda")tertunda++;
+    var g=per[r.jenis]||(per[r.jenis]={total:0,selesai:0,jumlahProgres:0,rata:0});g.total++;g.jumlahProgres+=p;if(r.status==="Selesai")g.selesai++});
+  Object.keys(per).forEach(function(k){per[k].rata=per[k].total?Math.round(per[k].jumlahProgres/per[k].total):0});
+  return {total:total,selesai:selesai,tertunda:tertunda,rata:total?Math.round(jp/total):0,perJenis:per};
+}
+function snapshotInstrumen(config){return {skalaMin:Number(config&&config.skalaMin),skalaMaks:Number(config&&config.skalaMaks),
+  aspek:((config&&config.aspek)||[]).map(function(a){return {id:a.id,nama:a.nama}})}}
+function instrumenSup(sup,config){var s=sup&&sup.instrumen;
+  if(s&&Array.isArray(s.aspek)&&isFinite(Number(s.skalaMin))&&isFinite(Number(s.skalaMaks))&&Number(s.skalaMaks)>Number(s.skalaMin))return s;
+  return config}
+function skorSupervisi(sup,config){
+  config=instrumenSup(sup,config);
+  var aspek=(config&&config.aspek)||[],min=Number(config&&config.skalaMin),maks=Number(config&&config.skalaMaks);
+  if(!isFinite(min))min=1;if(!isFinite(maks)||maks<=min)maks=min+3;
+  var nilai=[];
+  aspek.forEach(function(a){var v=sup&&sup.skor?Number(sup.skor[a.id]):NaN;if(isFinite(v)&&v>=min&&v<=maks)nilai.push(v)});
+  var rata=nilai.length?nilai.reduce(function(x,y){return x+y},0)/nilai.length:null;
+  return {terisi:nilai.length,totalAspek:aspek.length,rata:rata,persen:rata==null?null:Math.round((rata-min)/(maks-min)*100)};
+}
+function rekapGuru(guru,supervisi,config){
+  return (guru||[]).map(function(g){
+    var list=(supervisi||[]).filter(function(s){return s.guruId===g.id});
+    var persen=list.map(function(s){return skorSupervisi(s,config).persen}).filter(function(p){return p!=null});
+    var belum=list.filter(function(s){return s.statusTindak!=="Selesai"&&String(s.tindak||"").trim()}).length;
+    return {guru:g,jumlah:list.length,rataPersen:persen.length?Math.round(persen.reduce(function(x,y){return x+y},0)/persen.length):null,tindakBelum:belum};
+  });
+}
+function kelengkapanBukti(bukti){
+  var total=(bukti||[]).length,tersedia=0,sebagian=0,belum=0;var perKategori={};
+  (bukti||[]).forEach(function(b){
+    var bobot=b.status==="Tersedia"?1:b.status==="Sebagian"?0.5:0;
+    if(b.status==="Tersedia")tersedia++;else if(b.status==="Sebagian")sebagian++;else belum++;
+    var k=String(b.kategori||"Tanpa kategori").trim()||"Tanpa kategori";
+    var g=perKategori[k]||(perKategori[k]={total:0,bobot:0,persen:0});g.total++;g.bobot+=bobot;
+  });
+  Object.keys(perKategori).forEach(function(k){var g=perKategori[k];g.persen=g.total?Math.round(g.bobot/g.total*100):0});
+  return {total:total,tersedia:tersedia,sebagian:sebagian,belum:belum,persen:total?Math.round((tersedia+sebagian*0.5)/total*100):0,perKategori:perKategori};
+}
+function validBackup(o){
+  if(!objBiasa(o)||o.app!=="kepala-sekolah.v1"||o.version!==1||!objBiasa(o.data))return false;
+  var d=o.data;
+  if(!objBiasa(d.profil)||!objBiasa(d.config))return false;
+  var min=Number(d.config.skalaMin),maks=Number(d.config.skalaMaks);
+  if(!isFinite(min)||!isFinite(maks)||maks<=min||!Array.isArray(d.config.aspek))return false;
+  var aspekIds={};
+  for(var i=0;i<d.config.aspek.length;i++){var a=d.config.aspek[i];
+    if(!objBiasa(a)||!validId(a.id)||aspekIds[a.id]||typeof a.nama!=="string"||!a.nama.trim())return false;aspekIds[a.id]=1}
+  var koleksi=["guru","rencana","supervisi","bukti","rapat"];
+  for(var c=0;c<koleksi.length;c++)if(!Array.isArray(d[koleksi[c]]))return false;
+  var guruIds={},nip={};
+  for(var g=0;g<d.guru.length;g++){var gu=d.guru[g];
+    if(!objBiasa(gu)||!validId(gu.id)||guruIds[gu.id]||typeof gu.nama!=="string"||!gu.nama.trim())return false;
+    guruIds[gu.id]=1;
+    if(gu.nip){if(nip[gu.nip])return false;nip[gu.nip]=1}}
+  var ids={};
+  function idUnik(x){if(!validId(x.id)||ids[x.id])return false;ids[x.id]=1;return true}
+  for(var r=0;r<d.rencana.length;r++){var re=d.rencana[r];
+    if(!objBiasa(re)||!idUnik(re)||(re.jenis!=="RKJM"&&re.jenis!=="RKT")||typeof re.program!=="string"||!re.program.trim())return false;
+    if(["Belum mulai","Berjalan","Selesai","Tertunda"].indexOf(re.status)<0)return false;
+    var pr=Number(re.progres);if(!isFinite(pr)||pr<0||pr>100)return false;
+    if(re.mulai&&!parseTanggal(re.mulai))return false;
+    if(re.selesai&&!parseTanggal(re.selesai))return false;
+    if(re.mulai&&re.selesai&&re.selesai<re.mulai)return false}
+  for(var s=0;s<d.supervisi.length;s++){var su=d.supervisi[s];
+    if(!objBiasa(su)||!idUnik(su)||!guruIds[su.guruId])return false;
+    if(su.tanggal&&!parseTanggal(su.tanggal))return false;
+    if(!objBiasa(su.skor))return false;
+    var smin=min,smaks=maks;
+    if(su.instrumen!=null){var ins=su.instrumen;
+      if(!objBiasa(ins)||!Array.isArray(ins.aspek))return false;
+      smin=Number(ins.skalaMin);smaks=Number(ins.skalaMaks);
+      if(!isFinite(smin)||!isFinite(smaks)||smaks<=smin)return false;
+      var snapIds={};
+      for(var q=0;q<ins.aspek.length;q++){var sa=ins.aspek[q];
+        if(!objBiasa(sa)||!validId(sa.id)||snapIds[sa.id]||typeof sa.nama!=="string"||!sa.nama.trim())return false;snapIds[sa.id]=1}}
+    for(var k in su.skor){var v=Number(su.skor[k]);if(su.skor[k]!==""&&su.skor[k]!=null&&(!isFinite(v)||v<smin||v>smaks))return false}}
+  for(var b=0;b<d.bukti.length;b++){var bu=d.bukti[b];
+    if(!objBiasa(bu)||!idUnik(bu)||typeof bu.nama!=="string"||!bu.nama.trim())return false;
+    if(["Tersedia","Sebagian","Belum ada"].indexOf(bu.status)<0)return false}
+  for(var p=0;p<d.rapat.length;p++){var ra=d.rapat[p];
+    if(!objBiasa(ra)||!idUnik(ra)||typeof ra.judul!=="string"||!ra.judul.trim())return false;
+    if(ra.tanggal&&!parseTanggal(ra.tanggal))return false}
+  return true;
+}
+/* --- Adapter importer bersama: rencana RKJM/RKT + instrumen supervisi --- */
+function impTeks(v){return Imp.idTeks(v).trim()}
+function impNorm(v){return impTeks(v).toLowerCase().replace(/\s+/g," ")}
+function impBarisIsi(rows){for(var i=0;i<rows.length;i++){if(rows[i]&&rows[i].some(function(c){return impTeks(c)!==""}))return i}return -1}
+function impHeaderSebagian(sheets,alias){var semua=[];Object.keys(alias).forEach(function(f){alias[f].forEach(function(a){semua.push(Imp.normHeader(a))})});for(var s=0;s<sheets.length;s++){var rows=sheets[s].rows||[];for(var i=0;i<Math.min(rows.length,15);i++){var cocok=0;(rows[i]||[]).forEach(function(c){if(semua.indexOf(Imp.normHeader(c))>=0)cocok++});if(cocok>=2)return true}}return false}
+function impPilihValid(pilih,alias,wajib){if(!pilih)return null;var adaPersis=Object.keys(pilih.mapping).some(function(f){var sel=Imp.normHeader(pilih.header[pilih.mapping[f]]);return alias[f].some(function(a){return Imp.normHeader(a)===sel})});return adaPersis?pilih:null}
+function impPilihSalahSatu(sheets,alias,wajibPilihan){
+ var best=null;
+ wajibPilihan.forEach(function(w){var p=impPilihValid(Imp.pilihSheet(sheets,alias,[w]),alias,w);
+  if(p&&(!best||Object.keys(p.mapping).length>Object.keys(best.mapping).length))best=p});
+ return best;
+}
+var ALIAS_RENCANA={
+ jenis:["jenis rencana","jenis dokumen","jenis","dokumen"],
+ bidang:["bidang/standar","bidang","standar nasional","standar","snp"],
+ program:["program/kegiatan","program kegiatan","program"],
+ kegiatan:["uraian kegiatan","kegiatan"],
+ target:["target/indikator","indikator/target","target","sasaran"],
+ indikator:["indikator keberhasilan","indikator kinerja","indikator"],
+ pj:["penanggung jawab","penanggungjawab","pj","pic"],
+ dana:["sumber dana","sumber pendanaan","dana","anggaran"],
+ jadwal:["jadwal/waktu","jadwal pelaksanaan","jadwal","waktu pelaksanaan","waktu"],
+ mulai:["tanggal mulai","mulai"],
+ selesai:["tanggal selesai","target selesai","selesai"],
+ status:["status"],
+ progres:["progres","progress","persentase"]};
+function parseImportRencana(sheets,st,jenisDefault){
+ var pilih=impPilihSalahSatu(sheets,ALIAS_RENCANA,["program","kegiatan"]),sheet,mapping,header,headerIdx,mode;
+ if(pilih){sheet=pilih.sheet;mapping=pilih.mapping;header=pilih.header;headerIdx=pilih.headerIdx;mode="header"}
+ else if(impHeaderSebagian(sheets,ALIAS_RENCANA))return{ok:false,pesan:"Kolom program/kegiatan tidak ditemukan di file rencana. Periksa judul kolom file, lalu coba lagi."};
+ else{sheet=sheets[0];if(!sheet||impBarisIsi(sheet.rows||[])<0)return{ok:false,pesan:"File atau tempelan kosong. Isi dulu, lalu coba lagi."};
+  headerIdx=-1;header=["program","target","pj","dana","jadwal","bidang"];
+  mapping={program:0,target:1,pj:2,dana:3,jadwal:4,bidang:5};mode="urutan-tanpa-header"}
+ var objek=Imp.barisKeObjek(sheet.rows,headerIdx,mapping);
+ var kunci={};(st.rencana||[]).forEach(function(r){kunci[r.jenis+"|"+impNorm(r.program)]=1});
+ var baru=[],duplikat=0,lewat=0;
+ objek.forEach(function(o){
+  var program=impTeks(o.program),kegiatan=impTeks(o.kegiatan);
+  var nama=program&&kegiatan&&impNorm(program)!==impNorm(kegiatan)?program+" — "+kegiatan:(program||kegiatan);
+  if(!nama){lewat++;return}
+  var jenisTeks=impNorm(o.jenis)+" "+impNorm(sheet.name);
+  var jenis=/rkjm/.test(jenisTeks)?"RKJM":(/rkt/.test(jenisTeks)?"RKT":(jenisDefault==="RKJM"?"RKJM":"RKT"));
+  if(kunci[jenis+"|"+impNorm(nama)]){duplikat++;return}
+  kunci[jenis+"|"+impNorm(nama)]=1;
+  var mulai=Imp.tanggalID(o.mulai)||"",selesai=Imp.tanggalID(o.selesai)||"";
+  var jadwal=impTeks(o.jadwal),jadwalTgl=jadwal?Imp.tanggalID(o.jadwal):null;
+  if(jadwalTgl&&!selesai){selesai=jadwalTgl;jadwal=""}
+  if(mulai&&selesai&&selesai<mulai)selesai="";
+  var target=impTeks(o.target),indikator=impTeks(o.indikator);
+  var targetTeks=indikator&&target?indikator+" (target: "+target+")":(target||indikator);
+  if(jadwal)targetTeks=(targetTeks?targetTeks+" · ":"")+"Jadwal: "+jadwal;
+  var statusTeks=impNorm(o.status);
+  var status=/selesai/.test(statusTeks)?"Selesai":(/berjalan|proses/.test(statusTeks)?"Berjalan":(/tunda/.test(statusTeks)?"Tertunda":"Belum mulai"));
+  var progres=Imp.angkaID(o.progres);
+  progres=progres===null?0:Math.min(100,Math.max(0,Math.round(progres)));
+  if(status==="Selesai")progres=100;
+  baru.push({jenis:jenis,bidang:impTeks(o.bidang)||"Lainnya",program:nama,target:targetTeks,
+   pj:impTeks(o.pj),mulai:mulai,selesai:selesai,status:status,progres:progres,dana:impTeks(o.dana)});
+ });
+ return{ok:true,mode:mode,sheetNama:sheet.name,mapping:mapping,header:header,contoh:objek,
+  rencanaBaru:baru,duplikat:duplikat,lewat:lewat,
+  ringkasan:baru.length+" program baru, "+duplikat+" yang sudah ada (jenis+program sama) dilewati, "+lewat+" baris tidak terbaca dilewati."};
+}
+var ALIAS_INSTRUMEN={
+ aspek:["aspek supervisi","aspek","komponen"],
+ indikator:["indikator/kriteria","indikator","kriteria","deskriptor"]};
+function parseImportInstrumen(sheets,st){
+ var pilih=impPilihSalahSatu(sheets,ALIAS_INSTRUMEN,["aspek","indikator"]),sheet,mapping,header,headerIdx,mode;
+ if(pilih){sheet=pilih.sheet;mapping=pilih.mapping;header=pilih.header;headerIdx=pilih.headerIdx;mode="header"}
+ else if(impHeaderSebagian(sheets,ALIAS_INSTRUMEN))return{ok:false,pesan:"Kolom aspek/indikator tidak ditemukan di file instrumen. Periksa judul kolom file, lalu coba lagi."};
+ else{sheet=sheets[0];if(!sheet||impBarisIsi(sheet.rows||[])<0)return{ok:false,pesan:"File atau tempelan kosong. Isi dulu, lalu coba lagi."};
+  headerIdx=-1;header=["aspek","indikator"];mapping={aspek:0,indikator:1};mode="urutan-tanpa-header"}
+ var objek=Imp.barisKeObjek(sheet.rows,headerIdx,mapping);
+ var namaSet={};((st.config&&st.config.aspek)||[]).forEach(function(a){namaSet[impNorm(a.nama)]=1});
+ var baru=[],duplikat=0,lewat=0;
+ objek.forEach(function(o){
+  var aspek=impTeks(o.aspek),indikator=impTeks(o.indikator);
+  var nama=aspek&&indikator?aspek+" — "+indikator:(aspek||indikator);
+  if(!nama){lewat++;return}
+  if(namaSet[impNorm(nama)]){duplikat++;return}
+  namaSet[impNorm(nama)]=1;baru.push(nama);
+ });
+ return{ok:true,mode:mode,sheetNama:sheet.name,mapping:mapping,header:header,contoh:objek,
+  aspekBaru:baru,duplikat:duplikat,lewat:lewat,
+  ringkasan:baru.length+" aspek baru ditambahkan, "+duplikat+" yang sudah ada dilewati, "+lewat+" baris tidak terbaca dilewati. Catatan supervisi lama tidak berubah."};
+}
+/*CORE-END*/
+var KEY="kepala-sekolah.v1.data";
+function $(id){return document.getElementById(id)}
+function uid(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function profile(){return {sekolah:"",npsn:"",jenjang:"",alamat:"",kecamatan:"",kabupaten:"",provinsi:"",tapel:"",semester:"1",kepsek:"",nipKepsek:"",kota:""}}
+function defaultConfig(){return {skalaMin:1,skalaMaks:4,aspek:[
+ {id:"a1",nama:"Perencanaan pembelajaran"},{id:"a2",nama:"Pelaksanaan pembelajaran"},{id:"a3",nama:"Pengelolaan kelas"},{id:"a4",nama:"Penilaian & tindak lanjut"}]}}
+function kosong(){return {versi:1,example:false,profil:profile(),config:defaultConfig(),guru:[],rencana:[],supervisi:[],bukti:[],rapat:[]}}
+function seed(){var d=kosong();d.example=true;
+ d.profil={sekolah:"SDN Contoh 01 Sukamaju",npsn:"20101234",jenjang:"SD",alamat:"Jl. Pendidikan No. 12, Desa Sukamaju",kecamatan:"Cibinong",kabupaten:"Kab. Bogor",provinsi:"Jawa Barat",tapel:"2026/2027",semester:"1",kepsek:"Dra. Ratna Wulandari, M.Pd.",nipKepsek:"19680512 199303 2 003",kota:"Bogor"};
+ /* Daftar 12 guru kanonik (kepala sekolah Ratna terpisah di profil).
+    Supervisi tercatat 8 guru; Yoga Pratama, Nur Hidayah, Eka Rahmawati,
+    dan Budi Santoso belum disupervisi. */
+ d.guru=[{id:"g1",nama:"Agus Wijaya, S.Pd.",nip:"198505052010011002",mapel:"Matematika/IPAS"},
+         {id:"g2",nama:"Siti Rahayu, S.Pd.",nip:"198001012005012001",mapel:"Guru kelas 5A"},
+         {id:"g3",nama:"Dewi Anggraini, S.Pd.",nip:"199003032015032003",mapel:"Bahasa Indonesia/Bahasa Inggris"},
+         {id:"g4",nama:"Maya Kusuma, S.Pd.",nip:"198703122009032005",mapel:"Guru kelas 1A"},
+         {id:"g5",nama:"Rina Amelia, S.Pd.",nip:"199104182014032006",mapel:"Guru kelas 2A"},
+         {id:"g6",nama:"Dedi Supriadi, S.Pd.",nip:"198609252011011007",mapel:"Guru kelas 3A"},
+         {id:"g7",nama:"Andini Prameswari, S.Pd.",nip:"198501012010012001",mapel:"Guru kelas 4A / Waka Kurikulum"},
+         {id:"g8",nama:"Lilis Suryani, S.Pd.",nip:"198812052013032008",mapel:"Guru kelas 6A"},
+         {id:"g9",nama:"Yoga Pratama, S.Pd.",nip:"199207142016011009",mapel:"PJOK"},
+         {id:"g10",nama:"Nur Hidayah, S.Pd.I.",nip:"198905302012032010",mapel:"Pendidikan Agama Islam"},
+         {id:"g11",nama:"Eka Rahmawati, S.Pd.",nip:"199003032015012003",mapel:"Guru pendamping / Pramuka"},
+         {id:"g12",nama:"Budi Santoso, S.Pd.",nip:"198402162008011011",mapel:"Bendahara sekolah"}];
+ d.rencana=[
+  {id:"r1",jenis:"RKJM",bidang:"Kurikulum & pembelajaran",program:"Penguatan literasi & numerasi 4 tahun",target:"Skor asesmen internal naik tiap tahun",pj:"Waka Kurikulum",mulai:"2026-07-01",selesai:"2030-06-30",status:"Berjalan",progres:25,dana:"BOSP"},
+  {id:"r2",jenis:"RKT",bidang:"Tenaga kependidikan",program:"Supervisi akademik semua guru",target:"100% guru tersupervisi 2x/tahun",pj:"Kepala Sekolah",mulai:"2026-07-01",selesai:"2027-06-30",status:"Berjalan",progres:40,dana:"BOSP"},
+  {id:"r3",jenis:"RKT",bidang:"Sarana prasarana",program:"Perbaikan ruang perpustakaan",target:"Ruang baca layak pakai",pj:"Petugas Sarpras",mulai:"2026-08-01",selesai:"2026-12-31",status:"Tertunda",progres:10,dana:"Komite"},
+  {id:"r4",jenis:"RKT",bidang:"Penganggaran",program:"Penyusunan RKAS berbasis RKT",target:"RKAS disahkan komite",pj:"Bendahara",mulai:"2026-07-01",selesai:"2026-08-31",status:"Selesai",progres:100,dana:"BOSP"}];
+ d.supervisi=[
+  {id:"s1",guruId:"g1",tanggal:"2026-09-10",jenis:"Akademik",kelas:"5A",mapel:"Matematika, pecahan",skor:{a1:4,a2:3,a3:3,a4:2},catatan:"Pembuka dan apersepsi baik; asesmen formatif belum merata.",tindak:"Coaching asesmen formatif, supervisi ulang semester 2.",statusTindak:"Berproses"},
+  {id:"s2",guruId:"g2",tanggal:"2026-09-17",jenis:"Akademik",kelas:"5A",mapel:"IPAS, sistem pencernaan",skor:{a1:3,a2:3,a3:4,a4:3},catatan:"Praktikum tertib, LKPD jelas.",tindak:"Berbagi praktik baik di KKG sekolah.",statusTindak:"Selesai"},
+  {id:"s3",guruId:"g3",tanggal:"2026-09-24",jenis:"Akademik",kelas:"5A",mapel:"Bahasa Inggris, describing people",skor:{a1:4,a2:4,a3:3,a4:3},catatan:"Kosakata dikenalkan lewat gambar, siswa berani berbicara.",tindak:"Susun bank kosakata bergambar untuk kelas 4-6.",statusTindak:"Berproses"},
+  {id:"s4",guruId:"g7",tanggal:"2026-10-01",jenis:"Akademik",kelas:"4A",mapel:"Matematika, bilangan cacah",skor:{a1:4,a2:3,a3:4,a4:4},catatan:"Modul ajar lengkap, diferensiasi tugas terlihat.",tindak:"Dampingi guru kelas lain menyusun modul ajar.",statusTindak:"Selesai"},
+  {id:"s5",guruId:"g4",tanggal:"2026-10-08",jenis:"Akademik",kelas:"1A",mapel:"Bahasa Indonesia, mengenal huruf",skor:{a1:3,a2:4,a3:3,a4:2},catatan:"Suasana kelas hangat, transisi kegiatan masih lama.",tindak:"Latihan rutinitas transisi dan asesmen awal membaca.",statusTindak:"Berproses"},
+  {id:"s6",guruId:"g5",tanggal:"2026-10-15",jenis:"Akademik",kelas:"2A",mapel:"Matematika, penjumlahan bersusun",skor:{a1:3,a2:3,a3:3,a4:3},catatan:"Alat peraga dipakai, sebagian siswa belum tuntas.",tindak:"Kelompok belajar tambahan dua pekan.",statusTindak:"Berproses"},
+  {id:"s7",guruId:"g6",tanggal:"2026-10-22",jenis:"Akademik",kelas:"3A",mapel:"IPAS, makhluk hidup",skor:{a1:3,a2:4,a3:4,a4:3},catatan:"Pengamatan lingkungan sekolah berjalan tertib.",tindak:"Dokumentasikan praktik baik untuk KKG.",statusTindak:"Selesai"},
+  {id:"s8",guruId:"g8",tanggal:"2026-11-05",jenis:"Akademik",kelas:"6A",mapel:"Bahasa Indonesia, teks eksplanasi",skor:{a1:4,a2:3,a3:3,a4:2},catatan:"Diskusi hidup, umpan balik tulisan belum merata.",tindak:"Coaching umpan balik tulisan, supervisi ulang semester 2.",statusTindak:"Berproses"}];
+ d.bukti=[
+  {id:"b1",nama:"Dokumen RKJM & RKT",kategori:"Manajerial",lokasi:"Lemari TU map 1",status:"Tersedia",ket:"Disahkan komite"},
+  {id:"b2",nama:"Program & instrumen supervisi",kategori:"Supervisi",lokasi:"Ruang kepsek map 2",status:"Tersedia",ket:""},
+  {id:"b3",nama:"Rekap tindak lanjut supervisi",kategori:"Supervisi",lokasi:"",status:"Sebagian",ket:"Semester 2 belum direkap"},
+  {id:"b4",nama:"Notulen rapat dewan guru",kategori:"Manajerial",lokasi:"Lemari TU map 4",status:"Tersedia",ket:""},
+  {id:"b5",nama:"SK pembagian tugas",kategori:"Manajerial",lokasi:"",status:"Belum ada",ket:"Menunggu finalisasi beban JP"}];
+ d.rapat=[{id:"p1",tanggal:"2026-07-06",judul:"Rapat awal tahun pelajaran",tempat:"Ruang guru",
+   peserta:"Kepala Sekolah\nWaka Kurikulum\nSeluruh guru",keputusan:"RKT disahkan\nJadwal supervisi semester 1 ditetapkan",tindak:"Waka Kurikulum menyusun jadwal supervisi — tenggat 20 Juli"}];
+ return d}
+function migrasiSnapshot(d){(d.supervisi||[]).forEach(function(s){if(!s.instrumen)s.instrumen=snapshotInstrumen(d.config)});return d}
+function load(){try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);
+  if(validBackup({app:"kepala-sekolah.v1",version:1,data:o}))return migrasiSnapshot(o)}}catch(e){}
+ return migrasiSnapshot(seed())}
+var state=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));return true}
+ catch(e){alert("Data belum tersimpan karena penyimpanan perangkat penuh atau terhalang. Segera unduh file cadangan supaya data tidak hilang.");return false}}
+function guruName(id){var g=state.guru.filter(function(x){return x.id===id})[0];return g?g.nama:"(guru dihapus)"}
+function bar(p){return '<div class="bar"><i style="width:'+p+'%"></i></div>'+p+"%"}
+function statusPill(s){var c=s==="Selesai"||s==="Tersedia"?"ok":s==="Tertunda"||s==="Belum ada"?"bad":"low";return '<span class="pill '+c+'">'+esc(s)+"</span>"}
+function act(kind,id){return '<span class="actions"><button data-edit-'+kind+"='"+esc(id)+"'>Ubah</button><button class='danger' data-del-"+kind+"='"+esc(id)+"'>Hapus</button></span>"}
+function renderExample(){$("example").innerHTML=state.example?'<div class="example"><b>DATA CONTOH.</b> Isi awal hanya contoh untuk mencoba. Ganti dengan data sekolah Anda, atau mulai dari kosong di bagian Profil &amp; File Cadangan.</div>':""}
+function renderDash(){
+ var pr=progresProgram(state.rencana),kb=kelengkapanBukti(state.bukti);
+ var tindak=state.supervisi.filter(function(s){return s.statusTindak!=="Selesai"&&String(s.tindak||"").trim()}).length;
+ var belumSup=state.guru.filter(function(g){return !state.supervisi.some(function(s){return s.guruId===g.id})}).length;
+ $("summary").innerHTML=
+  "<div><b>"+(pr.total?pr.rata+"%":"—")+"</b>Rata-rata progres program ("+pr.selesai+"/"+pr.total+" selesai)</div>"+
+  "<div><b>"+state.supervisi.length+"</b>Supervisi tercatat ("+state.guru.length+" guru)</div>"+
+  "<div><b>"+(kb.total?kb.persen+"%":"—")+"</b>Kelengkapan bukti ("+kb.tersedia+" tersedia, "+kb.belum+" belum ada)</div>"+
+  "<div><b>"+state.rapat.length+"</b>Rapat tercatat</div>"+
+  (pr.tertunda?'<div class="alert"><b>'+pr.tertunda+"</b>Program tertunda</div>":"")+
+  (tindak?'<div class="alert"><b>'+tindak+"</b>Tindak lanjut supervisi belum selesai</div>":"");
+ var w=[];
+ if(pr.tertunda)w.push(pr.tertunda+" program berstatus Tertunda — tinjau penyebab & jadwal ulangnya.");
+ if(belumSup)w.push(belumSup+" guru belum pernah disupervisi pada data ini.");
+ if(!pr.total&&!state.guru.length&&!kb.total&&!state.rapat.length)w.push("Belum ada data. Mulai dari Profil, lalu susun RKJM/RKT dan daftar guru.");
+ if(kb.belum)w.push(kb.belum+" bukti berstatus Belum ada; "+kb.sebagian+" masih Sebagian.");
+ if(tindak)w.push(tindak+" tindak lanjut supervisi belum berstatus Selesai.");
+ $("dashWarn").innerHTML=w.length?"<ul>"+w.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+"</ul>":'<p class="small">Tidak ada yang perlu perhatian saat ini.</p>';
+}
+function renderRencana(){
+ var pr=progresProgram(state.rencana);
+ $("rencanaRekap").innerHTML='<span class="pill">RKJM: '+pr.perJenis.RKJM.rata+"% ("+pr.perJenis.RKJM.selesai+"/"+pr.perJenis.RKJM.total+')</span> <span class="pill">RKT: '+pr.perJenis.RKT.rata+"% ("+pr.perJenis.RKT.selesai+"/"+pr.perJenis.RKT.total+")</span>";
+ $("rencanaBody").innerHTML=state.rencana.map(function(r){
+  return "<tr><td class='ctr'>"+esc(r.jenis)+"</td><td>"+esc(r.bidang)+"</td><td><b>"+esc(r.program)+"</b>"+(r.dana?'<br><span class="muted">Dana: '+esc(r.dana)+"</span>":"")+"</td><td>"+esc(r.target||"—")+"</td><td>"+esc(r.pj||"—")+"</td><td>"+esc(tglIndo(r.mulai))+" – "+esc(tglIndo(r.selesai))+"</td><td>"+statusPill(r.status)+"</td><td>"+bar(clampProgres(r))+"</td><td>"+act("rencana",r.id)+"</td></tr>"}).join("")||'<tr><td colspan="9">Belum ada program. Isi formulir di atas lalu tekan Simpan program, atau impor dari file.</td></tr>';
+}
+function renderGuru(){
+ var rekap=rekapGuru(state.guru,state.supervisi,state.config);
+ $("guruBody").innerHTML=rekap.map(function(x){var g=x.guru;
+  return "<tr><td><b>"+esc(g.nama)+"</b></td><td>"+esc(g.nip||"—")+"</td><td>"+esc(g.mapel||"—")+"</td><td class='ctr'>"+x.jumlah+"</td><td class='ctr'>"+(x.rataPersen==null?"—":x.rataPersen+"%")+"</td><td>"+act("guru",g.id)+"</td></tr>"}).join("")||'<tr><td colspan="6">Belum ada guru. Isi nama guru di atas lalu tekan Simpan guru.</td></tr>';
+ $("sGuru").innerHTML=state.guru.map(function(g){return "<option value='"+esc(g.id)+"'>"+esc(g.nama)+"</option>"}).join("");
+}
+function renderSkorForm(ins){
+ $("skorForm").innerHTML=(ins.aspek||[]).map(function(a){
+  return '<div><label for="skor-'+esc(a.id)+'">'+esc(a.nama)+" ("+ins.skalaMin+"–"+ins.skalaMaks+')</label><input id="skor-'+esc(a.id)+'" data-skor="'+esc(a.id)+'" type="number" step="any" min="'+ins.skalaMin+'" max="'+ins.skalaMaks+'"></div>'}).join("");
+}
+function renderAspek(){
+ $("cfgMin").value=state.config.skalaMin;$("cfgMaks").value=state.config.skalaMaks;
+ $("aspekList").innerHTML=state.config.aspek.map(function(a){
+  return '<span class="pill">'+esc(a.nama)+" <button data-del-aspek='"+esc(a.id)+"' title='Hapus aspek'>×</button></span> "}).join("")||'<span class="small">Belum ada aspek supervisi. Tambah aspek di atas, atau impor instrumen dari file.</span>';
+ var lama=edit.supervisi?state.supervisi.filter(function(x){return x.id===edit.supervisi})[0]:null;
+ renderSkorForm(lama?instrumenSup(lama,state.config):state.config);
+}
+function renderSup(){
+ var list=state.supervisi.slice().sort(function(a,b){return String(b.tanggal).localeCompare(String(a.tanggal))});
+ $("supBody").innerHTML=list.map(function(s){var sk=skorSupervisi(s,state.config);
+  return "<tr><td>"+esc(tglIndo(s.tanggal))+"</td><td><b>"+esc(guruName(s.guruId))+"</b></td><td>"+esc(s.jenis)+"</td><td>"+esc([s.kelas,s.mapel].filter(Boolean).join(" · ")||"—")+"</td><td class='ctr'>"+(sk.rata==null?"belum dinilai":sk.rata.toFixed(2)+" ("+sk.persen+"%)")+"</td><td>"+statusPill(s.statusTindak==="Selesai"?"Selesai":s.statusTindak)+"</td><td>"+act("supervisi",s.id)+'<button data-print-sup=\''+esc(s.id)+"'>Cetak hasil supervisi</button></td></tr>"}).join("")||'<tr><td colspan="7">Belum ada catatan supervisi. Pilih guru dan tanggal di atas, lalu tekan Simpan supervisi.</td></tr>';
+}
+function renderBukti(){
+ var kb=kelengkapanBukti(state.bukti);
+ var kat=Object.keys(kb.perKategori).map(function(k){return '<span class="pill">'+esc(k)+": "+kb.perKategori[k].persen+"%</span>"}).join(" ");
+ $("buktiRekap").innerHTML="<b>Kelengkapan: "+kb.persen+"%</b> ("+kb.tersedia+" tersedia, "+kb.sebagian+" sebagian, "+kb.belum+" belum ada dari "+kb.total+")<br>"+kat;
+ $("buktiBody").innerHTML=state.bukti.map(function(b){
+  return "<tr><td><b>"+esc(b.nama)+"</b></td><td>"+esc(b.kategori||"—")+"</td><td>"+esc(b.lokasi||"—")+"</td><td>"+statusPill(b.status)+"</td><td>"+esc(b.ket||"—")+"</td><td>"+act("bukti",b.id)+"</td></tr>"}).join("")||'<tr><td colspan="6">Belum ada bukti tercatat. Isi nama dokumen di atas lalu tekan Simpan bukti.</td></tr>';
+}
+function renderRapat(){
+ var list=state.rapat.slice().sort(function(a,b){return String(b.tanggal).localeCompare(String(a.tanggal))});
+ $("rapatBody").innerHTML=list.map(function(p){
+  var peserta=String(p.peserta||"").split("\n").filter(function(x){return x.trim()}).length;
+  var kep=String(p.keputusan||"").split("\n").filter(function(x){return x.trim()}).length;
+  return "<tr><td>"+esc(tglIndo(p.tanggal))+"</td><td><b>"+esc(p.judul)+"</b>"+(p.tempat?'<br><span class="muted">'+esc(p.tempat)+"</span>":"")+"</td><td class='ctr'>"+peserta+" orang</td><td class='ctr'>"+kep+"</td><td>"+act("rapat",p.id)+'<button data-print-rapat=\''+esc(p.id)+"'>Cetak notulen</button></td></tr>"}).join("")||'<tr><td colspan="5">Belum ada rapat tercatat. Isi tanggal dan judul rapat di atas, lalu tekan Simpan rapat.</td></tr>';
+}
+var PROFIL_FIELDS=[["sekolah","Nama sekolah"],["npsn","NPSN"],["jenjang","Jenjang"],["alamat","Alamat"],["kecamatan","Kecamatan"],["kabupaten","Kabupaten/kota"],["provinsi","Provinsi"],["tapel","Tahun pelajaran"],["semester","Semester (1/2)"],["kepsek","Nama kepala sekolah"],["nipKepsek","NIP kepala sekolah"],["kota","Kota tanda tangan"]];
+function renderProfil(){
+ $("profilForm").innerHTML=PROFIL_FIELDS.map(function(f){
+  return '<div><label for="pf-'+f[0]+'">'+f[1]+'</label><input id="pf-'+f[0]+'" data-profil="'+f[0]+'" value="'+esc(state.profil[f[0]]||"")+'"></div>'}).join("");
+}
+function renderAll(){renderExample();renderDash();renderRencana();renderGuru();renderAspek();renderSup();renderBukti();renderRapat();renderProfil()}
+function kopHTML(){var p=state.profil;
+ return '<div class="kop"><b>'+esc(p.sekolah||"Nama Sekolah …")+'</b><span class="sub">'+
+ esc([p.alamat,p.kecamatan,p.kabupaten,p.provinsi].filter(Boolean).join(", ")||"Alamat …")+
+ (p.npsn?" · NPSN "+esc(p.npsn):"")+"</span></div>"}
+function labelContoh(){return state.example?'<div class="label-example">DATA CONTOH — ganti dengan data sekolah Anda</div>':""}
+function ttdKepsek(){var p=state.profil;
+ return '<div class="ttd right"><div class="box">'+esc(p.kota||"…")+", "+esc(tglIndo(iso()))+"<br>Kepala Sekolah<div class='space'></div><b><u>"+esc(p.kepsek||"…")+"</u></b>"+(p.nipKepsek?"<br>NIP. "+esc(p.nipKepsek):"")+"</div></div>"}
+function doPrint(html){$("printArea").innerHTML=html;window.print()}
+function printRencana(){
+ var pr=progresProgram(state.rencana);
+ var rows=state.rencana.map(function(r,i){return "<tr><td class='ctr'>"+(i+1)+"</td><td class='ctr'>"+esc(r.jenis)+"</td><td>"+esc(r.bidang)+"</td><td>"+esc(r.program)+"</td><td>"+esc(r.target||"—")+"</td><td>"+esc(r.pj||"—")+"</td><td>"+esc(tglIndo(r.mulai))+" – "+esc(tglIndo(r.selesai))+"</td><td>"+esc(r.dana||"—")+"</td><td>"+esc(r.status)+"</td><td class='num'>"+clampProgres(r)+"%</td></tr>"}).join("");
+ doPrint('<div class="land">'+kopHTML()+labelContoh()+'<div class="judul">Rencana Kerja Jangka Menengah &amp; Tahunan</div><div class="meta">Tahun pelajaran '+esc(state.profil.tapel||"…")+" · rata-rata progres "+pr.rata+"% ("+pr.selesai+"/"+pr.total+' program selesai)</div><table><thead><tr><th>No</th><th>Jenis</th><th>Bidang</th><th>Program/kegiatan</th><th>Target/indikator</th><th>Penanggung jawab</th><th>Jadwal</th><th>Sumber dana</th><th>Status</th><th>Kemajuan</th></tr></thead><tbody>'+rows+"</tbody></table>"+'<div class="isi"><p><b>Lembar Pengesahan</b> — disetujui rapat dewan pendidik setelah memperhatikan pertimbangan komite sekolah; disahkan kepala sekolah dan diketahui dinas pendidikan kabupaten/kota (sekolah swasta: penyelenggara/yayasan).</p></div><div class="ttd"><div class="box">Disetujui,<br>Komite Sekolah<div class="space"></div><b><u>……………………</u></b></div><div class="box">Diketahui,<br>Dinas Pendidikan / Yayasan<div class="space"></div><b><u>……………………</u></b></div></div>'+ttdKepsek()+'<p class=\"foot\">Sistematika dokumen lengkap: sampul, lembar pengesahan, kata pengantar, daftar isi, Bab I pendahuluan (latar belakang berbasis rapor pendidikan/evaluasi diri, landasan hukum, maksud-tujuan), Bab II profil sekolah (visi-misi), Bab III analisis, Bab IV rencana kerja per tahun (program, kegiatan, indikator, waktu, perkiraan anggaran, pelaksana), Bab V penutup, lampiran SK tim pengembang dan dokumen penyusunan (undangan, daftar hadir, notulen, berita acara). Catatan: RKJM adalah rencana kerja jangka menengah 4 tahun; padanan tahunannya RKJP (rencana kerja jangka pendek 1 tahun, dasar penyusunan RKAS) menurut Permendikdasmen 26/2025. Dokumen pendamping administrasi (GENERIK-WAJAR); sesuaikan dengan format dan pengesahan yang berlaku di sekolah/dinas.</p></div>');
+}
+function printSupHasil(id){
+ var s=state.supervisi.filter(function(x){return x.id===id})[0];if(!s)return;
+ var g=state.guru.filter(function(x){return x.id===s.guruId})[0]||{nama:"(guru dihapus)",nip:""};
+ var ins=instrumenSup(s,state.config);
+ var sk=skorSupervisi(s,state.config);
+ var rows=ins.aspek.map(function(a,i){var v=s.skor?s.skor[a.id]:null;
+  return "<tr><td class='ctr'>"+(i+1)+"</td><td>"+esc(a.nama)+"</td><td class='ctr'>"+(v==null||v===""?"—":esc(v))+"</td><td></td></tr>"}).join("");
+ doPrint('<div class="port">'+kopHTML()+labelContoh()+'<div class="judul">Hasil Supervisi '+esc(s.jenis)+'</div><div class="isi"><p><b>Guru:</b> '+esc(g.nama)+(g.nip?" (NIP/NUPTK "+esc(g.nip)+")":"")+"<br><b>Tanggal:</b> "+esc(tglIndo(s.tanggal))+"<br><b>Kelas/mapel:</b> "+esc([s.kelas,s.mapel].filter(Boolean).join(" · ")||"—")+"</p></div>"+
+ '<table><thead><tr><th>No</th><th>Aspek yang diamati (skala '+ins.skalaMin+"–"+ins.skalaMaks+')</th><th>Skor</th><th>Catatan / Fakta</th></tr></thead><tbody>'+rows+
+ '<tr><th colspan="2">Jumlah skor / rata-rata</th><th>'+(sk.rata==null?"belum dinilai":sk.rata.toFixed(2)+" ("+sk.persen+"%)")+"</th><th>Predikat: "+(sk.persen==null?"—":sk.persen>=91?"A (Amat Baik)":sk.persen>=81?"B (Baik)":sk.persen>=71?"C (Cukup)":sk.persen>=61?"D (Sedang)":"E (Kurang)")+"</th></tr></tbody></table>"+
+ '<div class="isi"><p><b>Catatan/temuan:</b> '+esc(s.catatan||"—")+"</p><p><b>Tindak lanjut:</b> "+esc(s.tindak||"—")+" ("+esc(s.statusTindak)+")</p></div>"+
+ '<div class="ttd"><div class="box">Guru yang disupervisi<div class="space"></div><b><u>'+esc(g.nama)+"</u></b></div><div class=\"box\">Supervisor<div class=\"space\"></div><b><u>……………………</u></b></div>"+
+ '<div class="box">'+esc(state.profil.kota||"…")+", "+esc(tglIndo(s.tanggal||iso()))+'<br>Kepala Sekolah<div class="space"></div><b><u>'+esc(state.profil.kepsek||"…")+"</u></b>"+(state.profil.nipKepsek?"<br>NIP. "+esc(state.profil.nipKepsek):"")+"</div></div>"+
+ '<p class="foot">Catatan: skala pada instrumen ini adalah skala instrumen sekolah yang dikonfigurasi sendiri, bukan instrumen resmi. Hasil supervisi bersifat terbatas untuk pembinaan.</p></div>');
+}
+function printRekapSup(){
+ var rekap=rekapGuru(state.guru,state.supervisi,state.config);
+ var rows=rekap.map(function(x,i){return "<tr><td class='ctr'>"+(i+1)+"</td><td>"+esc(x.guru.nama)+"</td><td>"+esc(x.guru.mapel||"—")+"</td><td class='ctr'>"+x.jumlah+"</td><td class='ctr'>"+(x.rataPersen==null?"—":x.rataPersen+"%")+"</td><td class='ctr'>"+x.tindakBelum+"</td></tr>"}).join("");
+ doPrint('<div class="land">'+kopHTML()+labelContoh()+'<div class="judul">Rekap Supervisi Guru</div><div class="meta">Tahun pelajaran '+esc(state.profil.tapel||"…")+" semester "+esc(state.profil.semester||"…")+'</div><table><thead><tr><th>No</th><th>Guru</th><th>Mata pelajaran/tugas</th><th>Jumlah supervisi</th><th>Rata-rata skor</th><th>Tindak lanjut belum selesai</th></tr></thead><tbody>'+rows+"</tbody></table>"+ttdKepsek()+"</div>");
+}
+function printBukti(){
+ var kb=kelengkapanBukti(state.bukti);
+ var rows=state.bukti.map(function(b,i){return "<tr><td class='ctr'>"+(i+1)+"</td><td>"+esc(b.nama)+"</td><td>"+esc(b.kategori||"—")+"</td><td>"+esc(b.lokasi||"—")+"</td><td>"+esc(b.status)+"</td><td>"+esc(b.ket||"—")+"</td></tr>"}).join("");
+ doPrint('<div class="land">'+kopHTML()+labelContoh()+'<div class="judul">Daftar Bukti Kerja Kepala Sekolah</div><div class="meta">Kelengkapan '+kb.persen+"% — "+kb.tersedia+" tersedia, "+kb.sebagian+" sebagian, "+kb.belum+" belum ada dari "+kb.total+' dokumen</div><table><thead><tr><th>No</th><th>Dokumen/bukti</th><th>Kategori/indikator</th><th>Lokasi/tautan</th><th>Status</th><th>Keterangan</th></tr></thead><tbody>'+rows+"</tbody></table>"+ttdKepsek()+'<p class="foot">Catatan: komponen IA2024 meliputi kinerja pendidik, kepemimpinan kepala sekolah, iklim lingkungan belajar, dan hasil belajar; kelompokkan bukti mengikuti komponen tersebut. Daftar dasar pendamping kerja kepala sekolah; pemetaan ke butir akreditasi ada di modul Akreditasi terpisah.</p></div>');
+}
+function printNotulen(id){
+ var p=state.rapat.filter(function(x){return x.id===id})[0];if(!p)return;
+ function daftar(t){var items=String(t||"").split("\n").filter(function(x){return x.trim()});
+  return items.length?"<ol>"+items.map(function(x){return "<li>"+esc(x.trim())+"</li>"}).join("")+"</ol>":"<p>—</p>"}
+ doPrint('<div class="port">'+kopHTML()+labelContoh()+'<div class="judul">Notulen Rapat</div><div class="isi"><p><b>'+esc(p.judul)+"</b><br>Tanggal: "+esc(tglIndo(p.tanggal))+(p.tempat?" · Tempat: "+esc(p.tempat):"")+"</p><p><b>Peserta:</b></p>"+daftar(p.peserta)+"<p><b>Keputusan:</b></p>"+daftar(p.keputusan)+"<p><b>Tindak lanjut:</b></p>"+daftar(p.tindak)+"</div>"+ttdKepsek()+"</div>");
+}
+function download(name,text,type){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type||"text/csv;charset=utf-8"}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},500)}
+var edit={rencana:"",guru:"",supervisi:"",bukti:"",rapat:""};
+function clearForm(kind,ids){edit[kind]="";ids.forEach(function(id){$(id).value=""})}
+document.querySelectorAll("#tabs button").forEach(function(b){b.onclick=function(){
+ document.querySelectorAll("#tabs button").forEach(function(x){x.classList.toggle("active",x===b)});
+ document.querySelectorAll(".panel").forEach(function(p){p.classList.toggle("active",p.id===b.dataset.tab)})}});
+document.querySelector('#tabs button[data-tab="beranda"]').click();
+
+
+// Impor rencana + instrumen supervisi (importer bersama, pratinjau dulu)
+function impKepsek(jenis,sheets){
+ var h=jenis==="rencana"?parseImportRencana(sheets,state,$("impJenisRencana").value):parseImportInstrumen(sheets,state);
+ if(!h.ok)return alert(h.pesan);
+ Imp.pratinjau({judul:jenis==="rencana"?"Rencana RKJM/RKT":"Instrumen supervisi",sheetNama:h.sheetNama,mapping:h.mapping,header:h.header,contoh:h.contoh,ringkasan:h.ringkasan},function(){
+  var sebelum=JSON.stringify(state);
+  if(jenis==="rencana")h.rencanaBaru.forEach(function(r){state.rencana.push(Object.assign({id:uid("r")},r))});
+  else h.aspekBaru.forEach(function(nama){state.config.aspek.push({id:uid("a"),nama:nama})});
+  if(!save())state=JSON.parse(sebelum);
+  renderAll();alert("Impor "+jenis+" selesai: "+h.ringkasan);
+ });
+}
+function impKepsekFile(jenis){return function(){var f=this.files[0];this.value="";if(!f)return;
+ Imp.bacaFile(f).then(function(sheets){impKepsek(jenis,sheets)})
+ .catch(function(e){alert("File tidak bisa dibaca. Periksa file-nya, lalu coba lagi. Rincian: "+(e&&e.message?e.message:e))});
+}}
+$("impFileRencana").onchange=impKepsekFile("rencana");
+$("impFileInstrumen").onchange=impKepsekFile("instrumen");
+$("impBtnRencana").onclick=function(){var t=$("impTeksRencana").value;if(!t.trim())return alert("Tempel tabel rencana dulu.");impKepsek("rencana",Imp.bacaTeks(t))};
+$("impBtnInstrumen").onclick=function(){var t=$("impTeksInstrumen").value;if(!t.trim())return alert("Tempel tabel instrumen dulu.");impKepsek("instrumen",Imp.bacaTeks(t))};
+$("saveRencana").onclick=function(){
+ var program=$("rProgram").value.trim();if(!program)return alert("Program wajib diisi.");
+ var mulai=$("rMulai").value,selesai=$("rSelesai").value;
+ if(mulai&&!parseTanggal(mulai))return alert("Tanggal mulai belum benar. Periksa lagi.");
+ if(selesai&&!parseTanggal(selesai))return alert("Tanggal selesai belum benar. Periksa lagi.");
+ if(mulai&&selesai&&selesai<mulai)return alert("Tanggal selesai sebelum tanggal mulai.");
+ var progres=Number($("rProgres").value);
+ if(!isFinite(progres)||progres<0||progres>100)return alert("Kemajuan harus 0-100.");
+ var rec={id:edit.rencana||uid("r"),jenis:$("rJenis").value,bidang:$("rBidang").value,program:program,
+  target:$("rTarget").value.trim(),pj:$("rPj").value.trim(),mulai:mulai,selesai:selesai,
+  status:$("rStatus").value,progres:Math.round(progres),dana:$("rDana").value.trim()};
+ if(rec.status==="Selesai")rec.progres=100;
+ if(edit.rencana)state.rencana=state.rencana.map(function(x){return x.id===edit.rencana?rec:x});
+ else state.rencana.push(rec);
+ if(save()){clearForm("rencana",["rProgram","rTarget","rPj","rDana"]);$("rProgres").value=0;renderAll()}};
+$("clearRencana").onclick=function(){clearForm("rencana",["rProgram","rTarget","rPj","rDana","rMulai","rSelesai"]);$("rProgres").value=0};
+
+$("saveGuru").onclick=function(){
+ var nama=$("gNama").value.trim(),nip=$("gNip").value.trim();
+ if(!nama)return alert("Nama guru wajib diisi.");
+ if(nip&&state.guru.some(function(x){return x.nip===nip&&x.id!==edit.guru}))return alert("NIP/NUPTK sudah dipakai guru lain.");
+ var rec={id:edit.guru||uid("g"),nama:nama,nip:nip,mapel:$("gMapel").value.trim()};
+ if(edit.guru)state.guru=state.guru.map(function(x){return x.id===edit.guru?rec:x});else state.guru.push(rec);
+ if(save()){clearForm("guru",["gNama","gNip","gMapel"]);renderAll()}};
+$("clearGuru").onclick=function(){clearForm("guru",["gNama","gNip","gMapel"])};
+
+$("addAspek").onclick=function(){var nama=$("aNama").value.trim();if(!nama)return alert("Nama aspek wajib diisi.");
+ if(state.config.aspek.some(function(a){return a.nama.toLowerCase()===nama.toLowerCase()}))return alert("Aspek dengan nama itu sudah ada.");
+ state.config.aspek.push({id:uid("a"),nama:nama});if(save()){$("aNama").value="";renderAll()}};
+$("saveConfig").onclick=function(){var min=Number($("cfgMin").value),maks=Number($("cfgMaks").value);
+ if(!isFinite(min)||!isFinite(maks)||maks<=min)return alert("Skala maksimum harus lebih besar dari minimum.");
+ state.config.skalaMin=min;state.config.skalaMaks=maks;if(save())renderAll()};
+
+$("saveSupervisi").onclick=function(){
+ if(!$("sGuru").value)return alert("Tambahkan guru dulu di daftar guru, lalu pilih guru yang disupervisi.");
+ var tanggal=$("sTanggal").value;
+ if(tanggal&&!parseTanggal(tanggal))return alert("Tanggal supervisi belum benar. Periksa lagi.");
+ var lama=edit.supervisi?state.supervisi.filter(function(x){return x.id===edit.supervisi})[0]:null;
+ var ins=lama?instrumenSup(lama,state.config):snapshotInstrumen(state.config);
+ var skor={},valid=true;
+ document.querySelectorAll("[data-skor]").forEach(function(inp){
+  if(inp.value==="")return;var v=Number(inp.value);
+  if(!isFinite(v)||v<ins.skalaMin||v>ins.skalaMaks)valid=false;else skor[inp.dataset.skor]=v});
+ if(!valid)return alert("Skor harus dalam skala "+ins.skalaMin+"–"+ins.skalaMaks+".");
+ var rec={id:edit.supervisi||uid("s"),guruId:$("sGuru").value,tanggal:tanggal,jenis:$("sJenis").value,
+  kelas:$("sKelas").value.trim(),mapel:$("sMapel").value.trim(),skor:skor,instrumen:ins,
+  catatan:$("sCatatan").value.trim(),tindak:$("sTindak").value.trim(),statusTindak:$("sStatusTindak").value};
+ if(edit.supervisi)state.supervisi=state.supervisi.map(function(x){return x.id===edit.supervisi?rec:x});
+ else state.supervisi.push(rec);
+ if(save()){clearForm("supervisi",["sKelas","sMapel","sCatatan","sTindak"]);renderAll()}};
+$("clearSupervisi").onclick=function(){clearForm("supervisi",["sKelas","sMapel","sCatatan","sTindak"]);renderAspek()};
+
+$("saveBukti").onclick=function(){
+ var nama=$("bNama").value.trim();if(!nama)return alert("Nama dokumen wajib diisi.");
+ if(state.bukti.some(function(x){return x.nama.toLowerCase()===nama.toLowerCase()&&x.id!==edit.bukti}))
+  return alert("Dokumen dengan nama itu sudah ada di daftar bukti.");
+ var rec={id:edit.bukti||uid("b"),nama:nama,kategori:$("bKategori").value.trim(),
+  lokasi:$("bLokasi").value.trim(),status:$("bStatus").value,ket:$("bKet").value.trim()};
+ if(edit.bukti)state.bukti=state.bukti.map(function(x){return x.id===edit.bukti?rec:x});else state.bukti.push(rec);
+ if(save()){clearForm("bukti",["bNama","bKategori","bLokasi","bKet"]);renderAll()}};
+$("clearBukti").onclick=function(){clearForm("bukti",["bNama","bKategori","bLokasi","bKet"])};
+
+$("saveRapat").onclick=function(){
+ var judul=$("pJudul").value.trim();if(!judul)return alert("Judul rapat wajib diisi.");
+ var tanggal=$("pTanggal").value;
+ if(tanggal&&!parseTanggal(tanggal))return alert("Tanggal rapat belum benar. Periksa lagi.");
+ var rec={id:edit.rapat||uid("p"),tanggal:tanggal,judul:judul,tempat:$("pTempat").value.trim(),
+  peserta:$("pPeserta").value.trim(),keputusan:$("pKeputusan").value.trim(),tindak:$("pTindak").value.trim()};
+ if(edit.rapat)state.rapat=state.rapat.map(function(x){return x.id===edit.rapat?rec:x});else state.rapat.push(rec);
+ if(save()){clearForm("rapat",["pJudul","pTempat","pPeserta","pKeputusan","pTindak"]);renderAll()}};
+$("clearRapat").onclick=function(){clearForm("rapat",["pJudul","pTempat","pPeserta","pKeputusan","pTindak","pTanggal"])};
+
+$("saveProfil").onclick=function(){
+ document.querySelectorAll("[data-profil]").forEach(function(inp){state.profil[inp.dataset.profil]=inp.value.trim()});
+ if(save()){renderAll();alert("Profil tersimpan.")}};
+$("backupBtn").onclick=function(){
+ if(state.example&&!confirm("Data saat ini masih data contoh. Tetap unduh file cadangan?"))return;
+ download("cadangan-kepala-sekolah-"+iso()+".json",
+  JSON.stringify({app:"kepala-sekolah.v1",version:1,exportedAt:new Date().toISOString(),data:state},null,2),
+  "application/json")};
+$("restoreFile").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();
+ r.onload=function(){var o;try{o=JSON.parse(String(r.result))}catch(e){return alert("Isi file cadangan tidak dapat dibaca. Data saat ini tidak berubah.")}
+  if(!validBackup(o))return alert("File cadangan ditolak karena isinya tidak cocok untuk alat ini. Data saat ini tidak berubah.");
+  if(!confirm("Memulihkan akan mengganti seluruh data Kepala Sekolah saat ini dengan isi file cadangan. Data yang diganti tidak bisa dikembalikan. Lanjutkan?"))return;
+  var prev=state;state=migrasiSnapshot(o.data);
+  try{if(!save())throw new Error("save");
+   edit={rencana:"",guru:"",supervisi:"",bukti:"",rapat:""};renderAll()}
+  catch(e){state=prev;try{localStorage.setItem(KEY,JSON.stringify(prev))}catch(e2){}
+   edit={rencana:"",guru:"",supervisi:"",bukti:"",rapat:""};renderAll();
+   return alert("Data gagal dipulihkan. Data sebelumnya tetap ada.")}
+  alert("Data berhasil dipulihkan dari file cadangan.")};
+ r.readAsText(f);this.value=""};
+$("resetExample").onclick=function(){if(!confirm("Muat ulang data contoh? Data saat ini diganti."))return;
+ state=seed();if(save())renderAll()};
+$("clearAll").onclick=function(){if(!confirm("Hapus semua data alat ini dan mulai dari kosong? Data yang dihapus tidak bisa dikembalikan. Unduh file cadangan dulu bila masih dibutuhkan."))return;
+ var profil=state.profil;state=kosong();state.profil=profil;if(save())renderAll()};
+
+$("printRencana").onclick=printRencana;
+$("printRekapSup").onclick=printRekapSup;
+$("printBukti").onclick=printBukti;
+$("csvRencana").onclick=function(){download("rkjm-rkt.csv",csvText([["Jenis","Bidang","Program","Target","PJ","Mulai","Selesai","Status","Progres %","Sumber dana"]]
+ .concat(state.rencana.map(function(r){return [r.jenis,r.bidang,r.program,r.target,r.pj,r.mulai,r.selesai,r.status,clampProgres(r),r.dana]}))))};
+$("csvSup").onclick=function(){download("rekap-supervisi.csv",csvText([["Tanggal","Guru","Jenis","Kelas","Mapel","Rata-rata","Persen","Catatan","Tindak lanjut","Status tindak lanjut"]]
+ .concat(state.supervisi.map(function(s){var sk=skorSupervisi(s,state.config);
+  return [s.tanggal,guruName(s.guruId),s.jenis,s.kelas,s.mapel,sk.rata==null?"":sk.rata.toFixed(2),sk.persen==null?"":sk.persen,s.catatan,s.tindak,s.statusTindak]}))))};
+$("csvBukti").onclick=function(){download("daftar-bukti-kerja-kepsek-dasar.csv",csvText([["Dokumen","Kategori","Lokasi/tautan","Status","Keterangan"]]
+ .concat(state.bukti.map(function(b){return [b.nama,b.kategori,b.lokasi,b.status,b.ket]}))))};
+$("csvRapat").onclick=function(){download("rapat-notulen.csv",csvText([["Tanggal","Judul","Tempat","Peserta","Keputusan","Tindak lanjut"]]
+ .concat(state.rapat.map(function(p){return [p.tanggal,p.judul,p.tempat,p.peserta,p.keputusan,p.tindak]}))))};
+
+document.addEventListener("click",function(e){
+ var t=e.target;
+ function find(attr){return t.closest?t.closest("["+attr+"]"):null}
+ var b;
+ if(b=find("data-edit-rencana")){var r=state.rencana.filter(function(x){return x.id===b.dataset.editRencana})[0];if(!r)return;
+  edit.rencana=r.id;$("rJenis").value=r.jenis;$("rBidang").value=r.bidang;$("rProgram").value=r.program;
+  $("rTarget").value=r.target||"";$("rPj").value=r.pj||"";$("rMulai").value=r.mulai||"";$("rSelesai").value=r.selesai||"";
+  $("rStatus").value=r.status;$("rProgres").value=r.progres;$("rDana").value=r.dana||"";window.scrollTo(0,0);return}
+ if(b=find("data-del-rencana")){if(!confirm("Hapus program ini? Yang sudah dihapus tidak bisa dikembalikan."))return;
+  state.rencana=state.rencana.filter(function(x){return x.id!==b.dataset.delRencana});if(save())renderAll();return}
+ if(b=find("data-edit-guru")){var g=state.guru.filter(function(x){return x.id===b.dataset.editGuru})[0];if(!g)return;
+  edit.guru=g.id;$("gNama").value=g.nama;$("gNip").value=g.nip||"";$("gMapel").value=g.mapel||"";return}
+ if(b=find("data-del-guru")){var gid=b.dataset.delGuru;
+  if(state.supervisi.some(function(s){return s.guruId===gid}))return alert("Guru masih punya catatan supervisi; hapus supervisinya dulu.");
+  if(!confirm("Hapus guru ini? Yang sudah dihapus tidak bisa dikembalikan."))return;
+  state.guru=state.guru.filter(function(x){return x.id!==gid});if(save())renderAll();return}
+ if(b=find("data-del-aspek")){if(!confirm("Hapus aspek ini? Skor lama pada aspek ini tidak lagi dihitung."))return;
+  state.config.aspek=state.config.aspek.filter(function(a){return a.id!==b.dataset.delAspek});if(save())renderAll();return}
+ if(b=find("data-edit-supervisi")){var s=state.supervisi.filter(function(x){return x.id===b.dataset.editSupervisi})[0];if(!s)return;
+  edit.supervisi=s.id;$("sGuru").value=s.guruId;$("sTanggal").value=s.tanggal||"";$("sJenis").value=s.jenis;
+  $("sKelas").value=s.kelas||"";$("sMapel").value=s.mapel||"";$("sCatatan").value=s.catatan||"";
+  $("sTindak").value=s.tindak||"";$("sStatusTindak").value=s.statusTindak;
+  renderSkorForm(instrumenSup(s,state.config));
+  document.querySelectorAll("[data-skor]").forEach(function(inp){var v=s.skor?s.skor[inp.dataset.skor]:null;inp.value=v==null?"":v});
+  window.scrollTo(0,0);return}
+ if(b=find("data-del-supervisi")){if(!confirm("Hapus catatan supervisi ini? Yang sudah dihapus tidak bisa dikembalikan."))return;
+  state.supervisi=state.supervisi.filter(function(x){return x.id!==b.dataset.delSupervisi});if(save())renderAll();return}
+ if(b=find("data-print-sup")){printSupHasil(b.dataset.printSup);return}
+ if(b=find("data-edit-bukti")){var bu=state.bukti.filter(function(x){return x.id===b.dataset.editBukti})[0];if(!bu)return;
+  edit.bukti=bu.id;$("bNama").value=bu.nama;$("bKategori").value=bu.kategori||"";$("bLokasi").value=bu.lokasi||"";
+  $("bStatus").value=bu.status;$("bKet").value=bu.ket||"";window.scrollTo(0,0);return}
+ if(b=find("data-del-bukti")){if(!confirm("Hapus bukti ini dari daftar? Yang sudah dihapus tidak bisa dikembalikan."))return;
+  state.bukti=state.bukti.filter(function(x){return x.id!==b.dataset.delBukti});if(save())renderAll();return}
+ if(b=find("data-edit-rapat")){var p=state.rapat.filter(function(x){return x.id===b.dataset.editRapat})[0];if(!p)return;
+  edit.rapat=p.id;$("pTanggal").value=p.tanggal||"";$("pJudul").value=p.judul;$("pTempat").value=p.tempat||"";
+  $("pPeserta").value=p.peserta||"";$("pKeputusan").value=p.keputusan||"";$("pTindak").value=p.tindak||"";window.scrollTo(0,0);return}
+ if(b=find("data-del-rapat")){if(!confirm("Hapus catatan rapat dan notulen ini? Yang sudah dihapus tidak bisa dikembalikan."))return;
+  state.rapat=state.rapat.filter(function(x){return x.id!==b.dataset.delRapat});if(save())renderAll();return}
+ if(b=find("data-print-rapat")){printNotulen(b.dataset.printRapat);return}
+});
+$("sTanggal").value=iso();$("pTanggal").value=iso();
+renderAll();
+</script></body></html>

@@ -1,0 +1,740 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Administrasi Laboratorium Sekolah</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#172033;font:14px Arial,Helvetica,sans-serif}.top{background:#0b4d82;color:#fff;padding:18px max(16px,calc((100% - 1240px)/2))}.top h1{font-size:23px;margin:0 0 5px}.top p{margin:0;opacity:.92}.app{max-width:1240px;margin:auto;padding:16px}.card{background:#fff;border:1px solid #d7e0ea;border-radius:9px;padding:15px;margin:13px 0;box-shadow:0 1px 2px #1231}.card h2{font-size:17px;color:#0b4d82;margin:0 0 10px}.card h3{font-size:14px;color:#0b4d82;margin:14px 0 7px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}.wide{grid-column:1/-1}label{font-size:12px;color:#475569;display:block;margin:3px 0}input,select,textarea{width:100%;padding:8px;border:1px solid #b8c7d8;border-radius:5px;background:#fff;font:inherit}button{padding:8px 11px;margin:4px 5px 4px 0;border:1px solid #8aa7c1;border-radius:5px;background:#fff;color:#17324c;font:inherit;cursor:pointer}button.primary{background:#0b4d82;border-color:#0b4d82;color:#fff}button.danger{color:#9b1c1c;border-color:#dca5a5}.tabs{display:flex;overflow:auto;gap:3px;background:#dce8f3;padding:6px;border-radius:7px}.tabs button{margin:0;white-space:nowrap;border:0;background:transparent}.tabs button.active{background:#0b4d82;color:#fff}.panel{display:none}.panel.active{display:block}.notice,.example{padding:10px 12px;border-radius:7px;margin:12px 0;font-size:13px;line-height:1.55}.notice{background:#fff8df;border:1px solid #e9c65b}.example{background:#fff0ee;border:1px solid #d65a4a}.wrap{overflow:auto;border:1px solid #d4dce5;border-radius:5px;max-width:100%}table{width:100%;border-collapse:collapse;background:#fff;font-size:12.5px}th,td{border:1px solid #aebdcc;padding:6px;vertical-align:top}th{background:#e5eef6;text-align:center;color:#17324c}td.num{text-align:right;font-variant-numeric:tabular-nums}td.ctr{text-align:center}.small{font-size:12px;color:#526476}.pill{display:inline-block;border-radius:999px;background:#dcebf9;color:#0b4d82;padding:2px 7px;font-size:11px;white-space:nowrap}.bad{background:#fee2e2;color:#9b1c1c}.low{background:#fff2cc}.ok{background:#d9ead3}.summary{display:flex;gap:10px;flex-wrap:wrap}.summary div{border-left:4px solid #0b4d82;background:#eef5fb;padding:9px 12px;min-width:140px}.summary b{font-size:18px;display:block}.summary .alert{border-left-color:#b91c1c;background:#fef2f2}.actions{white-space:nowrap}.print{display:none}
+@media(max-width:560px){.app{padding:10px}.top{padding:14px}.grid{grid-template-columns:1fr}.card{padding:11px}.tabs{position:sticky;top:0;z-index:2;border-radius:0}.summary div{min-width:calc(50% - 5px)}}
+@media print{body{background:#fff;color:#000;font-size:10.5pt}.top,.no-print{display:none!important}.app{padding:0;max-width:none}.print{display:block}@page land{size:330mm 215mm;margin:10mm}@page port{size:215mm 330mm;margin:13mm}.land{page:land}.port{page:port}table{font-size:8.5pt}th,td{padding:2.5px 4px;word-break:break-word}thead{display:table-header-group}tr{break-inside:avoid}.kop{text-align:center;border-bottom:3px double #000;padding-bottom:5px;margin-bottom:8px}.kop b{display:block;font-size:15pt}.kop .sub{font-size:10pt}.judul{text-align:center;font-size:13pt;font-weight:bold;margin:8px 0 2px;text-transform:uppercase}.meta{text-align:center;margin:2px 0 8px}.label-example{text-align:center;border:1px solid #000;font-weight:bold;padding:2px;margin-bottom:6px}.ttd{display:flex;justify-content:space-between;margin-top:10px;break-inside:avoid}.ttd .box{min-width:220px}.space{height:44px}.foot{font-size:8.5pt;margin-top:8px;line-height:1.5}}
+</style><style id="desain-sistem">:root{--aksen-alat:#4f621c}@media screen and (prefers-color-scheme:dark){:root{--aksen-alat:#b3c97a}}
+/* ===== Sistem visual Tools Sekolah: buku register =====
+   Kertas hangat, tinta pekat, judul serif dokumen, aksen tinta stempel per alat.
+   Hanya layar (@media screen). Cetak F4 tidak disentuh blok ini. */
+@media screen{
+:root{--kertas:#f7f4ec;--kartu:#fffdf8;--tinta:#1c2430;--tinta-2:#55606e;--garis:#ddd5c2;--garis-kuat:#b9ae94;--aksen:var(--aksen-alat,#24507a);--aksen-lembut:#ece7d8;--fokus:#b45309;--bahaya:#9b1c1c;--baik:#1e6b4a}
+body{background:var(--kertas)!important;color:var(--tinta);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;margin:0}
+.top,body>header{background:var(--tinta)!important;color:#f3efe3!important;padding:26px max(20px,calc((100% - 1180px)/2)) 22px;border-bottom:4px solid var(--aksen)}
+.top h1,body>header h1{font-family:Georgia,"Times New Roman",serif;font-weight:600;font-size:clamp(24px,4vw,34px);letter-spacing:.2px;margin:0 0 6px;color:#f3efe3}
+.top p,body>header p{margin:0;max-width:72ch;font-size:14.5px;line-height:1.6;color:#d8d2bf;opacity:1}
+.top b,body>header b{color:#fff}
+.app,main{max-width:1180px;margin:0 auto;padding:22px 20px 40px}
+body>.noPrint{max-width:1180px;margin:0 auto;padding:26px 20px 40px}
+body>.noPrint>h1{font-family:Georgia,"Times New Roman",serif;font-weight:600;font-size:clamp(24px,4vw,34px);margin:0 0 6px}
+.card,section.card,main>section{background:var(--kartu)!important;border:1px solid var(--garis)!important;border-radius:10px;padding:20px 22px;margin:0 0 18px;box-shadow:0 1px 0 rgba(28,36,48,.05)}
+.card h2,main>section>h2,h2{font-family:Georgia,"Times New Roman",serif;font-weight:600;font-size:20px;color:var(--tinta)!important;margin:0 0 14px;padding-bottom:9px;border-bottom:2px solid var(--aksen)}
+.card h3,h3{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--aksen)!important;margin:20px 0 9px}
+p{line-height:1.6}
+.small,.hint{font-size:13px;color:var(--tinta-2)!important;line-height:1.6}
+label{font-size:13px;font-weight:600;color:var(--tinta)!important;display:block;margin:0 0 5px}
+input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--garis-kuat);border-radius:7px;background:#fff;color:var(--tinta);font:inherit;font-size:15px}
+textarea{min-height:76px}
+input:focus,select:focus,textarea:focus{border-color:var(--aksen);outline:3px solid rgba(180,83,9,.35);outline-offset:1px}
+button{min-height:44px;padding:10px 16px;margin:6px 8px 6px 0;border:1px solid var(--garis-kuat);border-radius:7px;background:#fff;color:var(--tinta);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;transition:background .12s,border-color .12s}
+button:hover{border-color:var(--tinta);background:var(--aksen-lembut)}
+button.primary,button.utama{background:var(--aksen)!important;border-color:var(--aksen)!important;color:#fff!important}
+button.primary:hover,button.utama:hover{filter:brightness(1.12)}
+button.danger,button.warn{color:var(--bahaya)!important;border-color:#d8a7a7;background:#fff}
+button.danger:hover,button.warn:hover{background:#fdf0f0;border-color:var(--bahaya)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--fokus);outline-offset:2px}
+.tabs{display:flex;gap:2px;overflow-x:auto;background:transparent!important;padding:0!important;border-bottom:2px solid var(--garis-kuat);border-radius:0!important;margin:0 0 18px;scrollbar-width:thin}
+.tabs button{margin:0;border:0;border-bottom:3px solid transparent;border-radius:7px 7px 0 0;background:transparent;color:var(--tinta-2);white-space:nowrap;padding:11px 14px}
+.tabs button:hover{background:var(--aksen-lembut);color:var(--tinta)}
+.tabs button.active{background:transparent!important;color:var(--aksen)!important;border-bottom-color:var(--aksen);font-weight:700}
+nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 14px}nav a{color:var(--aksen);font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+.notice,.warn{background:#fbf6e3!important;border:1px dashed var(--garis-kuat)!important;border-radius:8px;padding:13px 16px;margin:0 0 16px;font-size:14px;line-height:1.65}
+.example,.contoh{background:#fdf1ec!important;border:1px dashed #c98a76!important;border-radius:8px;padding:13px 16px;margin:0 0 16px;font-size:14px;line-height:1.65}
+.wrap{overflow-x:auto;border:1px solid var(--garis);border-radius:8px;max-width:100%;background:#fff}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:13.5px}
+th,td{border:0;border-bottom:1px solid var(--garis);padding:9px 10px;vertical-align:top}
+th{background:var(--aksen-lembut)!important;color:var(--tinta)!important;font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;text-align:left}
+tbody tr:nth-child(even) td{background:#faf7ef}
+tbody tr:hover td{background:#f3eedd}
+td.num,.num{text-align:right;font-variant-numeric:tabular-nums}
+td.ctr{text-align:center}
+.pill{display:inline-block;border:1px solid currentColor;border-radius:4px;background:transparent!important;padding:1px 7px;font-size:11.5px;font-weight:700;letter-spacing:.03em;white-space:nowrap;color:var(--aksen)}
+.pill.bad,.bad{color:var(--bahaya)}
+.pill.ok,.ok{color:var(--baik)}
+.summary,.cards{display:flex;gap:14px;flex-wrap:wrap}
+.summary div,.cards .card{border:0!important;border-top:3px solid var(--aksen)!important;background:transparent!important;box-shadow:none;border-radius:0;padding:10px 4px 4px;min-width:150px;flex:1 1 150px;margin:0}
+.summary b,.cards .card b{font-family:Georgia,"Times New Roman",serif;font-size:28px;font-weight:600;display:block;line-height:1.15;font-variant-numeric:tabular-nums}
+.summary .alert{border-top-color:var(--bahaya)!important;background:transparent!important}
+.grid{gap:14px}
+a{color:var(--aksen)}
+::selection{background:#e8d9ae}
+@media(max-width:640px){
+ .app,main{padding:16px 14px 34px}
+ body>.noPrint{padding:18px 14px 34px}
+ .card,section.card,main>section{padding:16px 15px}
+ .top,body>header{padding:20px 16px 17px}
+ .tabs{position:sticky;top:0;z-index:5;background:var(--kertas)!important}
+ .summary div,.cards .card{min-width:calc(50% - 8px);flex-basis:calc(50% - 8px)}
+ button{padding:10px 13px}
+ th,td{padding:8px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-color-scheme:dark){
+ :root{--kertas:#171a16;--kartu:#20241f;--tinta:#e9e4d3;--tinta-2:#b6b09c;--garis:#3a3f36;--garis-kuat:#5c6257;--aksen-lembut:#2b2f28;--fokus:#e8a33d;--bahaya:#f0a3a3;--baik:#8fd0ae}
+ .top,body>header{background:#101208!important;border-bottom-color:var(--aksen)}
+ input,select,textarea,button,.wrap,table{background:#262b24;color:var(--tinta)}
+ button.primary,button.utama{color:#171a16!important;font-weight:700}
+ tbody tr:nth-child(even) td{background:#232820}
+ tbody tr:hover td{background:#2c322a}
+ .notice,.warn{background:#2a2718!important}
+ .example,.contoh{background:#2e211c!important}
+ .summary .alert{background:transparent!important}
+ .H{background:#274a33!important}.S{background:#4a3f1c!important}.I{background:#24425e!important}.A{background:#5e2a2a!important}.DL{background:#3d2f4d!important}
+}
+}
+</style>
+</head><body>
+<div class="top"><h1>Administrasi Laboratorium Sekolah</h1><p>Inventaris alat dan bahan, kartu stok, peminjaman alat, jadwal praktikum yang menandai bentrok, dan jurnal. Data hanya di perangkat ini, tanpa internet. <b>Alat bantu kerja laboratorium, bukan pengganti inventaris aset sarpras atau sistem resmi.</b>.</p></div>
+<main class="app"><div class="no-print">
+<div id="example"></div>
+<div class="notice"><b>Stok akhir <b>dihitung dari kartu stok</b> (stok awal + masuk - keluar - rusak - hilang), tidak diisi langsung dan tidak boleh di bawah nol. Batas stok menipis <b>bisa diatur untuk tiap alat/bahan</b> dan tidak diambil dari aturan resmi. Aset tetap tetap dicatat di inventaris sarpras; alat ini untuk kerja harian laboratorium. Data hanya di perangkat ini, jadi unduh file cadangan secara berkala.</div>
+<div class="tabs" id="tabs">
+<button data-tab="beranda">Beranda</button><button data-tab="inventaris">Inventaris</button><button data-tab="stok">Kartu Stok</button><button data-tab="pinjam">Peminjaman</button><button data-tab="jadwal">Jadwal Praktikum</button><button data-tab="jurnal">Jurnal</button><button data-tab="laporan">Laporan &amp; Cetak</button><button data-tab="profil">Profil &amp; File Cadangan</button>
+</div>
+
+<section class="panel" id="beranda"><div class="card"><h2>Ringkasan</h2><div class="summary" id="summary"></div>
+<h3>Perlu perhatian</h3><div id="dashWarn"></div>
+<p class="small">Urutan kerja: isi Profil, catat inventaris alat dan bahan beserta stok awal, catat keluar masuk pada kartu stok setiap praktikum, catat peminjaman dan pengembalian alat, susun jadwal, isi jurnal, lalu buat rekap akhir bulan atau semester.</p></div></section>
+
+<section class="panel" id="inventaris"><div class="card"><h2>Inventaris Alat &amp; Bahan</h2>
+<div class="grid">
+<div><label for="iKode">Kode alat/bahan *</label><input id="iKode" placeholder="mis. ALT-001 / BHP-001"></div>
+<div class="wide"><label for="iNama">Nama *</label><input id="iNama"></div>
+<div><label for="iKategori">Kategori</label><select id="iKategori"><option>Alat</option><option>Bahan</option></select></div>
+<div><label for="iSatuan">Satuan *</label><input id="iSatuan" placeholder="unit / ml / gram / lembar"></div>
+<div><label for="iStokAwal">Stok awal *</label><input id="iStokAwal" type="number" min="0" step="any"></div>
+<div><label for="iStokMin">Batas stok menipis (peringatan)</label><input id="iStokMin" type="number" min="0" step="any"></div>
+<div><label for="iLokasi">Lokasi / lemari</label><input id="iLokasi"></div>
+<div><label for="iKondisi">Kondisi</label><select id="iKondisi"><option>Baik</option><option>Rusak ringan</option><option>Rusak berat</option><option>Perlu kalibrasi</option></select></div>
+<div><label for="iKedaluwarsa">Kedaluwarsa (bahan)</label><input id="iKedaluwarsa" type="date"></div>
+<div class="wide"><label for="iCatatan">Catatan (merk/ukuran, bahaya, kode aset sarpras)</label><input id="iCatatan"></div>
+</div>
+<button class="primary" id="saveItem">Simpan alat/bahan</button><button id="cancelItem">Batal mengubah</button>
+<h3>Impor inventaris dari Excel/CSV</h3>
+<p class="small">Pilih file .xlsx/.csv/.tsv. Kolom dikenali dari judulnya: kode, nama, kategori, satuan, jumlah/stok (menjadi stok awal), stok minimum, lokasi/ruang/lemari, kondisi, merk/ukuran, tahun, sumber/asal (masuk catatan), kedaluwarsa. Urutan kolom bebas dan baris judul di atasnya dilewati. File lama tanpa judul kolom dengan urutan kode, nama, kategori, satuan, stok awal, stok minimum, lokasi, kondisi tetap diterima. Kode yang sudah ada dilewati dan dilaporkan; baris tanpa kode diberi kode sementara IMP- dan seterusnya. Anda bisa memeriksa kolom yang akan diambil sebelum menyimpan.</p>
+<input type="file" id="csvItem" accept=".xlsx,.csv,.tsv,.txt">
+<h3>Daftar inventaris</h3><div class="wrap" id="itemTable"></div>
+</div></section>
+
+<section class="panel" id="stok"><div class="card"><h2>Kartu Stok (keluar masuk)</h2>
+<div class="grid">
+<div class="wide"><label for="tItem">Alat/bahan *</label><select id="tItem"></select></div>
+<div><label for="tTanggal">Tanggal *</label><input id="tTanggal" type="date"></div>
+<div><label for="tJenis">Jenis</label><select id="tJenis"><option value="masuk">Masuk</option><option value="keluar">Keluar (dipakai praktikum)</option><option value="rusak">Rusak</option><option value="hilang">Hilang</option></select></div>
+<div><label for="tJumlah">Jumlah *</label><input id="tJumlah" type="number" min="0" step="any"></div>
+<div><label for="tKeperluan">Keperluan / praktikum</label><input id="tKeperluan"></div>
+<div><label for="tPetugas">Petugas</label><input id="tPetugas"></div>
+</div>
+<button class="primary" id="saveTx">Simpan catatan stok</button>
+<p class="small">Catatan keluar, rusak, atau hilang ditolak bila membuat stok akhir di bawah nol. Menghapus catatan juga ditolak bila sesudahnya stok menjadi di bawah nol.</p>
+<h3>Riwayat keluar masuk</h3><div class="wrap" id="txTable"></div>
+</div></section>
+
+<section class="panel" id="pinjam"><div class="card"><h2>Peminjaman Alat</h2>
+<div class="grid">
+<div class="wide"><label for="pItem">Alat *</label><select id="pItem"></select></div>
+<div><label for="pPeminjam">Peminjam (guru/kelompok) *</label><input id="pPeminjam"></div>
+<div><label for="pKelas">Kelas</label><input id="pKelas"></div>
+<div><label for="pJumlah">Jumlah *</label><input id="pJumlah" type="number" min="1" step="any"></div>
+<div><label for="pTanggal">Tanggal pinjam *</label><input id="pTanggal" type="date"></div>
+<div><label for="pRencana">Rencana kembali *</label><input id="pRencana" type="date"></div>
+<div class="wide"><label for="pCatatan">Catatan</label><input id="pCatatan"></div>
+</div>
+<button class="primary" id="savePinjam">Simpan Peminjaman</button>
+<p class="small">Jumlah yang dipinjam tidak boleh melebihi stok yang tersedia (stok akhir dikurangi yang sedang dipinjam). Pengembalian dicatat pada baris peminjaman di tabel, termasuk kondisi alat saat kembali.</p>
+<h3>Daftar peminjaman</h3><div class="wrap" id="pinjamTable"></div>
+</div></section>
+
+<section class="panel" id="jadwal"><div class="card"><h2>Jadwal Praktikum</h2>
+<div class="grid">
+<div><label for="jLab">Ruang laboratorium *</label><input id="jLab" placeholder="Lab IPA 1"></div>
+<div><label for="jKelas">Kelas *</label><input id="jKelas"></div>
+<div><label for="jGuru">Guru *</label><input id="jGuru"></div>
+<div><label for="jMapel">Mata pelajaran</label><input id="jMapel"></div>
+<div><label for="jHari">Hari *</label><select id="jHari"><option>Senin</option><option>Selasa</option><option>Rabu</option><option>Kamis</option><option>Jumat</option><option>Sabtu</option><option>Minggu</option></select></div>
+<div><label for="jSlot">Jam *</label><input id="jSlot" placeholder="mis. 07.00-08.30 / jam 1-2"></div>
+<div><label for="jTanggal">Tanggal (opsional)</label><input id="jTanggal" type="date"></div>
+<div class="wide"><label for="jMateri">Materi praktikum</label><input id="jMateri"></div>
+</div>
+<button class="primary" id="saveJadwal">Simpan Jadwal</button><button id="cancelJadwal">Batal mengubah</button>
+<p class="small">Jadwal dianggap bentrok bila laboratorium, kelas, atau guru yang sama dipakai pada hari dan jam yang sama. Tulis jam dengan cara yang sama setiap kali, misalnya selalu 07.00-08.30. Jadwal yang bentrok ditandai merah.</p>
+<h3>Daftar jadwal</h3><div class="wrap" id="jadwalTable"></div>
+</div></section>
+
+<section class="panel" id="jurnal"><div class="card"><h2>Jurnal Praktikum</h2>
+<div class="grid">
+<div><label for="jrTanggal">Tanggal *</label><input id="jrTanggal" type="date"></div>
+<div><label for="jrKelas">Kelas *</label><input id="jrKelas"></div>
+<div><label for="jrGuru">Guru</label><input id="jrGuru"></div>
+<div class="wide"><label for="jrMateri">Materi *</label><input id="jrMateri"></div>
+<div class="wide"><label for="jrCatatan">Catatan kegiatan / alat-bahan dipakai, kondisi alat sebelum–sesudah, dan keselamatan</label><textarea id="jrCatatan" rows="2"></textarea></div>
+<div class="wide"><label for="jrKendala">Kendala / kejadian</label><textarea id="jrKendala" rows="2"></textarea></div>
+</div>
+<button class="primary" id="saveJurnal">Simpan Jurnal</button><button id="cancelJurnal">Batal mengubah</button>
+<h3>Riwayat jurnal</h3><div class="wrap" id="jurnalTable"></div>
+</div></section>
+
+<section class="panel" id="laporan"><div class="card"><h2>Laporan &amp; Cetak</h2>
+<button class="primary" data-print="stok">Cetak rekap stok (F4 mendatar)</button>
+<button class="primary" data-print="kartu">Cetak kartu stok tiap alat/bahan (F4 mendatar)</button>
+<button class="primary" data-print="pinjam">Cetak rekap peminjaman (F4 mendatar)</button>
+<button class="primary" data-print="jadwal">Cetak jadwal praktikum (F4 mendatar)</button>
+<button class="primary" data-print="jurnal">Cetak jurnal praktikum (F4 mendatar)</button>
+<h3>Unduh data (CSV, dibuka di Excel)</h3>
+<button data-csv="inventaris">Unduh inventaris (CSV)</button><button data-csv="transaksi">Unduh kartu stok (CSV)</button><button data-csv="pinjam">Unduh peminjaman (CSV)</button><button data-csv="jadwal">Unduh jadwal (CSV)</button>
+<p class="small">Kertas F4 ukuran 215x330 mm. Pada jendela cetak, pilih ukuran F4 atau ukuran khusus 215x330 mm dengan skala 100%.</p>
+</div></section>
+
+<section class="panel" id="profil"><div class="card"><h2>Profil Lab &amp; Sekolah</h2>
+<div class="grid" id="profilForm"></div>
+<button class="primary" id="saveProfil">Simpan Profil</button>
+<h3>File Cadangan &amp; Pulihkan</h3>
+<button id="backupBtn">Unduh file cadangan</button>
+<label for="restoreFile">Pulihkan dari file cadangan (mengganti seluruh data, diminta persetujuan dulu)</label>
+<input type="file" id="restoreFile" accept=".json,application/json">
+<h3>Data contoh</h3>
+<button id="seedBtn">Muat ulang data contoh</button><button class="danger" id="emptyBtn">Mulai dari data kosong (menghapus semua data)</button>
+<p class="small">Data hanya tersimpan di perangkat ini. Unduh file cadangan secara berkala. Sebelum memulihkan, aplikasi memeriksa isi file, kode yang sama, stok, dan tanggal. Data hanya diganti bila file cocok.</p>
+</div></section>
+</div><div class="print" id="printArea"></div></main>
+<script>
+/* ===IMPORTER-BERSAMA-START=== */
+/* Importer bersama Tools Sekolah — pola dari demo SPJ BOSP.
+   Murni (tanpa DOM) kecuali impPratinjau. Nol library/CDN.
+   API: Imp.parseCSVText, Imp.parseXLSXSheets(buf)->[{name,rows}],
+   Imp.bacaFile(file)->Promise<[{name,rows}]>, Imp.cariHeader(rows,alias,wajib),
+   Imp.barisKeObjek(rows,headerIdx,mapping), Imp.angkaID, Imp.tanggalID,
+   Imp.idTeks, Imp.normHeader, Imp.pratinjau({judul,sheet,mapping,header,contoh,ringkasan},onOk) */
+const Imp=(()=>{
+function normHeader(c){return String(c==null?"":c).trim().toLowerCase().replace(/[\s_]+/g," ").replace(/[.:]+$/,"").trim();}
+function idTeks(v){if(v==null)return "";if(typeof v==="number"){return Number.isInteger(v)?String(v):String(v);}return String(v).trim().replace(/^'/,"");}
+function angkaID(raw){if(raw==null)return null;if(typeof raw==="number")return raw;let s=String(raw).trim();if(!s)return null;const neg=s.startsWith("(")&&s.endsWith(")");s=s.replace(/[()]/g,"").replace(/rp\.?/gi,"").replace(/[^0-9.,-]/g,"");if(!s||s==="-")return null;
+ if(s.includes(",")&&s.includes("."))s=s.replace(/\./g,"").replace(",",".");
+ else if(s.includes(",")){const i=s.lastIndexOf(","),t=s.slice(i+1);s=(t.length===2)?s.slice(0,i).replace(/\./g,"")+"."+t:s.replace(/,/g,"");}
+ else if(s.includes(".")){const p=s.split(".");if(p.slice(1).every(x=>x.length===3))s=p.join("");}
+ const v=parseFloat(s);return isNaN(v)?null:(neg?-v:v);}
+function _iso(y,m,d){if(m<1||m>12||d<1||d>31)return null;const dt=new Date(Date.UTC(y,m-1,d));if(dt.getUTCMonth()!==m-1||dt.getUTCDate()!==d)return null;const p=x=>String(x).padStart(2,"0");return y+"-"+p(m)+"-"+p(d);}
+function tanggalID(raw){if(raw==null)return null;if(typeof raw==="number"){if(raw>=30000&&raw<=60000){const d=new Date(Math.round((raw-25569)*86400000));return _iso(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate());}return null;}
+ const s=String(raw).trim();if(!s)return null;let m;
+ if(m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))return _iso(+m[1],+m[2],+m[3]);
+ if(m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/))return _iso(+m[3],+m[2],+m[1]);
+ if(m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2})$/))return _iso(2000+(+m[3]),+m[2],+m[1]);
+ const bln={jan:1,feb:2,mar:3,apr:4,mei:5,jun:6,jul:7,agu:8,sep:9,okt:10,nov:11,des:12};
+ m=s.toLowerCase().match(/^(\d{1,2})[\s\-]([a-z]{3})[a-z]*[\s\-](\d{4})/);if(m&&bln[m[2]])return _iso(+m[3],bln[m[2]],+m[1]);
+ return null;}
+function parseCSVText(text){if(text.charCodeAt(0)===0xFEFF)text=text.slice(1);
+ const counts={",":0,";":0,"\t":0};
+ for(const line of text.split(/\r\n|\r|\n/).filter(l=>l.trim()).slice(0,8)){let q=false;for(const ch of line){if(ch==='"')q=!q;else if(!q&&ch in counts)counts[ch]++;}}
+ let delim=",";for(const k of [";","\t",","])if(counts[k]>counts[delim])delim=k;
+ const rows=[];let row=[],f="",q=false;
+ for(let i=0;i<text.length;i++){const ch=text[i];
+  if(q){if(ch==='"'){if(text[i+1]==='"'){f+='"';i++;}else q=false;}else f+=ch;}
+  else if(ch==='"')q=true;
+  else if(ch===delim){row.push(f);f="";}
+  else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&text[i+1]==="\n")i++;row.push(f);f="";rows.push(row);row=[];}
+  else f+=ch;}
+ row.push(f);rows.push(row);
+ while(rows.length&&rows[rows.length-1].every(c=>String(c).trim()===""))rows.pop();
+ return rows;}
+/* Batas ukuran impor (R4): file sekolah asli jauh di bawah ini; batas
+   menolak file raksasa/zip-bomb sebelum memori habis. Ditegakkan pada
+   ukuran terdeklarasi DAN byte hasil dekompresi yang benar-benar dibaca
+   (header ZIP bisa berbohong), per catatan dan kumulatif yang diekstrak. */
+const BATAS_FILE=32*1024*1024,BATAS_ENTRI=32*1024*1024,BATAS_TOTAL=64*1024*1024,BATAS_JUMLAH_ENTRI=512;
+function _pesanTerlaluBesar(){return new Error("File terlalu besar untuk diimpor (batas 32 MB). Ekspor ulang dari Dapodik/Excel sebagai .xlsx atau CSV yang lebih kecil, lalu coba lagi.");}
+async function _unzip(buf){const u8=new Uint8Array(buf),dv=new DataView(buf);let eocd=-1;
+ if(u8.length>BATAS_FILE)throw _pesanTerlaluBesar();
+ for(let i=u8.length-22;i>=Math.max(0,u8.length-22-65536);i--){if(dv.getUint32(i,true)===0x06054b50){eocd=i;break;}}
+ if(eocd<0)throw new Error("File ini bukan file Excel (.xlsx) yang bisa dibaca. Ekspor ulang file-nya, lalu coba lagi.");
+ const entries={},count=dv.getUint16(eocd+10,true);let off=dv.getUint32(eocd+16,true);const dec=new TextDecoder("utf-8");
+ if(count>BATAS_JUMLAH_ENTRI)throw _pesanTerlaluBesar();
+ for(let n=0;n<count;n++){if(off+46>u8.length||dv.getUint32(off,true)!==0x02014b50)break;
+  const nl=dv.getUint16(off+28,true),el=dv.getUint16(off+30,true),cl=dv.getUint16(off+32,true);
+  if(off+46+nl>u8.length)throw new Error("File Excel (.xlsx) ini rusak dan tidak bisa dibaca. Ekspor ulang file-nya, lalu coba lagi.");
+  entries[dec.decode(u8.subarray(off+46,off+46+nl))]={method:dv.getUint16(off+10,true),csize:dv.getUint32(off+20,true),usize:dv.getUint32(off+24,true),lho:dv.getUint32(off+42,true)};
+  off+=46+nl+el+cl;}
+ let totalEkstrak=0;
+ async function extract(name){const e=entries[name];if(!e)return null;
+  if(e.csize===0xFFFFFFFF||e.usize===0xFFFFFFFF||e.usize>BATAS_ENTRI||totalEkstrak+e.usize>BATAS_TOTAL)throw _pesanTerlaluBesar();
+  if(e.lho+30>u8.length)throw new Error("File Excel (.xlsx) ini rusak dan tidak bisa dibaca. Ekspor ulang file-nya, lalu coba lagi.");
+  const start=e.lho+30+dv.getUint16(e.lho+26,true)+dv.getUint16(e.lho+28,true);
+  if(start>u8.length||start+e.csize>u8.length)throw new Error("File Excel (.xlsx) ini rusak dan tidak bisa dibaca. Ekspor ulang file-nya, lalu coba lagi.");
+  const comp=u8.subarray(start,start+e.csize);
+  if(e.method===0){if(comp.length>BATAS_ENTRI||totalEkstrak+comp.length>BATAS_TOTAL)throw _pesanTerlaluBesar();totalEkstrak+=comp.length;return comp;}
+  if(e.method===8){const ds=new DecompressionStream("deflate-raw");
+   const reader=new Blob([comp]).stream().pipeThrough(ds).getReader();
+   const potongan=[];let terbaca=0;
+   for(;;){const{done,value}=await reader.read();if(done)break;
+    terbaca+=value.length;
+    if(terbaca>BATAS_ENTRI||totalEkstrak+terbaca>BATAS_TOTAL){try{await reader.cancel();}catch(_){}throw _pesanTerlaluBesar();}
+    potongan.push(value);}
+   totalEkstrak+=terbaca;
+   const hasil=new Uint8Array(terbaca);let pos=0;
+   for(const p of potongan){hasil.set(p,pos);pos+=p.length;}
+   return hasil;}
+  throw new Error("Isi file Excel ini memakai cara simpan yang tidak didukung aplikasi ini: "+e.method);}
+ return{entries,extract};}
+function _xmlDec(s){return s.replace(/&#x([0-9a-fA-F]+);/g,(_,h)=>String.fromCodePoint(parseInt(h,16))).replace(/&#(\d+);/g,(_,d)=>String.fromCodePoint(+d)).replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,"&");}
+function _shared(xml){const out=[];if(!xml)return out;let m;const re=/<si>([\s\S]*?)<\/si>/g;
+ while((m=re.exec(xml)))out.push([...m[1].matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map(x=>_xmlDec(x[1])).join(""));return out;}
+function _colIdx(l){let n=0;for(const ch of l)n=n*26+(ch.charCodeAt(0)-64);return n-1;}
+function _sheet(xml,shared){const rows=[];let rm;const rowRe=/<row[^>]*>([\s\S]*?)<\/row>/g;
+ while((rm=rowRe.exec(xml))){const cells=[];let max=-1,cm;const cRe=/<c\s+([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;
+  while((cm=cRe.exec(rm[1]))){const attrs=cm[1],inner=cm[2]||"";
+   const rM=attrs.match(/r="([A-Z]+)\d+"/),idx=rM?_colIdx(rM[1]):max+1;
+   const tM=attrs.match(/t="([^"]+)"/),t=tM?tM[1]:"n";let val=null;
+   if(t==="inlineStr"){const parts=[...inner.matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map(x=>_xmlDec(x[1]));val=parts.join("");}
+   else{const vm=inner.match(/<v>([\s\S]*?)<\/v>/);if(vm){const raw=vm[1];
+    if(t==="s")val=shared[+raw]!==undefined?shared[+raw]:"";
+    else if(t==="b")val=raw==="1";
+    else if(t==="str")val=_xmlDec(raw);
+    else{const num=parseFloat(raw);val=isNaN(num)?_xmlDec(raw):num;}}}
+   cells[idx]=val;if(idx>max)max=idx;}
+  const row=[];for(let i=0;i<=max;i++)row.push(cells[i]===undefined?null:cells[i]);rows.push(row);}
+ return rows;}
+async function parseXLSXSheets(buf){const zip=await _unzip(buf),dec=new TextDecoder("utf-8");
+ const ss=await zip.extract("xl/sharedStrings.xml"),shared=ss?_shared(dec.decode(ss)):[];
+ const wb=await zip.extract("xl/workbook.xml"),rels=await zip.extract("xl/_rels/workbook.xml.rels");
+ const sheets=[];
+ if(wb&&rels){const wbX=dec.decode(wb),relX=dec.decode(rels),relMap={};
+  for(const m of relX.matchAll(/<Relationship\b[^>]*>/g)){const id=/Id="([^"]+)"/.exec(m[0]),tg=/Target="([^"]+)"/.exec(m[0]);if(id&&tg)relMap[id[1]]=tg[1];}
+  for(const m of wbX.matchAll(/<sheet\b[^>]*>/g)){const nm=/name="([^"]*)"/.exec(m[0]),id=/r:id="([^"]+)"/.exec(m[0]);
+   if(id&&relMap[id[1]]){let t=relMap[id[1]].replace(/^\//,"");const path=t.startsWith("xl/")?t:"xl/"+t.replace(/^\.\//,"");
+    const bytes=await zip.extract(path);if(bytes)sheets.push({name:nm?_xmlDec(nm[1]):path,rows:_sheet(dec.decode(bytes),shared)});}}}
+ if(!sheets.length){for(const k of Object.keys(zip.entries).filter(k=>/^xl\/worksheets\/[^/]+\.xml$/.test(k)).sort()){
+   const bytes=await zip.extract(k);if(bytes)sheets.push({name:k,rows:_sheet(dec.decode(bytes),shared)});}}
+ if(!sheets.length)throw new Error("Lembar kerja tidak ditemukan di file Excel ini. Periksa file-nya, lalu coba lagi.");
+ return sheets;}
+async function bacaFile(file){
+ if(file&&file.size>BATAS_FILE)throw _pesanTerlaluBesar();
+ const buf=await file.arrayBuffer();const u8=new Uint8Array(buf);
+ if(u8.length>BATAS_FILE)throw _pesanTerlaluBesar();
+ /* .xls lama (format biner OLE) tidak didukung: kenali dari nama dan
+    dari tanda tangannya, jangan biarkan jatuh ke parser CSV yang
+    menghasilkan pesan "header tidak ditemukan" yang menyesatkan. */
+ const nama=String((file&&file.name)||"");
+ const ole=u8[0]===0xD0&&u8[1]===0xCF&&u8[2]===0x11&&u8[3]===0xE0;
+ if(ole||/\.xls$/i.test(nama))throw new Error("File .xls lama tidak bisa dibaca. Buka file itu di Excel, simpan sebagai .xlsx atau CSV, lalu impor file barunya.");
+ if(u8[0]===0x50&&u8[1]===0x4B)return parseXLSXSheets(buf);
+ return[{name:file.name||"CSV",rows:parseCSVText(new TextDecoder("utf-8").decode(buf))}];}
+function bacaTeks(text){return[{name:"Tempel",rows:parseCSVText(text)}];}
+/* alias: {field:[nama header...]}; wajib: [field...]. Dua putaran exact->prefix.
+   Field boleh punya alias sama? Tidak: field pertama menang exact. */
+function petakanHeader(row,alias){const mapping={},dipakai=new Set();
+ for(const exact of[true,false]){row.forEach((cell,idx)=>{const h=normHeader(cell);if(!h||dipakai.has(idx))return;
+  for(const field of Object.keys(alias)){if(field in mapping)continue;
+   const hit=exact?alias[field].some(a=>normHeader(a)===h):alias[field].some(a=>{const na=normHeader(a);return na.length>=3&&h.startsWith(na);});
+   if(hit){mapping[field]=idx;dipakai.add(idx);break;}}});}
+ return mapping;}
+function cariHeader(rows,alias,wajib,maxScan){maxScan=maxScan||15;let terbaik=null;
+ for(let i=0;i<Math.min(rows.length,maxScan);i++){const m=petakanHeader(rows[i]||[],alias);
+  const skor=Object.keys(m).length;
+  if(wajib.every(f=>f in m))return{headerIdx:i,mapping:m,header:rows[i]};
+  if(!terbaik||skor>terbaik.skor)terbaik={headerIdx:i,mapping:m,header:rows[i],skor};}
+ return null;}
+function barisKeObjek(rows,headerIdx,mapping){const out=[];
+ for(const row of rows.slice(headerIdx+1)){if(!row||row.every(c=>c==null||String(c).trim()===""))continue;
+  const o={}; /* audit 15 Des: baris mentah (_row) TIDAK ikut objek — kolom sensitif (NIK/email/telepon) tidak pernah masuk objek/pratinjau */for(const f of Object.keys(mapping)){const i=mapping[f];o[f]=i<row.length?row[i]:null;}out.push(o);}
+ return out;}
+/* Pilih sheet terbaik: yang headernya ketemu; bila >1 ketemu, yang skor mapping terbesar. */
+function pilihSheet(sheets,alias,wajib){let best=null;
+ for(const s of sheets){const h=cariHeader(s.rows,alias,wajib);if(h){const skor=Object.keys(h.mapping).length;
+  if(!best||skor>best.skor)best={sheet:s,headerIdx:h.headerIdx,mapping:h.mapping,header:h.header,skor};}}
+ return best;}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+/* Pratinjau pemetaan + konfirmasi. info:{judul,sheetNama,mapping,header,contoh:[objek],ringkasan} */
+function pratinjau(info,onOk){const lama=document.getElementById("impPratinjau");if(lama)lama.remove();
+ const wrap=document.createElement("div");wrap.id="impPratinjau";
+ wrap.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:center;justify-content:center;padding:12px";
+ const LABEL={nama:"Nama",nis:"NIS/NIPD",nisn:"NISN",kelas:"Kelas/rombel",jk:"Jenis kelamin",lahir:"Tanggal lahir",ortu:"Orang tua/wali",telp:"Telepon",alamat:"Alamat",status:"Status",nip:"NIP",nuptk:"NUPTK",jabatan:"Jabatan",mapel:"Mata pelajaran",jenis:"Jenis",tanggal:"Tanggal",nominal:"Nominal",keterangan:"Keterangan",kode:"Kode",judul:"Judul",pengarang:"Pengarang"};const lab=f=>LABEL[f]||f.replace(/([a-z])([A-Z])/g,"$1 $2").replace(/^./,c=>c.toUpperCase());
+ const peta=Object.keys(info.mapping).map(f=>"<tr><td style='padding:4px 8px;border:1px solid #ccc'>"+esc(lab(f))+"</td><td style='padding:4px 8px;border:1px solid #ccc'>"+esc(info.header[info.mapping[f]])+"</td></tr>").join("");
+ const contoh=(info.contoh||[]).slice(0,5).map(o=>"<tr>"+Object.keys(info.mapping).map(f=>"<td style='padding:4px 8px;border:1px solid #ccc'>"+esc(idTeks(o[f]))+"</td>").join("")+"</tr>").join("");
+ wrap.innerHTML="<div style='background:#fff;color:#111;max-width:760px;width:100%;max-height:90vh;overflow:auto;border-radius:10px;padding:18px;font-family:system-ui,sans-serif'>"
+  +"<h3 style='margin:0 0 8px'>Periksa sebelum impor: "+esc(info.judul||"")+"</h3>"
+  +"<p style='margin:0 0 8px'>Lembar: <b>"+esc(info.sheetNama||"-")+"</b>. "+esc(info.ringkasan||"")+"</p>"
+  +"<p style='margin:0 0 4px'><b>Kolom yang akan diambil</b> (kolom lain diabaikan, tidak disimpan):</p>"
+  +"<table style='border-collapse:collapse;margin-bottom:10px'><tr><th style='padding:4px 8px;border:1px solid #ccc;text-align:left'>Isian di aplikasi</th><th style='padding:4px 8px;border:1px solid #ccc;text-align:left'>Kolom file</th></tr>"+peta+"</table>"
+  +(contoh?"<p style='margin:0 0 4px'><b>Contoh baris</b>:</p><div style='overflow:auto'><table style='border-collapse:collapse;margin-bottom:10px'><tr>"+Object.keys(info.mapping).map(f=>"<th style='padding:4px 8px;border:1px solid #ccc;text-align:left'>"+esc(lab(f))+"</th>").join("")+"</tr>"+contoh+"</table></div>":"")
+  +"<div style='display:flex;gap:8px;justify-content:flex-end'><button id='impBatal' style='padding:8px 16px'>Batal</button><button id='impOk' style='padding:8px 16px;font-weight:bold'>Impor sekarang</button></div></div>";
+ document.body.appendChild(wrap);
+ wrap.querySelector("#impBatal").onclick=()=>wrap.remove();
+ wrap.querySelector("#impOk").onclick=()=>{wrap.remove();onOk();};}
+return{normHeader,idTeks,angkaID,tanggalID,parseCSVText,parseXLSXSheets,bacaFile,bacaTeks,petakanHeader,cariHeader,barisKeObjek,pilihSheet,pratinjau,esc,BATAS:{file:BATAS_FILE,entri:BATAS_ENTRI,catatan:BATAS_ENTRI,total:BATAS_TOTAL}};
+})();
+if(typeof module!=="undefined"&&module.exports)module.exports=Imp;
+/* ===IMPORTER-BERSAMA-END=== */
+/*CORE-START*/
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function iso(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function validTanggal(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s||""))return false;var p=s.split("-").map(Number),d=new Date(p[0],p[1]-1,p[2]);return d.getFullYear()===p[0]&&d.getMonth()===p[1]-1&&d.getDate()===p[2]}
+var BULAN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+function tglIndo(s){if(!validTanggal(s))return "-";var p=s.split("-").map(Number);return p[2]+" "+BULAN[p[1]-1]+" "+p[0]}
+function selisihHari(a,b){if(!validTanggal(a)||!validTanggal(b))return null;var pa=a.split("-").map(Number),pb=b.split("-").map(Number);return Math.round((Date.UTC(pb[0],pb[1]-1,pb[2])-Date.UTC(pa[0],pa[1]-1,pa[2]))/86400000)}
+function tambahHari(s,n){if(!validTanggal(s))return "";var p=s.split("-").map(Number),d=new Date(p[0],p[1]-1,p[2]+n);return iso(d)}
+function num(x){var n=Number(x);return Number.isFinite(n)?n:0}
+function fmt(n){return num(n).toLocaleString("id-ID",{maximumFractionDigits:3})}
+function stokAkhir(item,transaksi){var s=num(item&&item.stokAwal);(transaksi||[]).forEach(function(t){if(t.itemId!==(item&&item.id))return;if(t.jenis==="masuk")s+=num(t.jumlah);else if(t.jenis==="keluar"||t.jenis==="rusak"||t.jenis==="hilang")s-=num(t.jumlah)});return s}
+function dipinjamAktif(itemId,pinjam){var s=0;(pinjam||[]).forEach(function(p){if(p.itemId===itemId&&!p.tanggalKembali)s+=num(p.jumlah)});return s}
+function stokTersedia(item,transaksi,pinjam){return stokAkhir(item,transaksi)-dipinjamAktif(item&&item.id,pinjam)}
+function alarmStok(item,transaksi){var akhir=stokAkhir(item,transaksi),min=num(item&&item.stokMin);return {stokAkhir:akhir,stokMin:min,alarm:min>0&&akhir<=min,habis:akhir<=0}}
+function cekTransaksi(item,transaksi,jenis,jumlah){if(!item)return {ok:false,error:"Alat/bahan tidak ditemukan."};if(["masuk","keluar","rusak","hilang"].indexOf(jenis)<0)return {ok:false,error:"Jenis catatan stok tidak dikenal."};if(!Number.isFinite(Number(jumlah))||Number(jumlah)<=0)return {ok:false,error:"Jumlah harus lebih dari 0."};var akhir=stokAkhir(item,transaksi)+(jenis==="masuk"?Number(jumlah):-Number(jumlah));if(akhir<0)return {ok:false,error:"Tidak bisa disimpan: stok akhir menjadi di bawah nol ("+fmt(akhir)+" "+(item.satuan||"")+"). Stok saat ini "+fmt(stokAkhir(item,transaksi))+"."};return {ok:true,stokAkhir:akhir}}
+function normTeks(s){return String(s||"").trim().toLowerCase().replace(/\s+/g," ")}
+function bentrokJadwal(jadwal){var hasil=[];var list=jadwal||[];for(var i=0;i<list.length;i++)for(var j=i+1;j<list.length;j++){var a=list[i],b=list[j];if(normTeks(a.hari)!==normTeks(b.hari)||normTeks(a.slot)!==normTeks(b.slot)||!normTeks(a.slot))continue;var sebab=[];if(normTeks(a.lab)&&normTeks(a.lab)===normTeks(b.lab))sebab.push("lab sama");if(normTeks(a.kelas)&&normTeks(a.kelas)===normTeks(b.kelas))sebab.push("kelas sama");if(normTeks(a.guru)&&normTeks(a.guru)===normTeks(b.guru))sebab.push("guru sama");if(sebab.length)hasil.push({aId:a.id,bId:b.id,sebab:sebab})}return hasil}
+function statusPinjam(p,hariIni){hariIni=hariIni||iso();if(p.tanggalKembali){var t=selisihHari(p.tanggalKembaliRencana,p.tanggalKembali);return {status:t>0?"kembali terlambat":"kembali",hariTerlambat:Math.max(0,t||0)}}var s=selisihHari(p.tanggalKembaliRencana,hariIni);if(s===null)return {status:"aktif",hariTerlambat:0};return s>0?{status:"terlambat",hariTerlambat:s}:{status:"aktif",hariTerlambat:0}}
+function csvCell(v){var s=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
+function csvText(rows){return "\uFEFF"+rows.map(function(r){return r.map(csvCell).join(";")}).join("\r\n")}
+function parseCsvLine(line){var delim=",",q=false,koma=0,titik=0,i,ch;for(i=0;i<line.length;i++){ch=line[i];if(ch==='"'){if(q&&line[i+1]==='"')i++;else q=!q}else if(!q){if(ch===",")koma++;else if(ch===";")titik++}}if(titik>koma)delim=";";var out=[],cell="",inq=false;for(i=0;i<line.length;i++){ch=line[i];if(ch==='"'){if(inq&&line[i+1]==='"'){cell+='"';i++}else inq=!inq}else if(ch===delim&&!inq){out.push(cell.trim());cell=""}else cell+=ch}out.push(cell.trim());return out}
+function objBiasa(x){return !!x&&typeof x==="object"&&!Array.isArray(x)}
+function idValid(id){return typeof id==="string"&&/^[A-Za-z0-9_-]{1,80}$/.test(id)}
+function validBackup(o){if(!objBiasa(o)||o.app!=="laboratorium.v1"||!objBiasa(o.data))return false;var d=o.data;
+ if(d.versi!==1||!objBiasa(d.profil))return false;
+ var koleksi=["items","transaksi","pinjam","jadwal","jurnal"];
+ for(var c=0;c<koleksi.length;c++)if(!Array.isArray(d[koleksi[c]]))return false;
+ var ids={},kodes={};
+ for(var i=0;i<d.items.length;i++){var it=d.items[i];if(!objBiasa(it)||!idValid(it.id)||ids[it.id])return false;ids[it.id]=1;
+  if(typeof it.kode!=="string"||!it.kode.trim()||kodes[normTeks(it.kode)])return false;kodes[normTeks(it.kode)]=1;
+  if(typeof it.nama!=="string"||!it.nama.trim())return false;
+  if(it.kategori!=="Alat"&&it.kategori!=="Bahan")return false;
+  if(!Number.isFinite(Number(it.stokAwal))||Number(it.stokAwal)<0)return false;
+  if(it.stokMin!=null&&it.stokMin!==""&&(!Number.isFinite(Number(it.stokMin))||Number(it.stokMin)<0))return false;
+  if(it.kedaluwarsa&&!validTanggal(it.kedaluwarsa))return false}
+ for(var t=0;t<d.transaksi.length;t++){var tx=d.transaksi[t];if(!objBiasa(tx)||!idValid(tx.id)||!ids[tx.itemId])return false;
+  if(["masuk","keluar","rusak","hilang"].indexOf(tx.jenis)<0)return false;
+  if(!Number.isFinite(Number(tx.jumlah))||Number(tx.jumlah)<=0)return false;
+  if(!validTanggal(tx.tanggal))return false}
+ for(var s2=0;s2<d.items.length;s2++)if(stokAkhir(d.items[s2],d.transaksi)<0)return false;
+ for(var p=0;p<d.pinjam.length;p++){var pj=d.pinjam[p];if(!objBiasa(pj)||!idValid(pj.id)||!ids[pj.itemId])return false;
+  if(typeof pj.peminjam!=="string"||!pj.peminjam.trim())return false;
+  if(!Number.isFinite(Number(pj.jumlah))||Number(pj.jumlah)<=0)return false;
+  if(!validTanggal(pj.tanggalPinjam)||!validTanggal(pj.tanggalKembaliRencana))return false;
+  if(pj.tanggalKembali&&!validTanggal(pj.tanggalKembali))return false;
+  if(pj.tanggalKembali&&selisihHari(pj.tanggalPinjam,pj.tanggalKembali)<0)return false}
+ for(var j=0;j<d.jadwal.length;j++){var jd=d.jadwal[j];if(!objBiasa(jd)||!idValid(jd.id))return false;
+  if(!String(jd.lab||"").trim()||!String(jd.kelas||"").trim()||!String(jd.guru||"").trim()||!String(jd.hari||"").trim()||!String(jd.slot||"").trim())return false;
+  if(jd.tanggal&&!validTanggal(jd.tanggal))return false}
+ for(var u=0;u<d.jurnal.length;u++){var jr=d.jurnal[u];if(!objBiasa(jr)||!idValid(jr.id)||!validTanggal(jr.tanggal))return false;
+  if(!String(jr.kelas||"").trim()||!String(jr.materi||"").trim())return false}
+ return true}
+/* --- Adapter importer bersama: inventaris laboratorium --- */
+function impTeks(v){return Imp.idTeks(v).trim()}
+function impNorm(v){return impTeks(v).toLowerCase().replace(/\s+/g," ")}
+function impBarisIsi(rows){for(var i=0;i<rows.length;i++){if(rows[i]&&rows[i].some(function(c){return impTeks(c)!==""}))return i}return -1}
+function impHeaderSebagian(sheets,alias){var semua=[];Object.keys(alias).forEach(function(f){alias[f].forEach(function(a){semua.push(Imp.normHeader(a))})});for(var s=0;s<sheets.length;s++){var rows=sheets[s].rows||[];for(var i=0;i<Math.min(rows.length,15);i++){var cocok=0;(rows[i]||[]).forEach(function(c){if(semua.indexOf(Imp.normHeader(c))>=0)cocok++});if(cocok>=2)return true}}return false}
+function impPilihValid(pilih,alias,wajib){if(!pilih)return null;var adaPersis=Object.keys(pilih.mapping).some(function(f){var sel=Imp.normHeader(pilih.header[pilih.mapping[f]]);return alias[f].some(function(a){return Imp.normHeader(a)===sel})});return adaPersis?pilih:null}
+var ALIAS_INVENTARIS={
+ kode:["kode barang","kode item","kode inventaris","no inventaris","nomor inventaris","barcode","kode"],
+ nama:["jenis/nama barang","nama barang","nama alat","nama item","nama bahan","nama"],
+ kategori:["kategori","kelompok","jenis barang","jenis"],
+ satuan:["satuan","unit"],
+ stokAwal:["stok awal","stokawal","jumlah stok","persediaan","saldo awal","jumlah","jumlah","quantity","stok"],
+ stokMin:["stok minimum","stokminimum","stok min","stokmin","minimum stok","batas minimum","minimum"],
+ lokasi:["lokasi/ruang/lemari","lokasi","ruang","lemari","tempat penyimpanan","penyimpanan","rak"],
+ kondisi:["kondisi","keadaan"],
+ merk:["merk/type","merk/tipe","merk","merek","spesifikasi","spec"],
+ tahun:["tahun pembelian","tahun perolehan","tahun"],
+ sumber:["sumber dana","asal usul","sumber","asal"],
+ kedaluwarsa:["tanggal kedaluwarsa","kedaluwarsa","tgl expired","expired","expiry","expire"],
+ catatan:["catatan","keterangan","notes"]};
+function parseImportInventaris(sheets,st){
+ var pilih=impPilihValid(Imp.pilihSheet(sheets,ALIAS_INVENTARIS,["nama"]),ALIAS_INVENTARIS,"nama"),sheet,mapping,header,headerIdx,mode;
+ if(pilih){sheet=pilih.sheet;mapping=pilih.mapping;header=pilih.header;headerIdx=pilih.headerIdx;mode="header"}
+ else if(impHeaderSebagian(sheets,ALIAS_INVENTARIS))return{ok:false,pesan:"Kolom nama tidak ditemukan di file inventaris. Periksa judul kolom file, lalu coba lagi."};
+ else{sheet=sheets[0];if(!sheet||impBarisIsi(sheet.rows||[])<0)return{ok:false,pesan:"File kosong. Pilih file lain, lalu coba lagi."};
+  headerIdx=-1;header=["kode","nama","kategori","satuan","stokAwal","stokMin","lokasi","kondisi"];
+  mapping={kode:0,nama:1,kategori:2,satuan:3,stokAwal:4,stokMin:5,lokasi:6,kondisi:7};mode="urutan-lama"}
+ var objek=Imp.barisKeObjek(sheet.rows,headerIdx,mapping);
+ var kodeSet={};(st.items||[]).forEach(function(it){kodeSet[impNorm(it.kode)]=1});
+ var baru=[],duplikat=0,lewat=0,kodeOtomatis=0,tanggalInvalid=0,urut=1;
+ function kodeBaru(){var k;do{k="IMP-"+String(urut++).padStart(3,"0")}while(kodeSet[impNorm(k)]);return k}
+ objek.forEach(function(o){
+  var nama=impTeks(o.nama);if(!nama){lewat++;return}
+  var kode=impTeks(o.kode);
+  if(kode&&kodeSet[impNorm(kode)]){duplikat++;return}
+  if(!kode){kode=kodeBaru();kodeOtomatis++}
+  kodeSet[impNorm(kode)]=1;
+  var stokAwal=Imp.angkaID(o.stokAwal),stokMin=Imp.angkaID(o.stokMin);
+  var ked="";if(impTeks(o.kedaluwarsa)!==""){ked=Imp.tanggalID(o.kedaluwarsa)||"";if(!ked)tanggalInvalid++}
+  var catatan=[];
+  if(impTeks(o.merk))catatan.push(impTeks(o.merk));
+  if(impTeks(o.tahun))catatan.push("Tahun: "+impTeks(o.tahun));
+  if(impTeks(o.sumber))catatan.push("Sumber: "+impTeks(o.sumber));
+  if(impTeks(o.catatan))catatan.push(impTeks(o.catatan));
+  baru.push({kode:kode,nama:nama,
+   kategori:/bahan|kimia/.test(impNorm(o.kategori))?"Bahan":"Alat",
+   satuan:impTeks(o.satuan)||"unit",
+   stokAwal:(stokAwal!==null&&stokAwal>=0)?stokAwal:0,
+   stokMin:(stokMin!==null&&stokMin>=0)?stokMin:0,
+   lokasi:impTeks(o.lokasi),kondisi:impTeks(o.kondisi)||"Baik",
+   kedaluwarsa:ked,catatan:catatan.join(" · ")});
+ });
+ return{ok:true,mode:mode,sheetNama:sheet.name,mapping:mapping,header:header,contoh:objek,
+  itemBaru:baru,duplikat:duplikat,lewat:lewat,kodeOtomatis:kodeOtomatis,tanggalInvalid:tanggalInvalid,
+  ringkasan:baru.length+" alat/bahan baru, "+duplikat+" kode yang sudah ada dilewati, "+lewat+" baris tidak terbaca dilewati"
+   +(kodeOtomatis?", "+kodeOtomatis+" kode dibuat otomatis (IMP-…)":"")
+   +(tanggalInvalid?", "+tanggalInvalid+" tanggal kedaluwarsa yang tidak terbaca dikosongkan":"")+"."};
+}
+/*CORE-END*/
+
+var KEY="laboratorium.v1.data";
+function $(id){return document.getElementById(id)}
+function uid(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function profilKosong(){return {sekolah:"",npsn:"",alamat:"",kota:"",labNama:"",labJenis:"",penanggungJawab:"",jabatanPJ:"Kepala Laboratorium",kepalaSekolah:"",nipKepsek:"",tahunPelajaran:"",semester:"1"}}
+function kosong(){return {versi:1,example:false,profil:profilKosong(),items:[],transaksi:[],pinjam:[],jadwal:[],jurnal:[]}}
+function seed(){var hariIni=iso();
+ /* Data contoh Ruang Praktik IPA satu SD: 36 jenis (24 alat, 12 bahan).
+    Jumlah alat kelompok mengikuti rombel terbesar 5A (28 siswa, 7 kelompok
+    isi 4) ditambah cadangan; bahan dihitung per botol/pak/kotak agar stok
+    terbaca sebagai unit, bukan mililiter. Penanggung jawab Agus Wijaya. */
+ var mentah=[
+  ["Mikroskop cahaya","Alat","unit",8,2,"Lemari A1","Baik","","Satu unit lensa buram, menunggu servis"],
+  ["Kaca objek (preparat)","Alat","kotak",12,3,"Lemari A1","Baik","",""],
+  ["Kaca penutup","Alat","kotak",10,3,"Lemari A1","Baik","",""],
+  ["Gelas beaker 250 ml","Alat","buah",32,8,"Lemari A2","Baik","",""],
+  ["Gelas ukur 100 ml","Alat","buah",14,4,"Lemari A2","Baik","",""],
+  ["Tabung reaksi","Alat","buah",60,15,"Lemari A2","Baik","",""],
+  ["Rak tabung reaksi","Alat","buah",8,2,"Lemari A2","Baik","",""],
+  ["Penjepit tabung reaksi","Alat","buah",14,4,"Lemari A2","Baik","",""],
+  ["Pembakar spiritus","Alat","buah",8,2,"Lemari A3","Rusak ringan","","Dua sumbu habis, perlu diganti sebelum dipakai"],
+  ["Kaki tiga besi","Alat","buah",8,2,"Lemari A3","Baik","",""],
+  ["Kawat kasa","Alat","buah",8,2,"Lemari A3","Baik","",""],
+  ["Corong kaca","Alat","buah",14,4,"Lemari A2","Baik","",""],
+  ["Pipet tetes","Alat","buah",30,8,"Lemari A2","Baik","",""],
+  ["Termometer alkohol","Alat","buah",14,4,"Lemari A3","Baik","",""],
+  ["Neraca pegas (dinamometer)","Alat","buah",8,2,"Lemari A3","Perlu kalibrasi","","Periksa titik nol sebelum praktikum gaya"],
+  ["Magnet batang","Alat","pasang",14,4,"Lemari A3","Baik","",""],
+  ["Kompas","Alat","buah",14,4,"Lemari A3","Baik","",""],
+  ["Lup (kaca pembesar)","Alat","buah",28,7,"Lemari A1","Baik","","Satu untuk tiap siswa rombel terbesar"],
+  ["Model rangka manusia","Alat","unit",1,0,"Sudut ruang praktik","Baik","","Alat peraga bersama kelas 4A-6A"],
+  ["Globe","Alat","unit",2,1,"Lemari A3","Baik","",""],
+  ["Model torso organ tubuh","Alat","unit",1,0,"Lemari A1","Baik","",""],
+  ["Stopwatch","Alat","buah",8,2,"Lemari A3","Baik","",""],
+  ["Penggaris kayu 100 cm","Alat","buah",4,1,"Lemari A3","Baik","",""],
+  ["Sarung tangan praktik","Alat","pasang",30,8,"Lemari A3","Baik","","Keselamatan saat memakai bahan"],
+  ["Alkohol 70% (botol 500 ml)","Bahan","botol",6,2,"Lemari bahan", "Baik",180,"Mudah terbakar, jauhkan dari api"],
+  ["Kertas saring","Bahan","pak",8,2,"Lemari bahan","Baik","",""],
+  ["Indikator universal","Bahan","kotak",4,3,"Lemari bahan","Baik",25,"Stok mendekati minimum dan kedaluwarsa dekat"],
+  ["Larutan iodin","Bahan","botol",4,1,"Lemari bahan","Rusak ringan",-15,"Sudah kedaluwarsa, jangan dipakai, menunggu pemusnahan"],
+  ["Cuka dapur (asam asetat encer)","Bahan","botol",6,2,"Lemari bahan","Baik",150,"Untuk uji asam-basa"],
+  ["Soda kue","Bahan","pak",8,2,"Lemari bahan","Baik",200,""],
+  ["Garam dapur","Bahan","pak",6,2,"Lemari bahan","Baik","","Untuk praktik larutan"],
+  ["Gula pasir","Bahan","pak",4,1,"Lemari bahan","Baik",120,"Untuk praktik larutan"],
+  ["Pewarna makanan","Bahan","set",6,2,"Lemari bahan","Baik",90,""],
+  ["Biji kacang hijau","Bahan","pak",10,3,"Lemari bahan","Baik",60,"Untuk praktik perkecambahan"],
+  ["Media tanam","Bahan","pak",8,2,"Lemari bahan","Baik","","Untuk praktik perkecambahan"],
+  ["Kapas","Bahan","pak",10,3,"Lemari bahan","Baik","",""]];
+ var noAlat=0,noBahan=0;
+ var items=mentah.map(function(x,i){var alat=x[1]==="Alat";if(alat)noAlat++;else noBahan++;
+  return{id:"i"+(i+1),kode:(alat?"ALT-":"BHP-")+String(alat?noAlat:noBahan).padStart(3,"0"),nama:x[0],kategori:x[1],satuan:x[2],stokAwal:x[3],stokMin:x[4],lokasi:x[5],kondisi:x[6],kedaluwarsa:x[7]===""?"":tambahHari(hariIni,x[7]),catatan:x[8]}});
+ var d={versi:1,example:true,
+ profil:{sekolah:"SDN Contoh 01 Sukamaju",npsn:"20101234",alamat:"Jl. Pendidikan No. 12, Desa Sukamaju",kota:"Bogor",labNama:"Ruang Praktik IPA",labJenis:"IPA",penanggungJawab:"Agus Wijaya, S.Pd.",jabatanPJ:"Penanggung jawab praktik IPA",kepalaSekolah:"Dra. Ratna Wulandari, M.Pd.",nipKepsek:"19680512 199303 2 003",tahunPelajaran:"2026/2027",semester:"1"},
+ items:items,
+ transaksi:[
+  {id:"t1",itemId:"i25",tanggal:tambahHari(hariIni,-7),jenis:"keluar",jumlah:1,keperluan:"Praktikum kelas 5A",petugas:"Agus Wijaya, S.Pd."},
+  {id:"t2",itemId:"i4",tanggal:tambahHari(hariIni,-7),jenis:"rusak",jumlah:2,keperluan:"Pecah saat praktikum kelas 5A",petugas:"Agus Wijaya, S.Pd."},
+  {id:"t3",itemId:"i26",tanggal:tambahHari(hariIni,-3),jenis:"keluar",jumlah:1,keperluan:"Praktikum kelas 4A",petugas:"Agus Wijaya, S.Pd."},
+  {id:"t4",itemId:"i27",tanggal:tambahHari(hariIni,-2),jenis:"keluar",jumlah:1,keperluan:"Uji asam-basa kelas 6A",petugas:"Agus Wijaya, S.Pd."},
+  {id:"t5",itemId:"i6",tanggal:tambahHari(hariIni,-5),jenis:"rusak",jumlah:4,keperluan:"Retak saat pencucian sesudah praktikum",petugas:"Agus Wijaya, S.Pd."},
+  {id:"t6",itemId:"i34",tanggal:tambahHari(hariIni,-4),jenis:"masuk",jumlah:2,keperluan:"Pembelian bahan perkecambahan semester ini",petugas:"Agus Wijaya, S.Pd."},
+  {id:"t7",itemId:"i30",tanggal:tambahHari(hariIni,-2),jenis:"keluar",jumlah:1,keperluan:"Uji asam-basa kelas 6A",petugas:"Agus Wijaya, S.Pd."},
+  {id:"t8",itemId:"i13",tanggal:tambahHari(hariIni,-6),jenis:"rusak",jumlah:3,keperluan:"Karet pipet sobek",petugas:"Agus Wijaya, S.Pd."},
+  {id:"t9",itemId:"i29",tanggal:tambahHari(hariIni,-2),jenis:"keluar",jumlah:1,keperluan:"Uji asam-basa kelas 6A",petugas:"Agus Wijaya, S.Pd."},
+  {id:"t10",itemId:"i36",tanggal:tambahHari(hariIni,-3),jenis:"keluar",jumlah:2,keperluan:"Praktikum perkecambahan kelas 4A",petugas:"Agus Wijaya, S.Pd."}],
+ pinjam:[
+  {id:"p1",itemId:"i1",peminjam:"Agus Wijaya, S.Pd.",kelas:"5A",jumlah:6,tanggalPinjam:tambahHari(hariIni,-2),tanggalKembaliRencana:tambahHari(hariIni,-1),tanggalKembali:"",kondisiKembali:"",catatan:"Contoh peminjaman terlambat"},
+  {id:"p2",itemId:"i18",peminjam:"Andini Prameswari, S.Pd.",kelas:"4A",jumlah:14,tanggalPinjam:tambahHari(hariIni,-1),tanggalKembaliRencana:tambahHari(hariIni,1),tanggalKembali:"",kondisiKembali:"",catatan:"Pengamatan bagian tumbuhan"},
+  {id:"p3",itemId:"i16",peminjam:"Agus Wijaya, S.Pd.",kelas:"6A",jumlah:7,tanggalPinjam:tambahHari(hariIni,-1),tanggalKembaliRencana:tambahHari(hariIni,2),tanggalKembali:"",kondisiKembali:"",catatan:"Praktikum gaya magnet"},
+  {id:"p4",itemId:"i4",peminjam:"Kelompok 3",kelas:"4A",jumlah:8,tanggalPinjam:tambahHari(hariIni,-5),tanggalKembaliRencana:tambahHari(hariIni,-4),tanggalKembali:tambahHari(hariIni,-4),kondisiKembali:"Baik, lengkap",catatan:""},
+  {id:"p5",itemId:"i14",peminjam:"Agus Wijaya, S.Pd.",kelas:"6A",jumlah:7,tanggalPinjam:tambahHari(hariIni,-9),tanggalKembaliRencana:tambahHari(hariIni,-8),tanggalKembali:tambahHari(hariIni,-7),kondisiKembali:"Baik, lengkap",catatan:"Kembali terlambat satu hari"}],
+ jadwal:[
+  {id:"j1",lab:"Ruang Praktik IPA",kelas:"5A",guru:"Agus Wijaya, S.Pd.",mapel:"IPAS",hari:"Senin",slot:"07.00-08.30",tanggal:"",materi:"Pengamatan sel dengan mikroskop"},
+  {id:"j2",lab:"Ruang Praktik IPA",kelas:"4A",guru:"Andini Prameswari, S.Pd.",mapel:"IPAS",hari:"Selasa",slot:"07.00-08.30",tanggal:"",materi:"Bagian tumbuhan dan fungsinya"},
+  {id:"j3",lab:"Ruang Praktik IPA",kelas:"6A",guru:"Agus Wijaya, S.Pd.",mapel:"IPAS",hari:"Rabu",slot:"09.00-10.30",tanggal:"",materi:"Uji asam-basa bahan dapur"},
+  {id:"j4",lab:"Ruang Praktik IPA",kelas:"5A",guru:"Agus Wijaya, S.Pd.",mapel:"IPAS",hari:"Kamis",slot:"07.00-08.30",tanggal:"",materi:"Perubahan wujud benda"},
+  {id:"j5",lab:"Ruang Praktik IPA",kelas:"4A",guru:"Andini Prameswari, S.Pd.",mapel:"IPAS",hari:"Jumat",slot:"07.00-08.00",tanggal:"",materi:"Perkecambahan biji kacang hijau"},
+  {id:"j6",lab:"Ruang Praktik IPA",kelas:"6A",guru:"Agus Wijaya, S.Pd.",mapel:"IPAS",hari:"Jumat",slot:"09.00-10.30",tanggal:"",materi:"Gaya magnet dan gaya pegas"}],
+ jurnal:[
+  {id:"jr1",tanggal:tambahHari(hariIni,-7),kelas:"5A",guru:"Agus Wijaya, S.Pd.",materi:"Praktikum larutan",catatan:"Satu botol alkohol 70% terpakai, 2 gelas beaker pecah tercatat di kartu stok.",kendala:""},
+  {id:"jr2",tanggal:tambahHari(hariIni,-3),kelas:"4A",guru:"Andini Prameswari, S.Pd.",materi:"Perkecambahan biji kacang hijau",catatan:"Kapas dan kertas saring terpakai sesuai kartu stok; biji ditanam per kelompok.",kendala:""},
+  {id:"jr3",tanggal:tambahHari(hariIni,-2),kelas:"6A",guru:"Agus Wijaya, S.Pd.",materi:"Uji asam-basa bahan dapur",catatan:"Indikator universal, cuka, dan soda kue terpakai; larutan iodin kedaluwarsa tidak dipakai.",kendala:"Stok indikator universal mendekati minimum"},
+  {id:"jr4",tanggal:tambahHari(hariIni,-9),kelas:"6A",guru:"Agus Wijaya, S.Pd.",materi:"Pengukuran suhu benda",catatan:"Termometer kembali lengkap, terlambat satu hari.",kendala:""}]};
+ return d}
+var state=muat();
+function muat(){try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(validBackup({app:"laboratorium.v1",data:o}))return o}}catch(e){}return seed()}
+function save(){var lama=null;try{lama=localStorage.getItem(KEY);localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){try{if(lama===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,lama)}catch(_){}alert("Data belum tersimpan karena penyimpanan perangkat mungkin penuh. Data lama tetap ada. Segera unduh file cadangan.");return false}}
+function itemById(id){return state.items.find(function(x){return x.id===id})}
+var editItemId="",editJadwalId="",editJurnalId="";
+var PROFIL_FIELDS=[["sekolah","Nama sekolah"],["npsn","NPSN"],["alamat","Alamat"],["kota","Kota/Kabupaten"],["labNama","Nama lab"],["labJenis","Jenis lab"],["penanggungJawab","Penanggung jawab lab"],["jabatanPJ","Jabatan penanggung jawab"],["kepalaSekolah","Kepala sekolah"],["nipKepsek","NIP kepala sekolah (opsional)"],["tahunPelajaran","Tahun pelajaran"],["semester","Semester"]];
+
+function render(){
+ $("example").innerHTML=state.example?'<div class="example"><b>DATA CONTOH.</b> Ganti dengan data laboratorium Anda, atau mulai dari kosong di bagian Profil &amp; File Cadangan.</div>':"";
+ var bentrok=bentrokJadwal(state.jadwal);
+ var alarm=state.items.filter(function(it){return alarmStok(it,state.transaksi).alarm});
+ var pinjamAktif=state.pinjam.filter(function(p){return !p.tanggalKembali});
+ var terlambat=pinjamAktif.filter(function(p){return statusPinjam(p).status==="terlambat"});
+ var kedaluwarsaDekat=state.items.filter(function(it){return it.kedaluwarsa&&validTanggal(it.kedaluwarsa)&&selisihHari(iso(),it.kedaluwarsa)<=30});
+ $("summary").innerHTML=
+  "<div><b>"+state.items.filter(function(x){return x.kategori==="Alat"}).length+"</b>jenis alat</div>"+
+  "<div><b>"+state.items.filter(function(x){return x.kategori==="Bahan"}).length+"</b>jenis bahan</div>"+
+  "<div class='"+(alarm.length?"alert":"")+"'><b>"+alarm.length+"</b>stok menipis</div>"+
+  "<div><b>"+pinjamAktif.length+"</b>peminjaman aktif</div>"+
+  "<div class='"+(terlambat.length?"alert":"")+"'><b>"+terlambat.length+"</b>peminjaman terlambat</div>"+
+  "<div class='"+(bentrok.length?"alert":"")+"'><b>"+bentrok.length+"</b>bentrok jadwal</div>"+
+  "<div><b>"+state.jurnal.length+"</b>jurnal praktikum</div>";
+ var warn=[];
+ alarm.forEach(function(it){var a=alarmStok(it,state.transaksi);warn.push("Stok <b>"+esc(it.nama)+"</b> ("+esc(it.kode)+") tinggal "+fmt(a.stokAkhir)+" "+esc(it.satuan)+" menipisimum "+fmt(a.stokMin)+".")});
+ terlambat.forEach(function(p){var it=itemById(p.itemId);warn.push("Peminjaman <b>"+esc(it?it.nama:"?")+"</b> oleh "+esc(p.peminjam)+" terlambat "+statusPinjam(p).hariTerlambat+" hari.")});
+ bentrok.forEach(function(b){var a=state.jadwal.find(function(x){return x.id===b.aId}),c=state.jadwal.find(function(x){return x.id===b.bId});warn.push("Jadwal bentrok "+esc(a.hari)+" "+esc(a.slot)+": "+esc(a.kelas)+" vs "+esc(c.kelas)+" ("+esc(b.sebab.join(", "))+").")});
+ kedaluwarsaDekat.forEach(function(it){warn.push("<b>"+esc(it.nama)+"</b> kedaluwarsa "+tglIndo(it.kedaluwarsa)+".")});
+ $("dashWarn").innerHTML=warn.length?"<ul>"+warn.map(function(w){return "<li>"+w+"</li>"}).join("")+"</ul>":'<p class="small">Tidak ada peringatan.</p>';
+
+ $("itemTable").innerHTML="<table><thead><tr><th>Kode</th><th>Nama</th><th>Kategori</th><th>Satuan</th><th>Stok Awal</th><th>Stok Akhir</th><th>Dipinjam</th><th>Tersedia</th><th>Min</th><th>Lokasi</th><th>Kondisi</th><th>Kedaluwarsa</th><th>Aksi</th></tr></thead><tbody>"+
+  state.items.map(function(it){var a=alarmStok(it,state.transaksi),dip=dipinjamAktif(it.id,state.pinjam);
+   return "<tr"+(a.alarm?' class="low"':"")+"><td>"+esc(it.kode)+"</td><td>"+esc(it.nama)+(it.catatan?'<div class="small">'+esc(it.catatan)+"</div>":"")+"</td><td>"+esc(it.kategori)+"</td><td>"+esc(it.satuan)+"</td><td class='num'>"+fmt(it.stokAwal)+"</td><td class='num'><b>"+fmt(a.stokAkhir)+"</b>"+(a.alarm?' <span class="pill bad">menipis</span>':"")+"</td><td class='num'>"+fmt(dip)+"</td><td class='num'>"+fmt(a.stokAkhir-dip)+"</td><td class='num'>"+fmt(it.stokMin)+"</td><td>"+esc(it.lokasi)+"</td><td>"+esc(it.kondisi)+"</td><td>"+(it.kedaluwarsa?tglIndo(it.kedaluwarsa):"-")+"</td><td class='actions'><button data-edit-item='"+esc(it.id)+"'>Ubah</button><button class='danger' data-del-item='"+esc(it.id)+"'>Hapus</button></td></tr>"}).join("")+"</tbody></table>";
+
+ var opts=state.items.map(function(it){return "<option value='"+esc(it.id)+"'>"+esc(it.kode)+" — "+esc(it.nama)+" (stok "+fmt(stokAkhir(it,state.transaksi))+" "+esc(it.satuan)+")</option>"}).join("");
+ $("tItem").innerHTML=opts;
+ $("pItem").innerHTML=state.items.filter(function(it){return it.kategori==="Alat"}).map(function(it){return "<option value='"+esc(it.id)+"'>"+esc(it.kode)+" — "+esc(it.nama)+" (tersedia "+fmt(stokTersedia(it,state.transaksi,state.pinjam))+" "+esc(it.satuan)+")</option>"}).join("");
+
+ var txSorted=state.transaksi.slice().sort(function(a,b){return a.tanggal<b.tanggal?-1:a.tanggal>b.tanggal?1:0});
+ $("txTable").innerHTML="<table><thead><tr><th>Tanggal</th><th>Item</th><th>Jenis</th><th>Jumlah</th><th>Keperluan</th><th>Petugas</th><th>Aksi</th></tr></thead><tbody>"+
+  txSorted.map(function(t){var it=itemById(t.itemId);return "<tr><td>"+tglIndo(t.tanggal)+"</td><td>"+esc(it?it.kode+" — "+it.nama:"(alat/bahan terhapus)")+"</td><td><span class='pill "+(t.jenis==="masuk"?"ok":t.jenis==="keluar"?"":"bad")+"'>"+esc(t.jenis)+"</span></td><td class='num'>"+fmt(t.jumlah)+" "+esc(it?it.satuan:"")+"</td><td>"+esc(t.keperluan)+"</td><td>"+esc(t.petugas)+"</td><td class='actions'><button class='danger' data-del-tx='"+esc(t.id)+"'>Hapus</button></td></tr>"}).join("")+"</tbody></table>";
+
+ $("pinjamTable").innerHTML="<table><thead><tr><th>Alat</th><th>Peminjam</th><th>Kelas</th><th>Jml</th><th>Pinjam</th><th>Rencana Kembali</th><th>Kembali</th><th>Status</th><th>Kondisi Kembali</th><th>Aksi</th></tr></thead><tbody>"+
+  state.pinjam.map(function(p){var it=itemById(p.itemId),st=statusPinjam(p);
+   return "<tr><td>"+esc(it?it.kode+" — "+it.nama:"?")+"</td><td>"+esc(p.peminjam)+"</td><td>"+esc(p.kelas)+"</td><td class='num'>"+fmt(p.jumlah)+"</td><td>"+tglIndo(p.tanggalPinjam)+"</td><td>"+tglIndo(p.tanggalKembaliRencana)+"</td><td>"+(p.tanggalKembali?tglIndo(p.tanggalKembali):"-")+"</td><td><span class='pill "+(st.status.indexOf("terlambat")>=0?"bad":st.status==="aktif"?"low":"ok")+"'>"+esc(st.status)+(st.hariTerlambat?" ("+st.hariTerlambat+" hari)":"")+"</span></td><td>"+esc(p.kondisiKembali||"-")+"</td><td class='actions'>"+(p.tanggalKembali?"":"<button data-return='"+esc(p.id)+"'>Catat pengembalian</button>")+"<button class='danger' data-del-pinjam='"+esc(p.id)+"'>Hapus</button></td></tr>"}).join("")+"</tbody></table>";
+
+ var bentrokIds={};bentrok.forEach(function(b){bentrokIds[b.aId]=1;bentrokIds[b.bId]=1});
+ $("jadwalTable").innerHTML="<table><thead><tr><th>Hari</th><th>Jam</th><th>Laboratorium</th><th>Kelas</th><th>Guru</th><th>Mata pelajaran</th><th>Materi</th><th>Status</th><th>Aksi</th></tr></thead><tbody>"+
+  state.jadwal.map(function(j){return "<tr"+(bentrokIds[j.id]?' class="low"':"")+"><td>"+esc(j.hari)+"</td><td>"+esc(j.slot)+"</td><td>"+esc(j.lab)+"</td><td>"+esc(j.kelas)+"</td><td>"+esc(j.guru)+"</td><td>"+esc(j.mapel)+"</td><td>"+esc(j.materi)+"</td><td>"+(bentrokIds[j.id]?'<span class="pill bad">Bentrok</span>':'<span class="pill ok">Tidak bentrok</span>')+"</td><td class='actions'><button data-edit-jadwal='"+esc(j.id)+"'>Ubah</button><button class='danger' data-del-jadwal='"+esc(j.id)+"'>Hapus</button></td></tr>"}).join("")+"</tbody></table>";
+
+ $("jurnalTable").innerHTML="<table><thead><tr><th>Tanggal</th><th>Kelas</th><th>Guru</th><th>Materi</th><th>Catatan (termasuk kondisi alat sebelum–sesudah &amp; keselamatan)</th><th>Kendala</th><th>Aksi</th></tr></thead><tbody>"+
+  state.jurnal.slice().sort(function(a,b){return a.tanggal<b.tanggal?1:-1}).map(function(j){return "<tr><td>"+tglIndo(j.tanggal)+"</td><td>"+esc(j.kelas)+"</td><td>"+esc(j.guru)+"</td><td>"+esc(j.materi)+"</td><td>"+esc(j.catatan)+"</td><td>"+esc(j.kendala)+"</td><td class='actions'><button data-edit-jurnal='"+esc(j.id)+"'>Ubah</button><button class='danger' data-del-jurnal='"+esc(j.id)+"'>Hapus</button></td></tr>"}).join("")+"</tbody></table>";
+
+ $("profilForm").innerHTML=PROFIL_FIELDS.map(function(f){return "<div><label for='pf_"+f[0]+"'>"+esc(f[1])+"</label><input id='pf_"+f[0]+"' value='"+esc(state.profil[f[0]]||"")+"'></div>"}).join("");
+ bindRowButtons();
+}
+
+function bindRowButtons(){
+ document.querySelectorAll("[data-edit-item]").forEach(function(b){b.onclick=function(){var it=itemById(b.dataset.editItem);if(!it)return;editItemId=it.id;$("iKode").value=it.kode;$("iNama").value=it.nama;$("iKategori").value=it.kategori;$("iSatuan").value=it.satuan;$("iStokAwal").value=it.stokAwal;$("iStokMin").value=it.stokMin;$("iLokasi").value=it.lokasi||"";$("iKondisi").value=it.kondisi||"Baik";$("iKedaluwarsa").value=it.kedaluwarsa||"";$("iCatatan").value=it.catatan||"";window.scrollTo(0,0)}});
+ document.querySelectorAll("[data-del-item]").forEach(function(b){b.onclick=function(){var id=b.dataset.delItem;
+  if(state.transaksi.some(function(t){return t.itemId===id}))return alert("Tidak bisa dihapus karena alat/bahan ini punya catatan kartu stok. Hapus catatan stoknya dulu bila memang salah catat.");
+  if(state.pinjam.some(function(p){return p.itemId===id&&!p.tanggalKembali}))return alert("Tidak bisa dihapus karena masih ada peminjaman yang belum kembali.");
+  if(state.pinjam.some(function(p){return p.itemId===id}))return alert("Tidak bisa dihapus karena alat/bahan ini punya riwayat peminjaman.");
+  if(!confirm("Hapus alat/bahan ini dari inventaris? Yang sudah dihapus tidak bisa dikembalikan."))return;state.items=state.items.filter(function(x){return x.id!==id});state.example=false;if(save())render()}});
+ document.querySelectorAll("[data-del-tx]").forEach(function(b){b.onclick=function(){var tx=state.transaksi.find(function(t){return t.id===b.dataset.delTx});if(!tx)return;
+  var sisa=state.transaksi.filter(function(t){return t.id!==tx.id});var it=itemById(tx.itemId);
+  if(it&&stokAkhir(it,sisa)<0)return alert("Tidak bisa dihapus karena stok akhir akan menjadi di bawah nol.");
+  if(!confirm("Hapus catatan stok ini? Stok akhir akan dihitung ulang."))return;state.transaksi=sisa;state.example=false;if(save())render()}});
+ document.querySelectorAll("[data-return]").forEach(function(b){b.onclick=function(){var p=state.pinjam.find(function(x){return x.id===b.dataset.return});if(!p)return;
+  var tgl=prompt("Tanggal kembali (tahun-bulan-tanggal, contoh 2026-12-15):",iso());if(tgl===null)return;
+  if(!validTanggal(tgl))return alert("Tanggal kembali belum benar. Periksa lagi.");
+  if(selisihHari(p.tanggalPinjam,tgl)<0)return alert("Tanggal kembali sebelum tanggal pinjam.");
+  var kondisi=prompt("Kondisi kembali (mis. Baik, lengkap / rusak 1):","Baik, lengkap");if(kondisi===null)return;
+  p.tanggalKembali=tgl;p.kondisiKembali=kondisi.trim();state.example=false;if(save())render()}});
+ document.querySelectorAll("[data-del-pinjam]").forEach(function(b){b.onclick=function(){var p=state.pinjam.find(function(x){return x.id===b.dataset.delPinjam});
+  if(p&&!p.tanggalKembali)return alert("Peminjaman yang belum kembali tidak bisa dihapus. Catat pengembaliannya dulu.");
+  if(!confirm("Hapus riwayat peminjaman ini? Yang sudah dihapus tidak bisa dikembalikan."))return;state.pinjam=state.pinjam.filter(function(x){return x.id!==b.dataset.delPinjam});state.example=false;if(save())render()}});
+ document.querySelectorAll("[data-edit-jadwal]").forEach(function(b){b.onclick=function(){var j=state.jadwal.find(function(x){return x.id===b.dataset.editJadwal});if(!j)return;editJadwalId=j.id;$("jLab").value=j.lab;$("jKelas").value=j.kelas;$("jGuru").value=j.guru;$("jMapel").value=j.mapel||"";$("jHari").value=j.hari;$("jSlot").value=j.slot;$("jTanggal").value=j.tanggal||"";$("jMateri").value=j.materi||"";window.scrollTo(0,0)}});
+ document.querySelectorAll("[data-del-jadwal]").forEach(function(b){b.onclick=function(){if(!confirm("Hapus jadwal ini? Yang sudah dihapus tidak bisa dikembalikan."))return;state.jadwal=state.jadwal.filter(function(x){return x.id!==b.dataset.delJadwal});state.example=false;if(save())render()}});
+ document.querySelectorAll("[data-edit-jurnal]").forEach(function(b){b.onclick=function(){var j=state.jurnal.find(function(x){return x.id===b.dataset.editJurnal});if(!j)return;editJurnalId=j.id;$("jrTanggal").value=j.tanggal;$("jrKelas").value=j.kelas;$("jrGuru").value=j.guru||"";$("jrMateri").value=j.materi;$("jrCatatan").value=j.catatan||"";$("jrKendala").value=j.kendala||"";window.scrollTo(0,0)}});
+ document.querySelectorAll("[data-del-jurnal]").forEach(function(b){b.onclick=function(){if(!confirm("Hapus jurnal ini? Yang sudah dihapus tidak bisa dikembalikan."))return;state.jurnal=state.jurnal.filter(function(x){return x.id!==b.dataset.delJurnal});state.example=false;if(save())render()}});
+}
+function bersihFormItem(){editItemId="";["iKode","iNama","iSatuan","iStokAwal","iStokMin","iLokasi","iKedaluwarsa","iCatatan"].forEach(function(id){$(id).value=""})}
+$("saveItem").onclick=function(){var kode=$("iKode").value.trim(),nama=$("iNama").value.trim(),satuan=$("iSatuan").value.trim();
+ if(!kode||!nama||!satuan)return alert("Kode, nama, dan satuan wajib diisi.");
+ if(state.items.some(function(x){return normTeks(x.kode)===normTeks(kode)&&x.id!==editItemId}))return alert("Kode sudah dipakai alat/bahan lain.");
+ var stokAwal=Number($("iStokAwal").value),stokMin=$("iStokMin").value===""?0:Number($("iStokMin").value);
+ if(!Number.isFinite(stokAwal)||stokAwal<0)return alert("Stok awal harus angka 0 atau lebih.");
+ if(!Number.isFinite(stokMin)||stokMin<0)return alert("Stok minimum harus angka 0 atau lebih.");
+ var ked=$("iKedaluwarsa").value;if(ked&&!validTanggal(ked))return alert("Tanggal kedaluwarsa belum benar. Periksa lagi.");
+ var data={kode:kode,nama:nama,kategori:$("iKategori").value,satuan:satuan,stokAwal:stokAwal,stokMin:stokMin,lokasi:$("iLokasi").value.trim(),kondisi:$("iKondisi").value,kedaluwarsa:ked,catatan:$("iCatatan").value.trim()};
+ if(editItemId){var it=itemById(editItemId);if(it&&stokAkhir(Object.assign({},it,data),state.transaksi)<0)return alert("Tidak bisa disimpan: stok awal baru membuat stok akhir di bawah nol.");Object.assign(it,data)}
+ else state.items.push(Object.assign({id:uid("i")},data));
+ state.example=false;if(save()){bersihFormItem();render()}};
+$("cancelItem").onclick=bersihFormItem;
+$("csvItem").onchange=function(){var f=this.files[0];this.value="";if(!f)return;
+ Imp.bacaFile(f).then(function(sheets){
+  var h=parseImportInventaris(sheets,state);
+  if(!h.ok)return alert(h.pesan);
+  Imp.pratinjau({judul:"Inventaris",sheetNama:h.sheetNama,mapping:h.mapping,header:h.header,contoh:h.contoh,ringkasan:h.ringkasan},function(){
+   var sebelum=JSON.stringify(state);
+   h.itemBaru.forEach(function(it){state.items.push(Object.assign({id:uid("i")},it))});
+   state.example=false;
+   if(!save())state=JSON.parse(sebelum);
+   render();alert("Impor inventaris selesai: "+h.ringkasan);
+  });
+ }).catch(function(e){alert("File tidak bisa dibaca. Periksa file-nya, lalu coba lagi. Rincian: "+(e&&e.message?e.message:e))});
+};
+$("saveTx").onclick=function(){var it=itemById($("tItem").value);if(!it)return alert("Pilih alat/bahan dulu. Bila inventaris masih kosong, tambah alat/bahan di bagian Inventaris.");
+ var tanggal=$("tTanggal").value;if(!validTanggal(tanggal))return alert("Tanggal catatan stok belum benar. Periksa tanggalnya.");
+ var cek=cekTransaksi(it,state.transaksi,$("tJenis").value,Number($("tJumlah").value));
+ if(!cek.ok)return alert(cek.error);
+ state.transaksi.push({id:uid("t"),itemId:it.id,tanggal:tanggal,jenis:$("tJenis").value,jumlah:Number($("tJumlah").value),keperluan:$("tKeperluan").value.trim(),petugas:$("tPetugas").value.trim()});
+ state.example=false;if(save()){$("tJumlah").value="";$("tKeperluan").value="";render()}};
+$("savePinjam").onclick=function(){var it=itemById($("pItem").value);if(!it)return alert("Pilih alat dulu.");
+ var peminjam=$("pPeminjam").value.trim();if(!peminjam)return alert("Peminjam wajib diisi.");
+ var jumlah=Number($("pJumlah").value);if(!Number.isFinite(jumlah)||jumlah<=0)return alert("Jumlah harus lebih dari 0.");
+ var tgl=$("pTanggal").value,rencana=$("pRencana").value;
+ if(!validTanggal(tgl)||!validTanggal(rencana))return alert("Tanggal pinjam/rencana kembali belum benar. Periksa lagi.");
+ if(selisihHari(tgl,rencana)<0)return alert("Rencana kembali sebelum tanggal pinjam.");
+ var tersedia=stokTersedia(it,state.transaksi,state.pinjam);
+ if(jumlah>tersedia)return alert("Tidak bisa disimpan: jumlah melebihi stok yang tersedia ("+fmt(tersedia)+" "+it.satuan+").");
+ state.pinjam.push({id:uid("p"),itemId:it.id,peminjam:peminjam,kelas:$("pKelas").value.trim(),jumlah:jumlah,tanggalPinjam:tgl,tanggalKembaliRencana:rencana,tanggalKembali:"",kondisiKembali:"",catatan:$("pCatatan").value.trim()});
+ state.example=false;if(save()){$("pJumlah").value="";render()}};
+$("saveJadwal").onclick=function(){var data={lab:$("jLab").value.trim(),kelas:$("jKelas").value.trim(),guru:$("jGuru").value.trim(),mapel:$("jMapel").value.trim(),hari:$("jHari").value,slot:$("jSlot").value.trim(),tanggal:$("jTanggal").value,materi:$("jMateri").value.trim()};
+ if(!data.lab||!data.kelas||!data.guru||!data.slot)return alert("Laboratorium, kelas, guru, dan jam wajib diisi.");
+ if(data.tanggal&&!validTanggal(data.tanggal))return alert("Tanggal belum benar. Periksa lagi.");
+ if(editJadwalId){var j=state.jadwal.find(function(x){return x.id===editJadwalId});if(j)Object.assign(j,data)}
+ else state.jadwal.push(Object.assign({id:uid("j")},data));
+ state.example=false;if(save()){editJadwalId="";render();
+  var b=bentrokJadwal(state.jadwal);if(b.length)alert("Jadwal tersimpan, tetapi ada "+b.length+" jadwal bentrok pada hari dan jam yang sama. Lihat tanda merah di tabel, lalu ubah salah satunya.")}};
+$("cancelJadwal").onclick=function(){editJadwalId="";render()};
+$("saveJurnal").onclick=function(){var data={tanggal:$("jrTanggal").value,kelas:$("jrKelas").value.trim(),guru:$("jrGuru").value.trim(),materi:$("jrMateri").value.trim(),catatan:$("jrCatatan").value.trim(),kendala:$("jrKendala").value.trim()};
+ if(!validTanggal(data.tanggal))return alert("Tanggal jurnal belum benar. Periksa lagi.");
+ if(!data.kelas||!data.materi)return alert("Kelas dan materi wajib diisi.");
+ if(editJurnalId){var j=state.jurnal.find(function(x){return x.id===editJurnalId});if(j)Object.assign(j,data)}
+ else state.jurnal.push(Object.assign({id:uid("jr")},data));
+ state.example=false;if(save()){editJurnalId="";$("jrMateri").value="";$("jrCatatan").value="";$("jrKendala").value="";render()}};
+$("cancelJurnal").onclick=function(){editJurnalId="";render()};
+$("saveProfil").onclick=function(){PROFIL_FIELDS.forEach(function(f){state.profil[f[0]]=$("pf_"+f[0]).value.trim()});state.example=false;if(save()){render();alert("Profil tersimpan.")}};
+function unduh(nama,isi,tipe){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([isi],{type:tipe}));a.download=nama;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},400)}
+$("backupBtn").onclick=function(){if(state.example&&!confirm("Data masih data contoh. Tetap unduh file cadangan?"))return;unduh("cadangan-laboratorium-"+iso()+".json",JSON.stringify({app:"laboratorium.v1",data:state},null,2),"application/json")};
+$("restoreFile").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var o;try{o=JSON.parse(String(r.result))}catch(e){return alert("Isi file cadangan tidak bisa dibaca. Data saat ini tidak berubah.")}
+ if(!validBackup(o))return alert("File cadangan ditolak karena isinya tidak cocok untuk alat ini. Data saat ini tidak berubah.");
+ if(!confirm("Memulihkan akan mengganti seluruh data laboratorium saat ini dengan isi file cadangan. Data yang diganti tidak bisa dikembalikan. Lanjutkan?"))return;
+ var lama=state;state=o.data;if(!save()){state=lama;render();return}render();alert("Data berhasil dipulihkan dari file cadangan.")};r.readAsText(f);this.value=""};
+$("seedBtn").onclick=function(){if(!confirm("Muat ulang data contoh? Data saat ini diganti."))return;state=seed();if(save())render()};
+$("emptyBtn").onclick=function(){if(!confirm("Hapus semua data dan mulai dari kosong? Data yang dihapus tidak bisa dikembalikan. Unduh file cadangan dulu bila masih dibutuhkan."))return;var p=state.profil;state=kosong();state.profil=p;if(save())render()};
+document.querySelectorAll("[data-csv]").forEach(function(b){b.onclick=function(){var jenis=b.dataset.csv,rows;
+ if(jenis==="inventaris"){rows=[["kode","nama","kategori","satuan","stokAwal","masuk","keluar","rusak","hilang","stokAkhir","stokMin","lokasi","kondisi","kedaluwarsa"]].concat(state.items.map(function(it){function jml(j){return state.transaksi.filter(function(t){return t.itemId===it.id&&t.jenis===j}).reduce(function(s,t){return s+num(t.jumlah)},0)}return [it.kode,it.nama,it.kategori,it.satuan,it.stokAwal,jml("masuk"),jml("keluar"),jml("rusak"),jml("hilang"),stokAkhir(it,state.transaksi),it.stokMin,it.lokasi,it.kondisi,it.kedaluwarsa]}))}
+ else if(jenis==="transaksi"){rows=[["tanggal","kode","nama","jenis","jumlah","satuan","keperluan","petugas"]].concat(state.transaksi.map(function(t){var it=itemById(t.itemId);return [t.tanggal,it?it.kode:"",it?it.nama:"",t.jenis,t.jumlah,it?it.satuan:"",t.keperluan,t.petugas]}))}
+ else if(jenis==="pinjam"){rows=[["alat","kode","peminjam","kelas","jumlah","tanggalPinjam","rencanaKembali","tanggalKembali","status","kondisiKembali"]].concat(state.pinjam.map(function(p){var it=itemById(p.itemId);return [it?it.nama:"",it?it.kode:"",p.peminjam,p.kelas,p.jumlah,p.tanggalPinjam,p.tanggalKembaliRencana,p.tanggalKembali,statusPinjam(p).status,p.kondisiKembali]}))}
+ else{rows=[["hari","slot","lab","kelas","guru","mapel","tanggal","materi"]].concat(state.jadwal.map(function(j){return [j.hari,j.slot,j.lab,j.kelas,j.guru,j.mapel,j.tanggal,j.materi]}))}
+ unduh(jenis+"-laboratorium-"+iso()+".csv",csvText(rows),"text/csv;charset=utf-8")}});
+function kop(judul){var p=state.profil;return '<div class="kop"><b>'+esc(p.sekolah||"Nama Sekolah")+'</b><div class="sub">'+esc(p.alamat)+(p.kota?", "+esc(p.kota):"")+(p.npsn?" · NPSN "+esc(p.npsn):"")+'</div><div class="sub">'+esc(p.labNama||"Laboratorium")+(p.labJenis?" ("+esc(p.labJenis)+")":"")+' · Tahun Pelajaran '+esc(p.tahunPelajaran||"-")+' Semester '+esc(p.semester||"-")+'</div></div>'+(state.example?'<div class="label-example">DATA CONTOH — ganti dengan data sekolah Anda</div>':"")+'<div class="judul">'+esc(judul)+'</div><div class="meta">Dicetak '+tglIndo(iso())+'</div>'}
+function ttd(){var p=state.profil;return '<div class="ttd"><div class="box">Mengetahui,<br>Kepala Sekolah<div class="space"></div><b>'+esc(p.kepalaSekolah||"……………………")+'</b>'+(p.nipKepsek?"<br>NIP "+esc(p.nipKepsek):"")+'</div><div class="box">'+esc(p.kota||"…………")+", "+tglIndo(iso())+"<br>"+esc(p.jabatanPJ||"Penanggung Jawab Lab")+'<div class="space"></div><b>'+esc(p.penanggungJawab||"……………………")+"</b></div></div>"}
+function cetak(jenis){if(state.example&&!confirm("Data masih data contoh dan labelnya akan ikut tercetak. Tetap cetak?"))return;var h="";
+ if(jenis==="stok"){h='<div class="land">'+kop("Rekap Stok Alat dan Bahan Laboratorium")+"<table><thead><tr><th>No</th><th>Kode</th><th>Nama</th><th>Kategori</th><th>Satuan</th><th>Awal</th><th>Masuk</th><th>Keluar</th><th>Rusak</th><th>Hilang</th><th>Stok Akhir</th><th>Min</th><th>Lokasi</th><th>Kondisi</th></tr></thead><tbody>"+
+  state.items.map(function(it,i){function jml(j){return state.transaksi.filter(function(t){return t.itemId===it.id&&t.jenis===j}).reduce(function(s,t){return s+num(t.jumlah)},0)}var a=alarmStok(it,state.transaksi);
+   return "<tr><td class='ctr'>"+(i+1)+"</td><td>"+esc(it.kode)+"</td><td>"+esc(it.nama)+"</td><td>"+esc(it.kategori)+"</td><td>"+esc(it.satuan)+"</td><td class='num'>"+fmt(it.stokAwal)+"</td><td class='num'>"+fmt(jml("masuk"))+"</td><td class='num'>"+fmt(jml("keluar"))+"</td><td class='num'>"+fmt(jml("rusak"))+"</td><td class='num'>"+fmt(jml("hilang"))+"</td><td class='num'><b>"+fmt(a.stokAkhir)+"</b>"+(a.alarm?" (menipis)":"")+"</td><td class='num'>"+fmt(it.stokMin)+"</td><td>"+esc(it.lokasi)+"</td><td>"+esc(it.kondisi)+"</td></tr>"}).join("")+"</tbody></table>"+ttd()+'<div class="foot">Stok akhir dihitung dari kartu stok: awal + masuk − keluar − rusak − hilang. Format generik praktik umum, sesuaikan dengan ketentuan sekolah.</div></div>'}
+ else if(jenis==="kartu"){h='<div class="land">'+kop("Kartu Barang / Alat / Bahan Laboratorium")+
+  state.items.map(function(it){var saldo=num(it.stokAwal),rusakKum=0;
+   var rows=state.transaksi.filter(function(t){return t.itemId===it.id}).sort(function(a,b){return a.tanggal<b.tanggal?-1:1}).map(function(t){
+    if(t.jenis==="masuk")saldo+=num(t.jumlah);
+    else{saldo-=num(t.jumlah);if(t.jenis==="rusak")rusakKum+=num(t.jumlah)}
+    return "<tr><td>"+tglIndo(t.tanggal)+"</td><td>"+esc(t.jenis)+"</td><td class='num'>"+(t.jenis==='masuk'?fmt(t.jumlah):'-')+"</td><td class='num'>"+(t.jenis==='masuk'?'-':fmt(t.jumlah))+"</td><td class='num'>"+fmt(saldo)+"</td><td class='num'>"+fmt(rusakKum)+"</td><td>"+esc(it.kondisi||'-')+"</td><td>"+esc(t.keperluan)+"</td><td>"+esc(t.petugas)+"</td></tr>"}).join("");
+   return "<h3>"+esc(it.kode)+" — "+esc(it.nama)+" ("+esc(it.kategori)+", "+esc(it.satuan)+(it.lokasi?", lokasi penyimpanan "+esc(it.lokasi):"")+", kondisi "+esc(it.kondisi||"-")+", nomor kartu/induk "+esc(it.kode)+", stok awal "+fmt(it.stokAwal)+", persediaan akhir "+fmt(stokAkhir(it,state.transaksi))+")</h3><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Masuk</th><th>Keluar</th><th>Persediaan Baik</th><th>Rusak (kumulatif tercatat)</th><th>Keadaan Item</th><th>Keterangan</th><th>Paraf Petugas</th></tr></thead><tbody>"+(rows||'<tr><td colspan="9">Belum ada transaksi.</td></tr>')+"</tbody></table>"}).join("")+ttd()+'<div class="foot">Persediaan Baik = stok awal + masuk − keluar − rusak − hilang (persediaan tercatat yang masih dapat dipakai). Rusak (kumulatif tercatat) = total jumlah pada transaksi berjenis rusak sampai baris itu; bukan stok fisik rusak saat ini bila barang rusak sudah diperbaiki/dihapus — sesuaikan dengan catatan pemeliharaan. Struktur kartu barang/alat/bahan: satu kartu untuk satu macam barang; spesifikasi (merk, ukuran, pabrik, kode barang) dan riwayat pemeliharaan/perbaikan dicatat pada kartu. Daftar usulan/permintaan barang-alat-bahan (termasuk dari acara praktikum) disusun dari stok menipis pada rekap stok. Format praktik umum (generik-wajar), bukan format baku nasional.</div></div>'}
+ else if(jenis==="pinjam"){h='<div class="land">'+kop("Rekap Peminjaman Alat Laboratorium")+"<table><thead><tr><th>No</th><th>Alat</th><th>Peminjam</th><th>Kelas</th><th>Jml</th><th>Pinjam</th><th>Rencana Kembali</th><th>Kembali</th><th>Status</th><th>Kondisi Kembali</th></tr></thead><tbody>"+
+  state.pinjam.map(function(p,i){var it=itemById(p.itemId),st=statusPinjam(p);return "<tr><td class='ctr'>"+(i+1)+"</td><td>"+esc(it?it.kode+" — "+it.nama:"?")+"</td><td>"+esc(p.peminjam)+"</td><td>"+esc(p.kelas)+"</td><td class='num'>"+fmt(p.jumlah)+"</td><td>"+tglIndo(p.tanggalPinjam)+"</td><td>"+tglIndo(p.tanggalKembaliRencana)+"</td><td>"+(p.tanggalKembali?tglIndo(p.tanggalKembali):"-")+"</td><td>"+esc(st.status)+(st.hariTerlambat?" ("+st.hariTerlambat+" hari)":"")+"</td><td>"+esc(p.kondisiKembali||"-")+"</td></tr>"}).join("")+"</tbody></table>"+ttd()+"</div>"}
+ else if(jenis==="jadwal"){var bentrokIds={};bentrokJadwal(state.jadwal).forEach(function(b){bentrokIds[b.aId]=1;bentrokIds[b.bId]=1});
+  h='<div class="land">'+kop("Jadwal Penggunaan Laboratorium / Jadwal Praktikum")+"<table><thead><tr><th>No</th><th>Hari</th><th>Jam</th><th>Laboratorium</th><th>Kelas</th><th>Guru</th><th>Mata pelajaran</th><th>Materi</th><th>Keterangan</th></tr></thead><tbody>"+
+  state.jadwal.map(function(j,i){return "<tr><td class='ctr'>"+(i+1)+"</td><td>"+esc(j.hari)+"</td><td>"+esc(j.slot)+"</td><td>"+esc(j.lab)+"</td><td>"+esc(j.kelas)+"</td><td>"+esc(j.guru)+"</td><td>"+esc(j.mapel)+"</td><td>"+esc(j.materi)+"</td><td>"+(bentrokIds[j.id]?"BENTROK":"")+"</td></tr>"}).join("")+"</tbody></table>"+ttd()+"</div>"}
+ else{h='<div class="land">'+kop("Agenda / Jurnal Kegiatan Laboratorium")+"<table><thead><tr><th>No</th><th>Tanggal</th><th>Kelas</th><th>Guru</th><th>Materi</th><th>Catatan (termasuk kondisi alat sebelum–sesudah &amp; keselamatan)</th><th>Kendala</th></tr></thead><tbody>"+
+  state.jurnal.slice().sort(function(a,b){return a.tanggal<b.tanggal?-1:1}).map(function(j,i){return "<tr><td class='ctr'>"+(i+1)+"</td><td>"+tglIndo(j.tanggal)+"</td><td>"+esc(j.kelas)+"</td><td>"+esc(j.guru)+"</td><td>"+esc(j.materi)+"</td><td>"+esc(j.catatan)+"</td><td>"+esc(j.kendala)+"</td></tr>"}).join("")+"</tbody></table>"+ttd()+'<div class="foot">Format jurnal praktik umum (generik-wajar), bukan format baku nasional; sesuaikan dengan ketentuan sekolah.</div></div>'}
+ $("printArea").innerHTML=h;window.print()}
+document.querySelectorAll("[data-print]").forEach(function(b){b.onclick=function(){cetak(b.dataset.print)}});
+document.querySelectorAll("#tabs button").forEach(function(b){b.onclick=function(){document.querySelectorAll("#tabs button").forEach(function(x){x.classList.toggle("active",x===b)});document.querySelectorAll(".panel").forEach(function(p){p.classList.toggle("active",p.id===b.dataset.tab)})}});
+document.querySelector('#tabs button[data-tab="beranda"]').click();
+$("tTanggal").value=iso();$("pTanggal").value=iso();$("pRencana").value=iso();$("jrTanggal").value=iso();
+render();
+</script></body></html>
