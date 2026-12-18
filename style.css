@@ -1055,3 +1055,41 @@ button,a.btn,input,select,summary{min-height:44px}
  .view-akreditasi .form{grid-template-columns:minmax(0,1fr)}
  .view-akreditasi table{min-width:520px}
 }
+
+/* r17: HP/tablet dan viewport desktop-site sempit memakai drawer overlay.
+   Sidebar permanen hanya layar lebar; konten tool selalu full width di bawahnya. */
+@media(max-width:1100px){
+ body.app{padding-bottom:0;overflow-x:hidden}
+ .app-shell{display:block!important;min-height:100dvh}
+ .app-head{padding:12px 14px;gap:8px 12px}
+ .app-head .brand{min-height:48px}
+ #btn-menu{display:inline-flex!important;align-items:center;justify-content:center;min-height:48px;min-width:76px;padding:10px 16px;font:inherit;font-weight:850;background:var(--stabilo);color:var(--tinta);border:2px solid var(--tinta);cursor:pointer}
+ .head-lokasi{flex:1 1 100%;order:4;font-size:.76rem;white-space:normal;overflow:visible;text-overflow:clip}
+ .app-head .head-right{order:5;flex-basis:100%;text-align:left;margin-left:0}
+ .main{width:100%;max-width:none;margin:0;padding:0 10px calc(28px + env(safe-area-inset-bottom));min-width:0}
+ .view{width:100%;max-width:100%;min-width:0;padding:18px 14px;box-shadow:4px 4px 0 rgba(22,38,92,.22)}
+ .view h1{font-size:clamp(2rem,9vw,3rem);overflow-wrap:anywhere}
+ .panel{max-width:100%;min-width:0}
+ #menu{display:flex!important;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:4px;position:fixed;left:0;top:0;bottom:0;width:min(348px,92vw);height:100dvh;z-index:220;background:var(--kertas);border-right:3px solid var(--tinta);padding:14px 12px calc(18px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;transform:translateX(-105%);transition:transform .18s ease;visibility:hidden}
+ body.drawer-terbuka #menu{transform:none;visibility:visible;box-shadow:12px 0 0 rgba(16,28,70,.25)}
+ body.drawer-terbuka{overflow:hidden}
+ .drawer-latar{z-index:210}
+ .drawer-kepala{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-family:var(--mono);font-weight:800;letter-spacing:.08em;color:var(--tinta)}
+ .drawer-kepala button{min-height:48px;padding:10px 16px;font:inherit;font-weight:850;background:var(--kertas);border:2px solid var(--tinta);cursor:pointer}
+ #bingkai-tool{width:100%;height:calc(100dvh - 190px);min-height:520px}
+ .view-akreditasi .blok{padding:14px}
+ .view-akreditasi .akr-dka-grid{grid-template-columns:minmax(0,1fr)}
+ .view-akreditasi .form{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:430px){
+ .main{padding-left:6px;padding-right:6px}
+ .view{padding:16px 10px;box-shadow:3px 3px 0 rgba(22,38,92,.22)}
+ .panel{padding:16px 12px}
+ .view-akreditasi .blok{padding:12px 10px}
+ #bingkai-tool{min-height:560px}
+}
+@media(min-width:1101px){
+ #btn-menu{display:none!important}
+ .drawer-latar{display:none!important}
+}
+@media print{#menu,.drawer-latar,#btn-menu,.head-lokasi{display:none!important}.app-shell{display:block!important}.main{width:auto!important;max-width:none!important}}

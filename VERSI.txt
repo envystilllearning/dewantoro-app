@@ -1,4 +1,4 @@
-DewantoroLABS customer 2026.12.18-r16 lokal (web saja, tanpa APK/EXE; deploy ditahan)
+DewantoroLABS customer 2026.12.18-r17 lokal (web saja, tanpa APK/EXE; deploy ditahan)
 Beranda: index.html (Contoh, tab Paket Guru 4 tool / Paket Sekolah total 11 tool / Paket Akreditasi total 19 tool)
 Cara kerja: cara-kerja.html
 Harga: harga.html (tab paket, ringkasan kepsek/komite/yayasan, formulir pilihan sumber dana)

@@ -1,6 +1,6 @@
 const KEY='dewantoro-final-v1';const KEY_LAMA='dewantoro-from0-v1';
 
-const VERSI_BUILD='2026.12.18-r16';
+const VERSI_BUILD='2026.12.18-r17';
 const ERROR_KEY='dewantoro-error-log-v1';
 function sanitasiError(v){
   let s=String(v&&v.message?v.message:v||'Error tidak dikenal');
@@ -638,6 +638,34 @@ function tutupBingkaiTool(){
   if(f&&f.getAttribute('src'))f.removeAttribute('src');
   toolAktif=null;
 }
+/* r17: isi iframe tool lama dibuat full width di HP tanpa mengubah berkas
+   template tool. Gaya layar ini hanya disuntikkan shell saat lebar aplikasi
+   <=1100px, termasuk viewport desktop-site HP sekitar 980px. Cetak tidak disentuh. */
+function sesuaikanBingkaiTool(){
+  const f=$('bingkai-tool');if(!f)return;
+  let doc;try{doc=f.contentDocument;}catch(_){return;}
+  if(!doc||!doc.head)return;
+  const lama=doc.getElementById('r17-mobile-tool');
+  if(window.innerWidth>1100){if(lama)lama.remove();return;}
+  if(lama)return;
+  const st=doc.createElement('style');st.id='r17-mobile-tool';
+  st.textContent='@media screen{'
+    +'html,body{max-width:100%!important;overflow-x:hidden!important}'
+    +'body{margin:0!important}'
+    +'.app,main,body>.noPrint{width:100%!important;max-width:100%!important;margin:0!important;padding:14px 12px 32px!important;box-sizing:border-box!important}'
+    +'*,*:before,*:after{box-sizing:border-box}'
+    +'.grid,.cards,.summary,.pill-grid{grid-template-columns:minmax(0,1fr)!important}'
+    +'.summary,.cards{flex-direction:column!important}'
+    +'.summary div,.cards .card{width:100%!important;min-width:0!important;flex:none!important}'
+    +'.wrap{max-width:100%!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch}'
+    +'table{max-width:100%}'
+    +'input,select,textarea{max-width:100%!important;font-size:16px!important}'
+    +'button,.btn{min-height:44px}'
+    +'.tabs{max-width:100%!important;overflow-x:auto!important;flex-wrap:nowrap!important}'
+    +'img,svg,canvas{max-width:100%!important;height:auto}'
+    +'}';
+  doc.head.appendChild(st);
+}
 function tampilkanView(view){
   document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='view-'+view);
   if(view!=='tool')tutupBingkaiTool();
@@ -672,10 +700,10 @@ function bukaTool(toolId,itemId,pemicu,opts={}){
   const f=$('bingkai-tool');
   f.title=tool.nama;
   if(toolAktif!==tool.id||!f.getAttribute('src')){
-    f.onload=()=>{const h=propagasiProfil(false);
+    f.onload=()=>{sesuaikanBingkaiTool();const h=propagasiProfil(false);
       const hidup=h.toolBerubah.includes(tool.id)?false:propagasiProfilToolHidup(tool);
-      if((h.toolBerubah.includes(tool.id)||hidup)&&toolAktif===tool.id){f.onload=null;f.src=tool.berkas;}};
-    f.src=tool.berkas;}
+      if((h.toolBerubah.includes(tool.id)||hidup)&&toolAktif===tool.id){f.onload=()=>sesuaikanBingkaiTool();f.src=tool.berkas;}};
+    f.src=tool.berkas;}else sesuaikanBingkaiTool();
   toolAktif=tool.id;
   tandaiAktif('tool',undefined,item.id);
   window.scrollTo(0,0);
@@ -768,7 +796,7 @@ document.addEventListener('keydown',e=>{
     else if(!e.shiftKey&&document.activeElement===terakhir){e.preventDefault();pertama.focus();}
   }
 });
-window.addEventListener('resize',()=>{if(window.innerWidth>820)tutupDrawer(false);});
+window.addEventListener('resize',()=>{if(window.innerWidth>1100)tutupDrawer(false);sesuaikanBingkaiTool();});
 
 /* Beranda */
 function renderBeranda(){
@@ -1109,7 +1137,7 @@ function bangunMenu(paket,boleh){
   $('menu').innerHTML='<div class="drawer-kepala"><span>Menu</span><button type="button" id="drawer-tutup">Tutup</button></div>'
     +'<button type="button" class="menu-hari-ini" data-view="beranda">Pekerjaan hari ini</button>'
     +'<div class="folder-pohon" aria-label="Paket, tool, dan item">'+pohon+'</div>'
-    +'<div class="menu-kaki"><a href="https://dewantoro.vvpp.cc/bantuan.html">Bantuan</a><span id="menu-status-paket">'+PAKET_INFO[paket].nama+' aktif</span><a id="btn-upgrade-header" href="https://dewantoro.vvpp.cc/harga.html#beli">Naik paket</a></div>';
+    +'<div class="menu-kaki"><a href="bantuan.html">Bantuan</a><span id="menu-status-paket">'+PAKET_INFO[paket].nama+' aktif</span><a id="btn-upgrade-header" href="harga.html#beli">Naik paket</a></div>';
   tandaiAktif(viewAktif,undefined,itemAktif||undefined);
 }
 function tandaiMenuTerkunci(paket,boleh){}
@@ -1122,7 +1150,7 @@ function kepalaAplikasi(s){
     const info=$('lisensi-info');
     if(info)info.textContent='Status: Aktif. '+(s.nama?('Lisensi: '+s.nama+'. '):'')+PAKET_INFO[paket].nama+'. '+(jatahTeks(s)?'Jatah: '+jatahTeks(s)+'. ':'')+(s.perangkatKe?'. Perangkat ini perangkat ke-'+s.perangkatKe:'')+'. ID instalasi: '+(window.ToolsSekolahGate?window.ToolsSekolahGate.instalasiId():'')+'. Menu di luar paket terlihat bertanda terkunci dan tidak bisa dibuka sebelum upgrade.';
     const tujuanBerikut=paket==='guru'?'sekolah':(paket==='sekolah'?'akreditasi':null);
-    const hrefUpgrade=tujuanBerikut?('https://dewantoro.vvpp.cc/harga.html?paket='+tujuanBerikut+'&asal='+paket+'#beli'):'https://dewantoro.vvpp.cc/harga.html#paket';
+    const hrefUpgrade=tujuanBerikut?('https://dewantoro.vvpp.cc/harga.html?paket='+tujuanBerikut+'&asal='+paket+'#beli'):'harga.html#paket';
     const labelUpgrade=tujuanBerikut?('Naik ke '+PAKET_INFO[tujuanBerikut].nama):'Harga';
     [['btn-upgrade-header'],['btn-upgrade-data']].forEach(([id])=>{
       const b=$(id);if(b){b.href=hrefUpgrade;b.textContent=labelUpgrade;}
