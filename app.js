@@ -1,6 +1,6 @@
 const KEY='dewantoro-final-v1';const KEY_LAMA='dewantoro-from0-v1';
 
-const VERSI_BUILD='2026.12.18-r17';
+const VERSI_BUILD='2026.12.18-r18';
 const ERROR_KEY='dewantoro-error-log-v1';
 function sanitasiError(v){
   let s=String(v&&v.message?v.message:v||'Error tidak dikenal');
@@ -192,7 +192,7 @@ function saldoBos(){
     s+=t.flow==='IN'?Number(t.amount):-Number(t.amount);});
   return s;
 }
-const NILAI_CONTOH=['sdn contoh 01 sukamaju','jl. pendidikan no. 12, desa sukamaju',
+const NILAI_CONTOH=['nama sekolah anda','kepala sekolah','bendahara','sdn contoh 01 sukamaju','jl. pendidikan no. 12, desa sukamaju',
   'dra. ratna wulandari, m.pd.','budi santoso, s.pd.','20101234'];
 function nilaiContoh(v){return NILAI_CONTOH.includes(String(v||'').trim().toLowerCase());}
 function migrasiBosR15(){
@@ -285,19 +285,79 @@ const PETA_PROFIL={
 };
 const LABEL_PROFIL={nama:'nama sekolah',alamat:'alamat',kepsek:'kepala sekolah',
   bendahara:'bendahara',kota:'kota tanda tangan'};
+
+/* r18: profil contoh bawaan tool tidak boleh tampil seolah data aktif.
+   Hanya nilai contoh exact pada field profil yang dikosongkan/diganti
+   jabatan; data pengguna lama dan register contoh tidak dihapus. */
+const PROFIL_CONTOH_EXACT={
+ 'sdn contoh 01 sukamaju':'Nama sekolah Anda',
+ 'perpustakaan sdn contoh 01 sukamaju':'Perpustakaan Sekolah',
+ 'jl. pendidikan no. 12, desa sukamaju':'',
+ '20101234':'','bogor':'','kab. bogor':'','jawa barat':'','cibinong':'',
+ 'dra. ratna wulandari, m.pd.':'Kepala Sekolah',
+ '19680512 199303 2 003':'','196805121993032003':'',
+ 'budi santoso, s.pd.':'Bendahara','198402162008011011':'',
+ '19820723 201001 1 005':'','198207232010011005':'',
+ 'agus wijaya, s.pd.':'Guru','19850505 201001 1 002':'','198505052010011002':'',
+ 'dewi anggraini, s.pd.':'Kepala Perpustakaan','19900303 201503 2 003':'','199003032015032003':'',
+ 'rudi hartono':'Kepala TU','198207072008011004':'',
+ 'andini prameswari, s.pd.':'Waka Sarpras',
+ 'siti rahayu, s.pd.':'Wali Kelas','19800101 200501 2 001':'','198001012005012001':''};
+const KUNCI_PROFIL=/sekolah|school|perpustakaan|alamat|address|kepala|kepsek|principal|bendahara|treasurer|wali|teacher|guru|petugas|penanggung|jabatan|npsn|kota|city|kabupaten|regency|provinsi|province|kecamatan|district|nip/i;
+function bersihkanProfilContohObjek(obj,diProfil){
+  if(!obj||typeof obj!=='object')return false;
+  let berubah=false;
+  Object.entries(obj).forEach(([k,v])=>{
+    const profilKini=diProfil||/^(profil|profile)$/i.test(k);
+    if(v&&typeof v==='object'){if(bersihkanProfilContohObjek(v,profilKini))berubah=true;return;}
+    if(typeof v!=='string'||!profilKini||!KUNCI_PROFIL.test(k))return;
+    const ganti=PROFIL_CONTOH_EXACT[v.trim().toLowerCase()];
+    if(ganti!==undefined&&ganti!==v){obj[k]=ganti;berubah=true;}
+  });
+  return berubah;
+}
+function bersihkanContohPenuh(obj){
+  if(!obj||typeof obj!=='object')return false;
+  let berubah=false;
+  Object.entries(obj).forEach(([k,v])=>{
+    if(v&&typeof v==='object'){if(bersihkanContohPenuh(v))berubah=true;return;}
+    if(typeof v!=='string')return;
+    const ganti=PROFIL_CONTOH_EXACT[v.trim().toLowerCase()];
+    if(ganti!==undefined&&ganti!==v){obj[k]=ganti;berubah=true;}
+  });
+  return berubah;
+}
+function bersihkanProfilContohTersimpan(){
+  let berubahTotal=false;
+  Object.values(PETA_PROFIL).forEach(peta=>{
+    let akar;try{akar=JSON.parse(localStorage.getItem(peta.kunci)||'null');}catch(_){}
+    if(!akar||typeof akar!=='object')return;
+    const ubahProfil=bersihkanProfilContohObjek(akar,!peta.wadah);
+    const ubahPenuh=(akar.example||akar.contoh)?bersihkanContohPenuh(akar):false;
+    if(ubahProfil||ubahPenuh){
+      try{localStorage.setItem(peta.kunci,JSON.stringify(akar));berubahTotal=true;}catch(_){}
+    }
+  });
+  try{
+    const bos=JSON.parse(localStorage.getItem(KUNCI_BOS_DATA)||'null');
+    if(bos&&bersihkanContohPenuh(bos)){localStorage.setItem(KUNCI_BOS_DATA,JSON.stringify(bos));berubahTotal=true;}
+  }catch(_){}
+  return berubahTotal;
+}
 function propagasiProfil(samakanBeda){
+  bersihkanProfilContohTersimpan();
   const kop={nama:state.sekolah.nama,alamat:state.sekolah.alamat,
     kepsek:state.sekolah.kepsek,bendahara:state.sekolah.bendahara,kota:state.sekolah.kota};
   if(kop.nama&&/nama sekolah anda/i.test(kop.nama))kop.nama='';
   const hasil={diisi:0,beda:[],toolBerubah:[]};
   /* Profil BOS belum ada: buat dari kop. Saldo awal nol dan tahun
      anggaran berjalan, bukan saldo/tahun data contoh tool. */
-  if(kop.nama&&paketAktif&&RANK_PAKET[paketAktif]>=RANK_PAKET.sekolah&&!localStorage.getItem(KUNCI_BOS_PROFIL)){
+  if(paketAktif&&RANK_PAKET[paketAktif]>=RANK_PAKET.sekolah&&!localStorage.getItem(KUNCI_BOS_PROFIL)){
     try{localStorage.setItem(KUNCI_BOS_PROFIL,JSON.stringify({version:1,profile:{
-      fiscal_year:new Date().getFullYear(),school_name:kop.nama,npsn:'',
+      fiscal_year:new Date().getFullYear(),school_name:kop.nama||'Nama sekolah Anda',npsn:'',
       address:kop.alamat||'',district:'',regency:'',province:'',
-      fund_source:'BOSP Reguler',principal_name:kop.kepsek||'',principal_nip:'',
-      treasurer_name:kop.bendahara||'',treasurer_nip:'',sign_city:kop.kota||'',
+      fund_source:'BOSP Reguler',principal_name:kop.kepsek||'Kepala Sekolah',principal_nip:'',
+      treasurer_name:kop.bendahara||'Bendahara',treasurer_nip:'',sign_city:kop.kota||'',
       initial_bank_balance:0,initial_cash_balance:0,bank_name:'',
       bank_account_no:'',bank_account_name:'',school_code:'',dpa_no:'',dpa_date:''}}));
       hasil.diisi++;hasil.toolBerubah.push('laporan-dana-bos');}catch(_){}
@@ -346,11 +406,19 @@ function propagasiProfilToolHidup(tool){
   }
   if(!wadah)return false;
   let berubah=false;
+  [w.state,w.data,w.prof,w.PROFILE].forEach(x=>{if(!x||typeof x!=='object')return;
+    if(bersihkanProfilContohObjek(x,x===wadah))berubah=true;
+    if((x.example||x.contoh||tool.id==='laporan-dana-bos')&&bersihkanContohPenuh(x))berubah=true;});
   Object.entries(peta.field).forEach(([asal,tujuan])=>{
     const nilai=kop[asal];if(!nilai)return;
     const kini=wadah[tujuan];
     if(kini!==nilai&&(!kini||nilaiContoh(kini))){wadah[tujuan]=nilai;berubah=true;}
   });
+  /* Waka: seed tugas tanpa jenis membuat validBackup menolak data
+     tersimpan dan profil contoh lahir lagi tiap reload. */
+  if(tool.id==='waka-kurikulum'&&w.data&&Array.isArray(w.data.tugas)){
+    w.data.tugas.forEach(t=>{if(t&&!t.jenis){t.jenis='tatap';berubah=true;}});
+  }
   if(!berubah)return false;
   try{
     if(typeof w.save==='function')w.save();
@@ -638,33 +706,93 @@ function tutupBingkaiTool(){
   if(f&&f.getAttribute('src'))f.removeAttribute('src');
   toolAktif=null;
 }
-/* r17: isi iframe tool lama dibuat full width di HP tanpa mengubah berkas
-   template tool. Gaya layar ini hanya disuntikkan shell saat lebar aplikasi
-   <=1100px, termasuk viewport desktop-site HP sekitar 980px. Cetak tidak disentuh. */
+/* r18: isi iframe full width di HP/tablet/pointer kasar, termasuk
+   viewport desktop-site. Tabel scroll terkendali, form satu kolom. */
+function modeDrawer(){return window.matchMedia('(max-width:1199px), (pointer:coarse)').matches;}
 function sesuaikanBingkaiTool(){
   const f=$('bingkai-tool');if(!f)return;
   let doc;try{doc=f.contentDocument;}catch(_){return;}
   if(!doc||!doc.head)return;
-  const lama=doc.getElementById('r17-mobile-tool');
-  if(window.innerWidth>1100){if(lama)lama.remove();return;}
-  if(lama)return;
-  const st=doc.createElement('style');st.id='r17-mobile-tool';
-  st.textContent='@media screen{'
+  const lama=doc.getElementById('r17-mobile-tool');if(lama)lama.remove();
+  const ada=doc.getElementById('r18-mobile-tool');
+  const bongkar='@media screen{'
+    +'.top,header.app,body>header,.merek-banner,footer.app,.side,.group-tabs,.tabs{display:none!important}'
+    +'.notice,.example,.label-example,#example,#exampleBanner,#bannerContoh,#src-indicator{display:none!important}'
+    +'body>.noPrint>h1,body>.noPrint>nav,body>.noPrint>.warn,h2 .tag{display:none!important}'
+    +'[data-nav]{display:none!important}'
+    +'.layout{display:block!important}'
+    +'}';
+  if(!modeDrawer()){if(!ada){const st=doc.createElement('style');st.id='r18-mobile-tool';st.textContent=bongkar;doc.head.appendChild(st);}return;}
+  if(ada)return;
+  const st=doc.createElement('style');st.id='r18-mobile-tool';
+  st.textContent=bongkar+'@media screen{'
     +'html,body{max-width:100%!important;overflow-x:hidden!important}'
+    +'.tabs{display:none!important}[data-nav]{display:none!important}'
     +'body{margin:0!important}'
     +'.app,main,body>.noPrint{width:100%!important;max-width:100%!important;margin:0!important;padding:14px 12px 32px!important;box-sizing:border-box!important}'
     +'*,*:before,*:after{box-sizing:border-box}'
-    +'.grid,.cards,.summary,.pill-grid{grid-template-columns:minmax(0,1fr)!important}'
+    +'.grid,.cards,.summary,.pill-grid,.form-grid,.grid2{grid-template-columns:minmax(0,1fr)!important}'
     +'.summary,.cards{flex-direction:column!important}'
     +'.summary div,.cards .card{width:100%!important;min-width:0!important;flex:none!important}'
-    +'.wrap{max-width:100%!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch}'
-    +'table{max-width:100%}'
+    +'.wrap,.table-wrap,.tblwrap,.table-responsive{max-width:100%!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch!important}'
+    +'table{max-width:none!important;min-width:640px}'
+    +'th,td{overflow-wrap:anywhere}'
+    +'.actions{white-space:normal!important}.actions button{margin:2px!important}'
     +'input,select,textarea{max-width:100%!important;font-size:16px!important}'
-    +'button,.btn{min-height:44px}'
+    +'button,.btn{min-height:44px;max-width:100%;white-space:normal}'
     +'.tabs{max-width:100%!important;overflow-x:auto!important;flex-wrap:nowrap!important}'
     +'img,svg,canvas{max-width:100%!important;height:auto}'
     +'}';
   doc.head.appendChild(st);
+}
+
+/* r18: panel kiri satu-satunya navigasi. Tab internal iframe
+   disembunyikan; item panel kiri mengklik tab internal / menggulir
+   ke bagian yang sesuai. */
+const PETA_BAGIAN_TOOL={
+ 'perangkat-profil':'profil','perangkat-tp':'tp','perangkat-hari-efektif':'kaldik',
+ 'perangkat-prota-promes':'prota','perangkat-modul-ajar':'modul','perangkat-jurnal':'jurnal',
+ 'perangkat-nilai':'analisis','perangkat-cadangan':'backup',
+ 'wali-beranda':'beranda','wali-siswa':'siswa','wali-kehadiran':'hadir',
+ 'wali-nilai-leger':'nilai','wali-catatan':'catatan','wali-cetak-cadangan':'cetak','wali-profil':'profil',
+ 'tu-profil':'profil','tu-register':'siswa','tu-agenda':'agenda','tu-mutasi':'mutasi',
+ 'tu-buat-surat':'surat','tu-rekap':'rekap','tu-cadangan':'backup',
+ 'bos-dashboard':'dashboard','bos-profil':'profil','bos-transaksi':'transaksi',
+ 'bos-impor-arkas':'import','bos-laporan':'laporan',
+ 'kepsek-beranda':'beranda','kepsek-rkjm':'rencana','kepsek-supervisi':'supervisi',
+ 'kepsek-bukti-kerja':'bukti','kepsek-rapat':'rapat','kepsek-profil-cadangan':'profil',
+ 'waka-beranda':'beranda','waka-guru':'guru','waka-mapel-rombel':'master',
+ 'waka-pembagian-tugas':'tugas','waka-beban-bentrok':'beban','waka-sk-cetak':'sk',
+ 'waka-profil-cadangan':'profil',
+ 'perpus-beranda':'beranda','perpus-katalog':'katalog','perpus-eksemplar':'eksemplar',
+ 'perpus-anggota':'anggota','perpus-pinjam':'sirkulasi','perpus-laporan':'laporan',
+ 'perpus-profil-cadangan':'profil',
+ 'lab-beranda':'beranda','lab-inventaris':'inventaris','lab-kartu-stok':'stok',
+ 'lab-peminjaman':'pinjam','lab-jadwal':'jadwal','lab-jurnal':'jurnal',
+ 'lab-laporan':'laporan','lab-profil-cadangan':'profil',
+ 'sarpras-beranda':'beranda','sarpras-inventaris':'inventaris','sarpras-ruang':'ruang',
+ 'sarpras-peminjaman':'pinjam','sarpras-pemeliharaan':'rawat','sarpras-laporan':'laporan',
+ 'sarpras-profil-cadangan':'profil'};
+const PETA_JUDUL_TOOL={
+ 'absensi-profil':'Profil Sekolah','absensi-periode':'Periode','absensi-siswa':'Absensi Siswa',
+ 'absensi-guru':'Absensi Guru','absensi-impor-bulanan':'Impor','absensi-jurnal':'Jurnal Kelas',
+ 'absensi-surat':'Surat Izin','absensi-cadangan':'File Cadangan',
+ 'tabungan-ringkasan':'Ringkasan','tabungan-profil':'Profil Sekolah',
+ 'tabungan-data-siswa':'Data Siswa','tabungan-setor-tarik':'Catatan Setor/Tarik',
+ 'tabungan-rekap':'Rekap','tabungan-cadangan':'File Cadangan'};
+function aktifkanBagianTool(item){
+  const f=$('bingkai-tool');let doc;try{doc=f&&f.contentDocument;}catch(_){return;}
+  if(!doc||!doc.body)return;
+  const tab=PETA_BAGIAN_TOOL[item.id];
+  if(tab){
+    const btn=doc.querySelector('[data-tab="'+tab+'"],[data-nav="'+tab+'"]');
+    if(btn){btn.click();doc.defaultView.scrollTo(0,0);return;}
+  }
+  const judul=PETA_JUDUL_TOOL[item.id]||item.nama;
+  const el=[...doc.querySelectorAll('h1,h2,h3,section,div.card,div.panel')]
+    .find(x=>x.textContent.trim().toLowerCase().startsWith(judul.toLowerCase()));
+  if(el)el.scrollIntoView({block:'start'});
+  else doc.defaultView.scrollTo(0,0);
 }
 function tampilkanView(view){
   document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='view-'+view);
@@ -700,10 +828,10 @@ function bukaTool(toolId,itemId,pemicu,opts={}){
   const f=$('bingkai-tool');
   f.title=tool.nama;
   if(toolAktif!==tool.id||!f.getAttribute('src')){
-    f.onload=()=>{sesuaikanBingkaiTool();const h=propagasiProfil(false);
+    f.onload=()=>{sesuaikanBingkaiTool();aktifkanBagianTool(item);const h=propagasiProfil(false);
       const hidup=h.toolBerubah.includes(tool.id)?false:propagasiProfilToolHidup(tool);
-      if((h.toolBerubah.includes(tool.id)||hidup)&&toolAktif===tool.id){f.onload=()=>sesuaikanBingkaiTool();f.src=tool.berkas;}};
-    f.src=tool.berkas;}else sesuaikanBingkaiTool();
+      if((h.toolBerubah.includes(tool.id)||hidup)&&toolAktif===tool.id){f.onload=()=>{sesuaikanBingkaiTool();aktifkanBagianTool(item);};f.src=tool.berkas;}};
+    f.src=tool.berkas;}else{sesuaikanBingkaiTool();aktifkanBagianTool(item);}
   toolAktif=tool.id;
   tandaiAktif('tool',undefined,item.id);
   window.scrollTo(0,0);
@@ -796,7 +924,7 @@ document.addEventListener('keydown',e=>{
     else if(!e.shiftKey&&document.activeElement===terakhir){e.preventDefault();pertama.focus();}
   }
 });
-window.addEventListener('resize',()=>{if(window.innerWidth>1100)tutupDrawer(false);sesuaikanBingkaiTool();});
+window.addEventListener('resize',()=>{if(!modeDrawer())tutupDrawer(false);sesuaikanBingkaiTool();});
 
 /* Beranda */
 function renderBeranda(){
@@ -1137,7 +1265,7 @@ function bangunMenu(paket,boleh){
   $('menu').innerHTML='<div class="drawer-kepala"><span>Menu</span><button type="button" id="drawer-tutup">Tutup</button></div>'
     +'<button type="button" class="menu-hari-ini" data-view="beranda">Pekerjaan hari ini</button>'
     +'<div class="folder-pohon" aria-label="Paket, tool, dan item">'+pohon+'</div>'
-    +'<div class="menu-kaki"><a href="bantuan.html">Bantuan</a><span id="menu-status-paket">'+PAKET_INFO[paket].nama+' aktif</span><a id="btn-upgrade-header" href="harga.html#beli">Naik paket</a></div>';
+    +'<div class="menu-kaki"><a href="https://dewantoro.vvpp.cc/bantuan.html">Bantuan</a><span id="menu-status-paket">'+PAKET_INFO[paket].nama+' aktif</span><a id="btn-upgrade-header" href="https://dewantoro.vvpp.cc/harga.html#beli">Naik paket</a></div>';
   tandaiAktif(viewAktif,undefined,itemAktif||undefined);
 }
 function tandaiMenuTerkunci(paket,boleh){}
@@ -1150,7 +1278,7 @@ function kepalaAplikasi(s){
     const info=$('lisensi-info');
     if(info)info.textContent='Status: Aktif. '+(s.nama?('Lisensi: '+s.nama+'. '):'')+PAKET_INFO[paket].nama+'. '+(jatahTeks(s)?'Jatah: '+jatahTeks(s)+'. ':'')+(s.perangkatKe?'. Perangkat ini perangkat ke-'+s.perangkatKe:'')+'. ID instalasi: '+(window.ToolsSekolahGate?window.ToolsSekolahGate.instalasiId():'')+'. Menu di luar paket terlihat bertanda terkunci dan tidak bisa dibuka sebelum upgrade.';
     const tujuanBerikut=paket==='guru'?'sekolah':(paket==='sekolah'?'akreditasi':null);
-    const hrefUpgrade=tujuanBerikut?('https://dewantoro.vvpp.cc/harga.html?paket='+tujuanBerikut+'&asal='+paket+'#beli'):'harga.html#paket';
+    const hrefUpgrade=tujuanBerikut?('https://dewantoro.vvpp.cc/harga.html?paket='+tujuanBerikut+'&asal='+paket+'#beli'):'https://dewantoro.vvpp.cc/harga.html#paket';
     const labelUpgrade=tujuanBerikut?('Naik ke '+PAKET_INFO[tujuanBerikut].nama):'Harga';
     [['btn-upgrade-header'],['btn-upgrade-data']].forEach(([id])=>{
       const b=$(id);if(b){b.href=hrefUpgrade;b.textContent=labelUpgrade;}
@@ -1217,5 +1345,16 @@ document.addEventListener('toolssekolah:aktivasi' ,e=>terapkanAktivasi(e.detail)
 if(window.ToolsSekolahGate&&typeof window.ToolsSekolahGate.status==='function')terapkanAktivasi(window.ToolsSekolahGate.status());
 else{terapkanAktivasi(null);const lm=$('lock-msg');if(lm)lm.textContent='Bagian aktivasi gagal dimuat, sehingga aplikasi tetap terkunci. Muat ulang halaman ini. Bila tetap gagal, hubungi penjual dan sebutkan versi aplikasi '+VERSI_BUILD+'.';}
 renderErrorLog();
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))
-  navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
+  const punyaController=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(!punyaController||typeof viewAktif==='undefined'||(viewAktif!=='tool'&&viewAktif!=='akreditasi'))return;
+    try{
+      if(sessionStorage.getItem('dewantoro-sw-r18-reload'))return;
+      sessionStorage.setItem('dewantoro-sw-r18-reload','1');
+    }catch(_){}
+    location.reload();
+  });
+  navigator.serviceWorker.register('sw.js?v=20261218-r18',{updateViaCache:'none'})
+    .then(reg=>reg.update()).catch(()=>{});
+}

@@ -1167,20 +1167,7 @@ function akrDkaRangka(st){
    hasil:"Perubahan yang terlihat: [hasil yang ditopang artefak].",
    batas:"Bukti yang ada baru menjangkau [bagian atau kelompok]. Bagian lain belum terdokumentasi."};
 }
-function akrNavAkr(aktif){
-  var daftar=[["kesiapan-akreditasi","Kesiapan Akreditasi"],
-   ["indeks-bukti","Indeks Bukti"],
-   ["pemetaan-bukti","Pemetaan Bukti ke 14 Butir"],
-   ["penyusun-dka","Penyusun DKA"],
-   ["dokumen-utama-iklim","Dokumen Utama dan Iklim"],
-   ["persiapan-visitasi","Persiapan Visitasi"],
-   ["ekspor-paket-akreditasi","Ekspor Paket Akreditasi"],
-   ["spmi","SPMI dan Tindak Lanjut"]];
-  return '<nav class="akr-nav" aria-label="Tool akreditasi">'+daftar.map(function(x){
-    return '<button type="button" data-akr-buka-tool="'+x[0]+'"'+
-      (aktif===x[0]?' class="aktif" aria-current="page"':"")+">"+x[1]+
-      "</button>"}).join("")+"</nav>";
-}
+function akrNavAkr(aktif){return '';/* r18: panel kiri satu-satunya navigasi */}
 function akrDkaSimpanOtomatis(n){
   var d=akrData(),k=akrDka(d,n),sebelum=akrDkaTeks(d,n);
   AKR_RUAS.forEach(function(r){
