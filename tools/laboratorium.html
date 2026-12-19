@@ -766,4 +766,109 @@ document.querySelectorAll("#tabs button").forEach(function(b){b.onclick=function
 document.querySelector('#tabs button[data-tab="beranda"]').click();
 $("tTanggal").value=iso();$("pTanggal").value=iso();$("pRencana").value=iso();$("jrTanggal").value=iso();
 render();
-</script></body></html>
+</script><!--R21-START-->
+<style>
+@page land{size:330mm 215mm;margin:8mm;@bottom-center{content:"Halaman " counter(page) " dari " counter(pages);font-size:8pt;color:#444}}
+@page port{size:215mm 330mm;margin:13mm;@bottom-center{content:"Halaman " counter(page) " dari " counter(pages);font-size:8pt;color:#444}}
+@page{size:215mm 330mm;margin:13mm;@bottom-center{content:"Halaman " counter(page) " dari " counter(pages);font-size:8pt;color:#444}}
+.r21land{page:land}.r21port{page:port}
+.r21sheet{font-family:Arial,Helvetica,sans-serif;color:#000;break-after:page}.r21sheet:last-child{break-after:auto}
+.r21sheet table{width:100%;border-collapse:collapse;font-size:8.5pt}
+.r21sheet th,.r21sheet td{border:1px solid #333;padding:2px 4px;vertical-align:top;overflow-wrap:break-word}
+.r21sheet thead{display:table-header-group}.r21sheet tr{break-inside:avoid}
+.r21sheet .num{text-align:right;white-space:nowrap}.r21sheet .ctr{text-align:center}
+.r21sheet .judul{font-size:14pt;font-weight:bold;text-align:center;margin:8px 0 2px;text-transform:uppercase}
+.r21sheet .meta{text-align:center;font-size:9.5pt;margin-bottom:8px}
+.r21sheet .ttd{display:flex;justify-content:space-between;gap:24px;margin-top:10px;break-inside:avoid;font-size:10pt}
+.r21sheet .ttd>div{flex:1}.r21sheet .space{height:30px}
+.r21sheet .keep{break-inside:avoid}.r21sheet .foot{font-size:8.5pt;margin-top:8px}
+.r21sheet .grup td{background:#e8e8e8;font-weight:bold}
+.r21labels{display:grid;grid-template-columns:repeat(3,1fr);gap:6mm}
+.r21label{border:1px dashed #666;padding:4mm;break-inside:avoid;font-size:9pt;min-height:26mm}
+.r21label b{font-size:11pt}
+.r21card{border:1px solid #bbb;border-radius:8px;padding:10px;margin:10px 0}
+.r21card h3{margin:2px 0 6px}.r21card label{display:block;font-size:12px;margin:6px 0 2px}
+.r21card input,.r21card select,.r21card textarea{max-width:100%;box-sizing:border-box}
+.r21row{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.r21row>div{flex:1 1 160px}
+@media print{.r21card{display:none}}
+</style>
+<script>
+(function(){'use strict';if(window.__r21)return;window.__r21=1;
+var R=window.R21={};
+R.$=function(id){return document.getElementById(id)};
+R.esc=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+R.dot=function(x){return x?R.esc(x):'……………………'};
+R.BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+R.tgl=function(s){if(!s)return'……………………';var p=String(s).slice(0,10).split('-');if(p.length!==3)return R.esc(s);return (+p[2])+' '+R.BULAN[+p[1]-1]+' '+p[0]};
+R.today=function(){var d=new Date(),p=function(n){return String(n).padStart(2,'0')};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
+R.rp=function(n){return 'Rp'+Math.round(Number(n)||0).toLocaleString('id-ID')};
+R.num=function(n){return (Number(n)||0).toLocaleString('id-ID')};
+R.csv=function(name,rows){var txt='\ufeff'+rows.map(function(r){return r.map(function(v){var s=String(v==null?'':v);if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}).join(';')}).join('\r\n');
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},400)};
+R.btn=function(afterId,id,label,fn){if(R.$(id))return;var ref=R.$(afterId);if(!ref)return;var b=document.createElement('button');b.id=id;b.type='button';b.textContent=label;b.onclick=fn;ref.parentNode.insertBefore(b,ref.nextSibling);return b};
+R.card=function(afterId,id,title,inner){if(R.$(id))return R.$(id);var ref=R.$(afterId);if(!ref)return null;var d=document.createElement('div');d.className='r21card';d.id=id;d.innerHTML='<h3>'+title+'</h3>'+inner;ref.parentNode.insertBefore(d,ref.nextSibling);return d};
+R.empty=function(msg){var pa=R.$('printArea');if(pa)pa.innerHTML='';alert(msg)};
+R.sheet=function(land,inner){return '<div class="r21sheet '+(land?'r21land':'r21port')+'">'+inner+'</div>'};
+R.ttd=function(left,right){return '<div class="ttd"><div>'+left+'</div><div>'+right+'</div></div>'};
+R.sig=function(atas,nama,nip){return atas+'<div class="space"></div><b><u>'+R.dot(nama)+'</u></b>'+(nip!==undefined?'<br>NIP. '+R.dot(nip):'')};
+R.late=function(rencana,kembali){var end=kembali||R.today();if(!rencana||!end)return 0;var d=(new Date(end)-new Date(rencana))/86400000;return d>0?Math.round(d):0};
+})();
+</script>
+
+<script>
+(function(){var R=window.R21;if(!window.state||!state.items)return;
+state.items.forEach(function(it){['merk','ukuran','pabrik'].forEach(function(f){if(it[f]==null)it[f]=''} )});
+if(!state.r21BaLab)state.r21BaLab=[];SAVE()
+function SAVE(){try{localStorage.setItem('laboratorium.v1.data',JSON.stringify(state))}catch(e){}}
+function KOPJ(judul){var pr=state.profil;return '<div class="kop"><b>'+R.dot(pr.sekolah)+'</b><div class="sub">'+R.esc(pr.alamat||'')+(pr.kota?', '+R.esc(pr.kota):'')+(pr.npsn?' · NPSN '+R.esc(pr.npsn):'')+'</div><div class="sub">'+R.esc(pr.labNama||'Laboratorium')+' · Tahun Pelajaran '+R.esc(pr.tahunPelajaran||'-')+' Semester '+R.esc(pr.semester||'-')+'</div></div>'+(state.example?'<div class="label-example">DATA CONTOH — ganti dengan data sekolah Anda</div>':'')+'<div class="judul">'+R.esc(judul)+'</div>'}
+function PRINT(h){if(state.example&&!confirm('Data masih data contoh dan labelnya akan ikut tercetak. Tetap cetak?'))return;R.$('printArea').innerHTML=h;window.print()}
+function itemById2(id){return state.items.find(function(x){return x.id===id})}
+function stok(it){var s=+it.stokAwal||0;state.transaksi.filter(function(t){return t.itemId===it.id}).forEach(function(t){var j=+t.jumlah||0;if(t.jenis==='masuk')s+=j;else s-=j});return s}
+var anchor=document.querySelector("[data-print='jurnal']");
+/* LB-06 formulir permintaan/usulan praktikum */
+R.card('printKartuSatu','r21FormCard','Formulir permintaan / usulan praktikum','<div class="r21row"><div><label>Guru pemohon</label><input id="r21FormGuru"></div><div><label>Kelas</label><input id="r21FormKelas"></div><div><label>Tanggal praktikum</label><input id="r21FormTgl" type="date"></div><div><label>Jam</label><input id="r21FormJam" placeholder="mis. 07.00-08.30"></div></div><label>Materi / judul praktikum</label><input id="r21FormMateri" style="width:100%"><label>Alat/bahan yang diminta (satu per baris: Nama;Jumlah;Satuan)</label><textarea id="r21FormItems" rows="4" style="width:100%" placeholder="Mikroskop;6;unit&#10;Gelas ukur 100 ml;6;buah"></textarea><button type="button" id="r21PrintForm">Cetak formulir permintaan praktikum (F4 tegak)</button> <button type="button" id="r21FormDariJadwal">Isi dari jadwal praktikum pertama</button>');
+if(R.$('r21FormDariJadwal'))R.$('r21FormDariJadwal').onclick=function(){var j=state.jadwal[0];if(!j)return alert('Belum ada jadwal praktikum.');
+ R.$('r21FormGuru').value=j.guru||'';R.$('r21FormKelas').value=j.kelas||'';R.$('r21FormTgl').value=j.tanggal||'';R.$('r21FormJam').value=j.slot||'';R.$('r21FormMateri').value=j.materi||'';alert('Formulir diisi dari jadwal praktikum. Lengkapi daftar alat/bahan.')};
+if(R.$('r21PrintForm'))R.$('r21PrintForm').onclick=function(){
+ var lines=R.$('r21FormItems').value.split(/\n/).filter(function(x){return x.trim()});
+ var rows=(lines.length?lines:[';;']).map(function(l,i){var c=l.split(';');
+  var cocok=state.items.find(function(it){return it.nama.toLowerCase()===(c[0]||'').trim().toLowerCase()});
+  return '<tr><td class="ctr">'+(i+1)+'</td><td>'+R.dot((c[0]||'').trim())+(cocok?'<br><small>Kode '+R.esc(cocok.kode)+' · stok akhir '+R.num(stok(cocok))+' '+R.esc(cocok.satuan)+' · lokasi '+R.esc(cocok.lokasi||'—')+'</small>':'')+'</td><td class="num">'+R.esc((c[1]||'').trim())+'</td><td>'+R.esc((c[2]||'').trim())+'</td><td></td><td></td></tr>'}).join('');
+ PRINT(R.sheet(0,KOPJ('Formulir Permintaan / Usulan Praktikum')
+ +'<table><tbody><tr><td style="width:30%">Guru pemohon</td><td>'+R.dot(R.$('r21FormGuru').value)+'</td><td style="width:20%">Kelas</td><td>'+R.dot(R.$('r21FormKelas').value)+'</td></tr>'
+ +'<tr><td>Tanggal praktikum</td><td>'+(R.$('r21FormTgl').value?R.tgl(R.$('r21FormTgl').value):'……………………')+'</td><td>Jam</td><td>'+R.dot(R.$('r21FormJam').value)+'</td></tr>'
+ +'<tr><td>Materi / judul praktikum</td><td colspan="3">'+R.dot(R.$('r21FormMateri').value)+'</td></tr></tbody></table>'
+ +'<table><thead><tr><th>No</th><th>Alat / bahan</th><th>Jumlah diminta</th><th>Satuan</th><th>Jumlah disiapkan</th><th>Keterangan petugas</th></tr></thead><tbody>'+rows+'</tbody></table>'
+ +'<p class="foot">Serahkan formulir ini ke penanggung jawab laboratorium sebelum praktikum. Alat/bahan yang rusak atau habis dicatat pada kartu stok.</p>'
+ +R.ttd(R.sig('Guru pemohon',R.$('r21FormGuru').value),R.sig(R.dot(state.profil.kota)+', '+R.tgl(R.today())+'<br>'+R.esc(state.profil.jabatanPJ||'Penanggung Jawab Lab'),state.profil.penanggungJawab))))};
+/* LB-07 label alat/bahan */
+R.btn('printKartuSatu','r21PrintLabelLab','Cetak label alat/bahan (F4 tegak)',function(){
+ if(!state.items.length)return R.empty('Belum ada alat/bahan. Tambah inventaris dulu, lalu cetak label.');
+ var cards=state.items.map(function(it){return '<div class="r21label"><b>'+R.esc(it.kode)+'</b><br><b>'+R.esc(it.nama)+'</b><br>'+R.esc(it.kategori)+' · '+R.esc(it.satuan)
+  +(it.merk?'<br>Merk: '+R.esc(it.merk):'')+(it.ukuran?' · Ukuran: '+R.esc(it.ukuran):'')
+  +'<br>Lokasi: '+R.dot(it.lokasi)+'<br>'+R.esc(state.profil.labNama||'Laboratorium')+' · '+R.esc(state.profil.sekolah||'')
+  +(it.kedaluwarsa?'<br>Kedaluwarsa: '+R.tgl(it.kedaluwarsa):'')+'</div>'}).join('');
+ PRINT(R.sheet(0,KOPJ('Label Alat/Bahan')+'<div class="judul">Label Alat / Bahan Laboratorium</div><p class="foot">'+state.items.length+' label. Gunting mengikuti garis putus-putus dan tempel pada alat/bahan atau raknya.</p><div class="r21labels">'+cards+'</div>'))});
+/* LB-08 BA kerusakan/penghapusan */
+R.btn('printKartuSatu','r21PrintBaLab','Cetak berita acara kerusakan/penghapusan alat (F4 tegak)',function(){
+ var rusak=state.transaksi.filter(function(t){return t.jenis==='rusak'||t.jenis==='hilang'});
+ if(!rusak.length)return R.empty('Belum ada catatan rusak/hilang pada kartu stok. Catat mutasi rusak/hilang dulu, lalu cetak berita acara.');
+ var rows=rusak.map(function(t,i){var it=itemById2(t.itemId)||{};
+  return '<tr><td class="ctr">'+(i+1)+'</td><td>'+R.tgl(t.tanggal)+'</td><td>'+R.esc(it.kode||'')+'</td><td>'+R.esc(it.nama||'')+'</td><td class="ctr">'+R.esc(t.jenis)+'</td><td class="num">'+R.num(t.jumlah)+' '+R.esc(it.satuan||'')+'</td><td>'+R.esc(t.keperluan||'')+'</td><td>'+R.esc(t.petugas||'')+'</td></tr>'}).join('');
+ PRINT(R.sheet(0,KOPJ('Berita Acara Kerusakan / Penghapusan Alat Laboratorium')
+ +'<p>Pada hari ini, '+R.tgl(R.today())+', kami menyatakan alat/bahan berikut tercatat rusak atau hilang pada kartu stok laboratorium dan diusulkan untuk diperbaiki, diganti, atau dihapus dari inventaris sesuai ketentuan sekolah/dinas setempat.</p>'
+ +'<table><thead><tr><th>No</th><th>Tanggal tercatat</th><th>Kode</th><th>Nama alat/bahan</th><th>Keadaan</th><th>Jumlah</th><th>Keterangan / keperluan</th><th>Petugas pencatat</th></tr></thead><tbody>'+rows+'</tbody></table>'
+ +'<p class="foot">Berita acara ini usulan pencatatan sekolah. Penghapusan aset mengikuti persetujuan dan ketentuan pengelola barang setempat.</p>'
+ +R.ttd(R.sig('Mengetahui,<br>Kepala Sekolah',state.profil.kepalaSekolah,state.profil.nipKepsek),R.sig(R.dot(state.profil.kota)+', '+R.tgl(R.today())+'<br>'+R.esc(state.profil.jabatanPJ||'Penanggung Jawab Lab'),state.profil.penanggungJawab))))});
+/* CSV header pengguna untuk data-csv lab */
+document.querySelectorAll('[data-csv]').forEach(function(b){var old=b.onclick;
+ b.onclick=function(){var jenis=b.dataset.csv;
+  if(jenis==='inventaris'){R.csv('inventaris-laboratorium.csv',[['Kode','Nama alat/bahan','Kategori','Satuan','Stok awal','Stok akhir','Stok minimum','Lokasi','Kondisi','Kedaluwarsa','Merk','Ukuran','Pabrik']].concat(state.items.map(function(it){return[it.kode,it.nama,it.kategori,it.satuan,it.stokAwal,stok(it),it.stokMin||'',it.lokasi||'',it.kondisi||'',it.kedaluwarsa||'',it.merk||'',it.ukuran||'',it.pabrik||'']})));return}
+  if(jenis==='transaksi'){R.csv('kartu-stok-laboratorium.csv',[['Tanggal','Kode','Nama alat/bahan','Jenis mutasi','Jumlah','Satuan','Keperluan','Petugas']].concat(state.transaksi.map(function(t){var it=itemById2(t.itemId)||{};return[t.tanggal,it.kode||'',it.nama||'',t.jenis,t.jumlah,it.satuan||'',t.keperluan||'',t.petugas||'']})));return}
+  if(jenis==='pinjam'){R.csv('peminjaman-laboratorium.csv',[['Kode','Nama alat','Peminjam','Kelas','Jumlah','Tanggal pinjam','Rencana kembali','Tanggal kembali','Kondisi kembali','Status']].concat(state.pinjam.map(function(p){var it=itemById(p.itemId)||{};var telat=R.late(p.tanggalKembaliRencana,p.tanggalKembali);return[it.kode||'',it.nama||'',p.peminjam,p.kelas||'',p.jumlah,p.tanggalPinjam,p.tanggalKembaliRencana,p.tanggalKembali||'',p.kondisiKembali||'',p.tanggalKembali?(telat?'Kembali terlambat '+telat+' hari':'Kembali'):(telat?'Terlambat '+telat+' hari':'Dipinjam')]})));return}
+  if(jenis==='jadwal'){R.csv('jadwal-praktikum-laboratorium.csv',[['Hari','Jam','Laboratorium','Kelas','Guru','Mata pelajaran','Tanggal','Materi']].concat(state.jadwal.map(function(j){return[j.hari,j.slot,j.lab,j.kelas,j.guru,j.mapel||'',j.tanggal||'',j.materi||'']})));return}
+  if(jenis==='jurnal'){R.csv('jurnal-praktikum-laboratorium.csv',[['Tanggal','Kelas','Guru','Materi','Catatan','Kendala']].concat(state.jurnal.map(function(j){return[j.tanggal,j.kelas,j.guru,j.materi,j.catatan||'',j.kendala||'']})));return}
+  if(old)old.call(b)}});
+})();
+</script>
+<!--R21-END--></body></html>

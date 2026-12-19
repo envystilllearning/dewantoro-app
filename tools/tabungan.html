@@ -722,4 +722,91 @@ window.printBA=function(){var k=$('pKelas').value,r=rekapKelas(state).filter(fun
  doPrint(kop()+'<h2>BERITA ACARA SERAH TERIMA TABUNGAN SISWA</h2><p>Pada akhir tahun pelajaran '+esc(state.profile.tahunAjaran)+', saldo tabungan siswa kelas <b>'+esc(k)+'</b> ('+r.siswa+' siswa) sebesar <b>'+rp(r.saldo)+'</b> (total setoran '+rp(r.setor)+', total penarikan '+rp(r.tarik)+') diserahterimakan dari wali kelas kepada bendahara tabungan / orang tua siswa sesuai rekap terlampir. Uang tersebut adalah titipan siswa, bukan pendapatan sekolah.</p><p style="font-size:8.5pt">Peringatan: tabungan ini sukarela dan merupakan titipan siswa, bukan pendapatan sekolah. Sebagian dinas pendidikan setempat melarang sekolah menghimpun atau mengelola tabungan siswa. Periksa aturan dinas setempat sebelum memakai alat ini. Pencatatan dianjurkan melalui bank, misalnya SimPel (Simpanan Pelajar), atas nama siswa.</p>'+sig(wali),false);};
 $('tTanggal').value=tglLokal();$('tglSaldoAwal').value=tglLokal();renderProfile();render();
 }
-</script></body></html>
+</script><!--R21-START-->
+<style>
+@page land{size:330mm 215mm;margin:8mm;@bottom-center{content:"Halaman " counter(page) " dari " counter(pages);font-size:8pt;color:#444}}
+@page port{size:215mm 330mm;margin:13mm;@bottom-center{content:"Halaman " counter(page) " dari " counter(pages);font-size:8pt;color:#444}}
+@page{size:215mm 330mm;margin:13mm;@bottom-center{content:"Halaman " counter(page) " dari " counter(pages);font-size:8pt;color:#444}}
+.r21land{page:land}.r21port{page:port}
+.r21sheet{font-family:Arial,Helvetica,sans-serif;color:#000;break-after:page}.r21sheet:last-child{break-after:auto}
+.r21sheet table{width:100%;border-collapse:collapse;font-size:8.5pt}
+.r21sheet th,.r21sheet td{border:1px solid #333;padding:2px 4px;vertical-align:top;overflow-wrap:break-word}
+.r21sheet thead{display:table-header-group}.r21sheet tr{break-inside:avoid}
+.r21sheet .num{text-align:right;white-space:nowrap}.r21sheet .ctr{text-align:center}
+.r21sheet .judul{font-size:14pt;font-weight:bold;text-align:center;margin:8px 0 2px;text-transform:uppercase}
+.r21sheet .meta{text-align:center;font-size:9.5pt;margin-bottom:8px}
+.r21sheet .ttd{display:flex;justify-content:space-between;gap:24px;margin-top:10px;break-inside:avoid;font-size:10pt}
+.r21sheet .ttd>div{flex:1}.r21sheet .space{height:30px}
+.r21sheet .keep{break-inside:avoid}.r21sheet .foot{font-size:8.5pt;margin-top:8px}
+.r21sheet .grup td{background:#e8e8e8;font-weight:bold}
+.r21labels{display:grid;grid-template-columns:repeat(3,1fr);gap:6mm}
+.r21label{border:1px dashed #666;padding:4mm;break-inside:avoid;font-size:9pt;min-height:26mm}
+.r21label b{font-size:11pt}
+.r21card{border:1px solid #bbb;border-radius:8px;padding:10px;margin:10px 0}
+.r21card h3{margin:2px 0 6px}.r21card label{display:block;font-size:12px;margin:6px 0 2px}
+.r21card input,.r21card select,.r21card textarea{max-width:100%;box-sizing:border-box}
+.r21row{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.r21row>div{flex:1 1 160px}
+@media print{.r21card{display:none}}
+</style>
+<script>
+(function(){'use strict';if(window.__r21)return;window.__r21=1;
+var R=window.R21={};
+R.$=function(id){return document.getElementById(id)};
+R.esc=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+R.dot=function(x){return x?R.esc(x):'……………………'};
+R.BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+R.tgl=function(s){if(!s)return'……………………';var p=String(s).slice(0,10).split('-');if(p.length!==3)return R.esc(s);return (+p[2])+' '+R.BULAN[+p[1]-1]+' '+p[0]};
+R.today=function(){var d=new Date(),p=function(n){return String(n).padStart(2,'0')};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
+R.rp=function(n){return 'Rp'+Math.round(Number(n)||0).toLocaleString('id-ID')};
+R.num=function(n){return (Number(n)||0).toLocaleString('id-ID')};
+R.csv=function(name,rows){var txt='\ufeff'+rows.map(function(r){return r.map(function(v){var s=String(v==null?'':v);if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}).join(';')}).join('\r\n');
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},400)};
+R.btn=function(afterId,id,label,fn){if(R.$(id))return;var ref=R.$(afterId);if(!ref)return;var b=document.createElement('button');b.id=id;b.type='button';b.textContent=label;b.onclick=fn;ref.parentNode.insertBefore(b,ref.nextSibling);return b};
+R.card=function(afterId,id,title,inner){if(R.$(id))return R.$(id);var ref=R.$(afterId);if(!ref)return null;var d=document.createElement('div');d.className='r21card';d.id=id;d.innerHTML='<h3>'+title+'</h3>'+inner;ref.parentNode.insertBefore(d,ref.nextSibling);return d};
+R.empty=function(msg){var pa=R.$('printArea');if(pa)pa.innerHTML='';alert(msg)};
+R.sheet=function(land,inner){return '<div class="r21sheet '+(land?'r21land':'r21port')+'">'+inner+'</div>'};
+R.ttd=function(left,right){return '<div class="ttd"><div>'+left+'</div><div>'+right+'</div></div>'};
+R.sig=function(atas,nama,nip){return atas+'<div class="space"></div><b><u>'+R.dot(nama)+'</u></b>'+(nip!==undefined?'<br>NIP. '+R.dot(nip):'')};
+R.late=function(rencana,kembali){var end=kembali||R.today();if(!rencana||!end)return 0;var d=(new Date(end)-new Date(rencana))/86400000;return d>0?Math.round(d):0};
+})();
+</script>
+
+<script>
+(function(){var R=window.R21;if(!window.state||!state.students)return;
+function KOP(){var pr=state.profile;return (state.catatanContoh?'<p style="text-align:center;font-weight:bold;border:1px solid #000;padding:2px">DATA CONTOH — ganti dengan data sekolah Anda</p>':'')+'<div class="kop"><h1>'+R.esc(pr.sekolah||'')+'</h1><div>'+R.esc(pr.alamat||'')+' · NPSN '+R.esc(pr.npsn||'')+'</div></div>'}
+function PRINT(h){var a=R.$('printArea');a.className='';a.innerHTML='<div class="doc">'+h+'</div>';window.print()}
+function KARTU(s){var run=0;var rows=state.txs.filter(function(t){return t.siswaId===s.id}).sort(function(a,b){return a.tanggal.localeCompare(b.tanggal)}).map(function(t,i){run+=t.jenis==='setor'?t.nominal:-t.nominal;return '<tr><td>'+(i+1)+'</td><td>'+R.tgl(t.tanggal)+'</td><td>'+R.esc(t.ket||(t.jenis==='setor'?'Setoran':'Penarikan'))+'</td><td class="num">'+(t.jenis==='setor'?R.rp(t.nominal):'')+'</td><td class="num">'+(t.jenis==='tarik'?R.rp(t.nominal):'')+'</td><td class="num">'+R.rp(run)+'</td><td></td></tr>'}).join('');
+ var pr=state.profile;return KOP()+'<div class="judul">Kartu / Buku Tabungan Siswa</div><div class="meta">Nama: <b>'+R.esc(s.nama)+'</b> · NIS: '+R.esc(s.nis||'')+' · Kelas: '+R.esc(s.kelas)+' · Wali kelas: '+R.esc(s.wali||'')+'</div><table><thead><tr><th>No</th><th>Tanggal</th><th>Uraian</th><th>Setoran</th><th>Penarikan</th><th>Saldo</th><th>Paraf</th></tr></thead><tbody>'+rows+'<tr><th colspan="5">Saldo akhir</th><th class="num">'+R.rp(run)+'</th><th></th></tr></tbody></table><p class="foot">Tabungan siswa adalah titipan siswa, bukan dana BOS.</p>'+R.ttd(R.sig('Mengetahui,<br>Kepala Sekolah',pr.kepsek,pr.nipKepsek),R.sig(R.dot(pr.kota)+', '+R.tgl(R.today())+'<br>Wali Kelas',s.wali))}
+function kelasList(){return Array.from(new Set(state.students.map(function(s){return s.kelas}))).sort()}
+/* TB-03 bulan eksplisit + TTD wali dari data */
+var anchor=document.querySelector("button[onclick='printRekapBulanan()']");
+if(anchor){var d=document.createElement('div');d.className='r21card';d.id='r21BulanCard';
+ d.innerHTML='<h3>Rekap bulanan antar-kelas</h3><label>Bulan rekap</label><input id="r21Bulan" type="month"> <button type="button" id="r21PrintBulanan">Cetak rekap bulan terpilih (F4 mendatar)</button>';
+ anchor.parentNode.insertBefore(d,anchor);
+ var last=state.txs.map(function(t){return String(t.tanggal).slice(0,7)}).sort().pop()||R.today().slice(0,7);
+ R.$('r21Bulan').value=last;
+ R.$('r21PrintBulanan').onclick=function(){var bulan=R.$('r21Bulan').value;if(!bulan)return R.empty('Pilih bulan rekap dulu.');
+  if(!state.students.length)return R.empty('Belum ada siswa. Tambah siswa dulu, lalu cetak rekap bulanan.');
+  var awalBulan=bulan+'-01',kelas={};
+  state.students.forEach(function(st){if(!kelas[st.kelas])kelas[st.kelas]={kelas:st.kelas,siswa:0,penabung:{},awal:0,setor:0,tarik:0,wali:st.wali||''};kelas[st.kelas].siswa++;if(st.wali&&!kelas[st.kelas].wali)kelas[st.kelas].wali=st.wali});
+  state.txs.forEach(function(t){var st=state.students.find(function(x){return x.id===t.siswaId});if(!st)return;var k=kelas[st.kelas];
+   if(t.tanggal<awalBulan)k.awal+=t.jenis==='setor'?t.nominal:-t.nominal;
+   else if(String(t.tanggal).slice(0,7)===bulan){if(t.jenis==='setor')k.setor+=t.nominal;else k.tarik+=t.nominal;k.penabung[st.id]=1}});
+  var tot={siswa:0,penabung:0,awal:0,setor:0,tarik:0,akhir:0};
+  var rows=Object.keys(kelas).sort().map(function(nama,i){var k=kelas[nama],akhir=k.awal+k.setor-k.tarik,pen=Object.keys(k.penabung).length;
+   tot.siswa+=k.siswa;tot.penabung+=pen;tot.awal+=k.awal;tot.setor+=k.setor;tot.tarik+=k.tarik;tot.akhir+=akhir;
+   return '<tr><td class="ctr">'+(i+1)+'</td><td>'+R.esc(k.kelas)+'</td><td class="num">'+k.siswa+'</td><td class="num">'+pen+'</td><td class="num">'+R.rp(k.awal)+'</td><td class="num">'+R.rp(k.setor)+'</td><td class="num">'+R.rp(k.tarik)+'</td><td class="num"><b>'+R.rp(akhir)+'</b></td><td>'+R.esc(k.wali||'')+'</td><td></td></tr>'}).join('');
+  var p=state.profile,bln=R.BULAN[+bulan.slice(5,7)-1]+' '+bulan.slice(0,4);
+  PRINT(R.sheet(1,KOP()+'<div class="judul">Rekap Tabungan Bulanan Antar-Kelas</div><div class="meta">Bulan: <b>'+bln+'</b> · Tahun pelajaran '+R.dot(p.tahunAjaran)+'</div><table><thead><tr><th>No</th><th>Kelas</th><th>Jumlah siswa</th><th>Penabung bulan ini</th><th>Saldo awal</th><th>Setoran</th><th>Penarikan</th><th>Saldo akhir</th><th>Wali kelas</th><th>Paraf wali</th></tr></thead><tbody>'+rows+'<tr><th colspan="2">Total sekolah</th><th class="num">'+tot.siswa+'</th><th class="num">'+tot.penabung+'</th><th class="num">'+R.rp(tot.awal)+'</th><th class="num">'+R.rp(tot.setor)+'</th><th class="num">'+R.rp(tot.tarik)+'</th><th class="num">'+R.rp(tot.akhir)+'</th><th colspan="2"></th></tr></tbody></table><p class="foot">Saldo awal = saldo sebelum '+bln+'. Selisih kas fisik dicatat tulis tangan bila ada. Tabungan siswa adalah titipan siswa, bukan dana BOS.</p>'
+   +R.ttd(R.sig('Mengetahui,<br>Kepala Sekolah',p.kepsek,p.nipKepsek),R.sig(R.dot(p.kota)+', '+R.tgl(R.today())+'<br>Bendahara / pengelola tabungan',p.bendahara))),true)};
+}
+/* TB-05 batch kartu kelas terpilih, satu kartu satu lembar */
+var anchor2=document.querySelector("button[onclick='printKartuKelas()']");
+if(anchor2){var b=document.createElement('button');b.id='r21KartuBatch';b.type='button';b.textContent='Cetak kartu semua siswa kelas terpilih — satu kartu satu lembar (F4)';
+ anchor2.parentNode.insertBefore(b,anchor2.nextSibling);
+ b.onclick=function(){var k=R.$('pKelas').value,rows=state.students.filter(function(s){return s.kelas===k});
+  if(!rows.length)return R.empty('Belum ada siswa di kelas terpilih. Tambah siswa dulu, lalu cetak kartunya.');
+  PRINT(rows.map(function(s){return '<div class="sheet" style="break-after:page">'+KARTU(s)+'</div>'}).join(''))}}
+})();
+</script>
+<!--R21-END--></body></html>

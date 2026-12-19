@@ -445,4 +445,107 @@ $("printProta").onclick=function(){print("<div class='sheet land'>"+kop()+"<div 
 $("backupBtn").onclick=function(){if(state.example&&!confirm("Data saat ini masih data contoh. Tetap unduh file cadangan?"))return;download("cadangan-perangkat-pembelajaran-"+iso()+".json",JSON.stringify({app:"perangkat-pembelajaran.v1",exportedAt:new Date().toISOString(),data:state},null,2),"application/json")};function pulihkan(text){var o;try{o=JSON.parse(text)}catch(e){return alert("Isi file cadangan tidak terbaca: "+e.message)}if(!Core.validateBackup(o))return alert("File cadangan ditolak karena bukan untuk alat ini atau versinya tidak cocok. Data saat ini tidak berubah.");if(confirm("Memulihkan akan mengganti data saat ini ("+o.data.tps.length+" TP, "+o.data.students.length+" siswa). Data yang diganti tidak bisa dikembalikan. Lanjut?")){state=o.data;if(save())location.reload()}}$("restoreBtn").onclick=function(){pulihkan($("restoreText").value)};$("restoreFile").onchange=function(){var f=this.files[0];if(f){var r=new FileReader();r.onload=function(){pulihkan(r.result)};r.readAsText(f)}};$("emptyBtn").onclick=function(){if(confirm("Hapus semua data dan mulai dari kosong? Data yang dihapus tidak bisa dikembalikan. Unduh file cadangan dulu bila masih dibutuhkan.")){state=empty();if(save())location.reload()}};$("seedBtn").onclick=function(){if(confirm("Muat ulang data contoh? Semua data saat ini akan diganti dan tidak bisa dikembalikan.")){state=seed();if(save())location.reload()}};
 $("journalDate").value=iso();$("assessmentDate").value=iso();show("profil");renderAll();
 }
-</script></body></html>
+</script><!--R21-START-->
+<style>
+@page land{size:330mm 215mm;margin:8mm;@bottom-center{content:"Halaman " counter(page) " dari " counter(pages);font-size:8pt;color:#444}}
+@page port{size:215mm 330mm;margin:13mm;@bottom-center{content:"Halaman " counter(page) " dari " counter(pages);font-size:8pt;color:#444}}
+@page{size:215mm 330mm;margin:13mm;@bottom-center{content:"Halaman " counter(page) " dari " counter(pages);font-size:8pt;color:#444}}
+.r21land{page:land}.r21port{page:port}
+.r21sheet{font-family:Arial,Helvetica,sans-serif;color:#000;break-after:page}.r21sheet:last-child{break-after:auto}
+.r21sheet table{width:100%;border-collapse:collapse;font-size:8.5pt}
+.r21sheet th,.r21sheet td{border:1px solid #333;padding:2px 4px;vertical-align:top;overflow-wrap:break-word}
+.r21sheet thead{display:table-header-group}.r21sheet tr{break-inside:avoid}
+.r21sheet .num{text-align:right;white-space:nowrap}.r21sheet .ctr{text-align:center}
+.r21sheet .judul{font-size:14pt;font-weight:bold;text-align:center;margin:8px 0 2px;text-transform:uppercase}
+.r21sheet .meta{text-align:center;font-size:9.5pt;margin-bottom:8px}
+.r21sheet .ttd{display:flex;justify-content:space-between;gap:24px;margin-top:10px;break-inside:avoid;font-size:10pt}
+.r21sheet .ttd>div{flex:1}.r21sheet .space{height:30px}
+.r21sheet .keep{break-inside:avoid}.r21sheet .foot{font-size:8.5pt;margin-top:8px}
+.r21sheet .grup td{background:#e8e8e8;font-weight:bold}
+.r21labels{display:grid;grid-template-columns:repeat(3,1fr);gap:6mm}
+.r21label{border:1px dashed #666;padding:4mm;break-inside:avoid;font-size:9pt;min-height:26mm}
+.r21label b{font-size:11pt}
+.r21card{border:1px solid #bbb;border-radius:8px;padding:10px;margin:10px 0}
+.r21card h3{margin:2px 0 6px}.r21card label{display:block;font-size:12px;margin:6px 0 2px}
+.r21card input,.r21card select,.r21card textarea{max-width:100%;box-sizing:border-box}
+.r21row{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.r21row>div{flex:1 1 160px}
+@media print{.r21card{display:none}}
+</style>
+<script>
+(function(){'use strict';if(window.__r21)return;window.__r21=1;
+var R=window.R21={};
+R.$=function(id){return document.getElementById(id)};
+R.esc=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+R.dot=function(x){return x?R.esc(x):'……………………'};
+R.BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+R.tgl=function(s){if(!s)return'……………………';var p=String(s).slice(0,10).split('-');if(p.length!==3)return R.esc(s);return (+p[2])+' '+R.BULAN[+p[1]-1]+' '+p[0]};
+R.today=function(){var d=new Date(),p=function(n){return String(n).padStart(2,'0')};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
+R.rp=function(n){return 'Rp'+Math.round(Number(n)||0).toLocaleString('id-ID')};
+R.num=function(n){return (Number(n)||0).toLocaleString('id-ID')};
+R.csv=function(name,rows){var txt='\ufeff'+rows.map(function(r){return r.map(function(v){var s=String(v==null?'':v);if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}).join(';')}).join('\r\n');
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},400)};
+R.btn=function(afterId,id,label,fn){if(R.$(id))return;var ref=R.$(afterId);if(!ref)return;var b=document.createElement('button');b.id=id;b.type='button';b.textContent=label;b.onclick=fn;ref.parentNode.insertBefore(b,ref.nextSibling);return b};
+R.card=function(afterId,id,title,inner){if(R.$(id))return R.$(id);var ref=R.$(afterId);if(!ref)return null;var d=document.createElement('div');d.className='r21card';d.id=id;d.innerHTML='<h3>'+title+'</h3>'+inner;ref.parentNode.insertBefore(d,ref.nextSibling);return d};
+R.empty=function(msg){var pa=R.$('printArea');if(pa)pa.innerHTML='';alert(msg)};
+R.sheet=function(land,inner){return '<div class="r21sheet '+(land?'r21land':'r21port')+'">'+inner+'</div>'};
+R.ttd=function(left,right){return '<div class="ttd"><div>'+left+'</div><div>'+right+'</div></div>'};
+R.sig=function(atas,nama,nip){return atas+'<div class="space"></div><b><u>'+R.dot(nama)+'</u></b>'+(nip!==undefined?'<br>NIP. '+R.dot(nip):'')};
+R.late=function(rencana,kembali){var end=kembali||R.today();if(!rencana||!end)return 0;var d=(new Date(end)-new Date(rencana))/86400000;return d>0?Math.round(d):0};
+})();
+</script>
+
+<script>
+(function(){var R=window.R21;if(!window.state||!state.tps)return;
+/* migrasi idempoten: kode/elemen/indikator TP + libur hari efektif */
+function SAVE(){try{localStorage.setItem('perangkat-pembelajaran.v1.data',JSON.stringify(state))}catch(e){}}
+function KOP(){var pr=state.profile;return (state.example?'<div class="label-example">DATA CONTOH — ganti dengan data sekolah Anda</div>':'')+'<div class="kop"><b>'+R.dot(pr.school)+'</b> · '+R.dot([pr.address,pr.district?'Kec. '+pr.district:'',pr.city,pr.province].filter(Boolean).join(', '))+(pr.npsn?' | NPSN: '+R.esc(pr.npsn):'')+'</div>'}
+function META(){var pr=state.profile;return '<div class="meta">Mata Pelajaran: '+R.dot(pr.subject)+' | Fase/Kelas: '+R.dot(pr.phase)+' | Tahun Pelajaran: '+R.dot(pr.academicYear)+'</div>'}
+function SIGN(){var pr=state.profile;return R.ttd(R.sig('Mengetahui,<br>Kepala Sekolah',pr.principal,pr.principalId),R.sig(R.dot(pr.citySign)+', '+R.tgl(R.today())+'<br>Guru Mata Pelajaran',pr.teacher,pr.teacherId))}
+function PRINT(h){if(state.example&&!confirm('Data saat ini masih DATA CONTOH dan cetakan berlabel DATA CONTOH. Tetap cetak?'))return;R.$('printArea').innerHTML=h;window.print()}
+state.tps.forEach(function(t){if(!t.kode)t.kode='TP-'+t.semester+'.'+t.order;if(t.elemen==null)t.elemen='';if(t.indikator==null)t.indikator=''});
+if(!state.r21Libur)state.r21Libur={};SAVE()
+function tps(){return state.tps.slice().sort(function(a,b){return (a.semester-b.semester)||(a.order-b.order)})}
+function jpSem(s){return tps().filter(function(t){return String(t.semester)===String(s)}).reduce(function(a,t){return a+(+t.jp||0)},0)}
+/* UI lengkapi TP */
+R.card('saveTp','r21TpCard','Lengkapi kode TP / ATP','<div class="r21row"><div><label>TP</label><select id="r21TpSel"></select></div><div><label>Kode TP</label><input id="r21TpKode"></div><div><label>Elemen capaian pembelajaran</label><input id="r21TpElemen"></div></div><label>Indikator ketercapaian</label><textarea id="r21TpInd" rows="2" style="width:100%"></textarea><button type="button" id="r21TpSave">Simpan kode/elemen/indikator TP</button>');
+function isiTp(){var s=R.$('r21TpSel');if(!s)return;var old=s.value;s.innerHTML=tps().map(function(t){return '<option value="'+R.esc(t.id)+'">'+R.esc(t.kode)+' — '+R.esc(t.text)+'</option>'}).join('');if(old)s.value=old;muatTp()}
+function muatTp(){var t=state.tps.find(function(x){return x.id===R.$('r21TpSel').value});if(!t)return;R.$('r21TpKode').value=t.kode||'';R.$('r21TpElemen').value=t.elemen||'';R.$('r21TpInd').value=t.indikator||''}
+if(R.$('r21TpSel')){isiTp();R.$('r21TpSel').onchange=muatTp;R.$('r21TpSave').onclick=function(){var t=state.tps.find(function(x){return x.id===R.$('r21TpSel').value});if(!t)return;t.kode=R.$('r21TpKode').value.trim()||t.kode;t.elemen=R.$('r21TpElemen').value.trim();t.indikator=R.$('r21TpInd').value.trim();SAVE();isiTp();alert('Kode/elemen/indikator TP tersimpan.')};}
+/* PP-01 Prota berkode TP/ATP */
+var oldProta=R.$('printProta').onclick;
+R.$('printProta').onclick=function(){if(!tps().length)return R.empty('Belum ada TP. Tambah TP dulu, lalu cetak Prota.');
+ var rows=tps().map(function(t,i){return '<tr><td class="ctr">'+(i+1)+'</td><td>'+R.esc(t.kode)+'</td><td>'+R.esc(t.text)+'</td><td>'+R.esc(t.scope||'')+'</td><td class="ctr">'+R.esc(t.semester)+'</td><td class="num">'+(+t.jp||0)+'</td><td class="num">'+R.esc(t.threshold)+'</td></tr>'}).join('');
+ PRINT(R.sheet(1,KOP()+'<div class="judul">Program Tahunan</div>'+META()+'<table><thead><tr><th>No</th><th>Kode TP/ATP</th><th>Tujuan Pembelajaran</th><th>Lingkup materi</th><th>Semester</th><th>JP</th><th>KKTP</th></tr></thead><tbody>'+rows+'<tr><th colspan="5">Subtotal JP Semester 1</th><th class="num">'+jpSem(1)+'</th><th></th></tr><tr><th colspan="5">Subtotal JP Semester 2</th><th class="num">'+jpSem(2)+'</th><th></th></tr><tr><th colspan="5">Total JP satu tahun</th><th class="num">'+(jpSem(1)+jpSem(2))+'</th><th></th></tr></tbody></table><p class="foot">Kode TP/ATP sama dengan dokumen Alur Tujuan Pembelajaran. Format praktik umum sekolah.</p>'+SIGN()))};
+/* PP-02 Promes matriks TP x minggu */
+function pekan(sem){var months=sem===1?[7,8,9,10,11,12]:[1,2,3,4,5,6];var hari=months.reduce(function(a,m){return a+(+state.calendar[m]||0)},0);return Math.max(1,Math.ceil(hari/5))}
+R.$('printPromes').onclick=function(){if(!tps().length)return R.empty('Belum ada TP. Tambah TP dan isi hari efektif dulu, lalu cetak Promes.');
+ var html=KOP()+'<div class="judul">Program Semester</div>'+META();
+ [1,2].forEach(function(sem){var list=tps().filter(function(t){return String(t.semester)===String(sem)});var wk=pekan(sem);var totalJp=jpSem(sem);var jpPerWk=totalJp?totalJp/wk:0;var cursor=0;
+  var head='<tr><th>Kode TP/ATP</th><th>Tujuan Pembelajaran</th><th>JP</th>';for(var w=1;w<=wk;w++)head+='<th class="ctr">'+w+'</th>';head+='</tr>';
+  var rows=list.map(function(t){var start=cursor;cursor+=(+t.jp||0);var cells='';for(var w=1;w<=wk;w++){var wStart=(w-1)*jpPerWk,wEnd=w*jpPerWk;cells+='<td class="ctr">'+(jpPerWk&&cursor>wStart&&start<wEnd?'●':'')+'</td>'}
+   return '<tr><td>'+R.esc(t.kode)+'</td><td>'+R.esc(t.text)+'</td><td class="num">'+(+t.jp||0)+'</td>'+cells+'</tr>'}).join('');
+  var months=sem===1?[7,8,9,10,11,12]:[1,2,3,4,5,6];var hari=months.reduce(function(a,m){return a+(+state.calendar[m]||0)},0);
+  var cg='<colgroup><col style="width:8%"><col style="width:30%"><col style="width:5%">';for(var w2=1;w2<=wk;w2++)cg+='<col>';cg+='</colgroup>';
+  html+='<h3>Semester '+sem+' — hari efektif '+hari+' hari, pekan efektif ±'+wk+' pekan, total '+totalJp+' JP</h3><table><thead>'+head+'</thead><tbody>'+(rows||'<tr><td colspan="'+(wk+3)+'">Belum ada TP semester ini.</td></tr>')+'</tbody></table><p class="foot">Matriks minggu: ● = minggu pelaksanaan TP menurut urutan ATP dan alokasi JP. Sesuaikan dengan kalender pendidikan sekolah.</p>'});
+ PRINT(R.sheet(1,html+SIGN()))};
+/* PP-04 Jurnal tanggal Indonesia */
+R.$('printJournal').onclick=function(){var r=(state.journals||[]).slice().sort(function(a,b){return String(a.date).localeCompare(String(b.date))});
+ if(!r.length)return R.empty('Belum ada jurnal mengajar. Tambah jurnal dulu, lalu cetak.');
+ var rows=r.map(function(j,i){var t=state.tps.find(function(x){return x.id===j.tpId});return '<tr><td class="ctr">'+(i+1)+'</td><td>'+R.tgl(j.date)+'</td><td>'+R.esc(j.hour||'')+'</td><td>'+R.esc(j.className||'')+'</td><td>'+R.esc(t?t.kode+' — '+t.text:'')+'</td><td>'+R.esc(j.activity||'')+'</td><td>'+R.esc(j.absent||'')+'</td><td>'+R.esc(j.note||'')+'</td></tr>'}).join('');
+ PRINT(R.sheet(1,KOP()+'<div class="judul">Jurnal Mengajar</div>'+META()+'<table><thead><tr><th>No</th><th>Tanggal</th><th>Jam ke-</th><th>Rombel</th><th>Kode TP/ATP — Tujuan Pembelajaran</th><th>Materi / kegiatan</th><th>Siswa tidak hadir</th><th>Catatan</th></tr></thead><tbody>'+rows+'</tbody></table>'+SIGN()))};
+/* PP-06 ATP mandiri + CSV */
+R.btn('printPromes','r21PrintAtp','Cetak daftar TP / ATP mandiri (F4 mendatar)',function(){if(!tps().length)return R.empty('Belum ada TP. Tambah TP dulu, lalu cetak ATP.');
+ var rows=tps().map(function(t,i){return '<tr><td class="ctr">'+(i+1)+'</td><td>'+R.esc(t.kode)+'</td><td>'+R.esc(t.elemen||'')+'</td><td>'+R.esc(t.text)+'</td><td>'+R.esc(t.scope||'')+'</td><td>'+R.esc(t.indikator||'')+'</td><td class="ctr">'+R.esc(t.semester)+'</td><td class="num">'+(+t.jp||0)+'</td><td class="num">'+R.esc(t.threshold)+'</td></tr>'}).join('');
+ PRINT(R.sheet(1,KOP()+'<div class="judul">Alur Tujuan Pembelajaran (ATP)</div>'+META()+'<table><thead><tr><th>No</th><th>Kode TP</th><th>Elemen capaian pembelajaran</th><th>Tujuan Pembelajaran</th><th>Lingkup materi</th><th>Indikator ketercapaian</th><th>Semester</th><th>JP</th><th>KKTP</th></tr></thead><tbody>'+rows+'<tr><th colspan="7">Total JP</th><th class="num">'+(jpSem(1)+jpSem(2))+'</th><th></th></tr></tbody></table><p class="foot">Urutan TP mengikuti alur yang disusun guru dari capaian pembelajaran.</p>'+SIGN()))});
+R.btn('r21PrintAtp','r21CsvAtp','Unduh daftar TP / ATP (CSV)',function(){if(!tps().length)return R.empty('Belum ada TP untuk diunduh.');
+ R.csv('daftar-tp-atp.csv',[['Kode TP','Elemen capaian pembelajaran','Tujuan Pembelajaran','Lingkup materi','Indikator ketercapaian','Semester','Alokasi JP','KKTP']].concat(tps().map(function(t){return[t.kode,t.elemen||'',t.text,t.scope||'',t.indikator||'',t.semester,t.jp,t.threshold]})))});
+/* PP-07 Hari efektif mandiri */
+R.card('saveCalendar','r21LiburCard','Catatan libur / kegiatan per bulan','<div class="r21row"><div><label>Bulan</label><select id="r21LiburBulan">'+R.BULAN.map(function(b,i){return '<option value="'+(i+1)+'">'+b+'</option>'}).join('')+'</select></div><div><label>Hari libur</label><input id="r21LiburHari" type="number" min="0"></div><div><label>Hari kegiatan sekolah</label><input id="r21KegHari" type="number" min="0"></div></div><label>Keterangan (mis. libur semester, asesmen, kegiatan sekolah)</label><input id="r21LiburKet" style="width:100%"><button type="button" id="r21LiburSave">Simpan catatan bulan</button>');
+if(R.$('r21LiburSave'))R.$('r21LiburSave').onclick=function(){var m=R.$('r21LiburBulan').value;state.r21Libur[m]={libur:+R.$('r21LiburHari').value||0,kegiatan:+R.$('r21KegHari').value||0,ket:R.$('r21LiburKet').value.trim()};SAVE();alert('Catatan hari efektif bulan '+R.BULAN[m-1]+' tersimpan.')};
+R.btn('saveCalendar','r21PrintHariEfektif','Cetak perhitungan hari efektif mandiri (F4 tegak)',function(){
+ var tot=0,rows=[7,8,9,10,11,12,1,2,3,4,5,6].map(function(m){var hari=+state.calendar[m]||0;tot+=hari;var l=state.r21Libur[m]||{};
+  return '<tr><td>'+R.BULAN[m-1]+'</td><td class="ctr">'+(m>=7?'1':'2')+'</td><td class="num">'+hari+'</td><td class="num">'+(hari?(Math.round(hari/5*10)/10):0)+'</td><td class="num">'+(l.libur||0)+'</td><td class="num">'+(l.kegiatan||0)+'</td><td>'+R.esc(l.ket||'')+'</td></tr>'}).join('');
+ PRINT(R.sheet(0,KOP()+'<div class="judul">Perhitungan Hari Efektif Belajar</div>'+META()+'<table><thead><tr><th>Bulan</th><th>Semester</th><th>Hari efektif</th><th>Pekan efektif (±)</th><th>Hari libur tercatat</th><th>Hari kegiatan tercatat</th><th>Keterangan</th></tr></thead><tbody>'+rows+'<tr><th colspan="2">Total satu tahun</th><th class="num">'+tot+'</th><th class="num">'+(Math.round(tot/5*10)/10)+'</th><th colspan="3"></th></tr></tbody></table><p class="foot">Hari efektif dari kalender yang diisi guru sesuai kalender pendidikan. Pekan efektif adalah perkiraan hari efektif dibagi 5.</p>'+SIGN()))});
+})();
+</script>
+<!--R21-END--></body></html>

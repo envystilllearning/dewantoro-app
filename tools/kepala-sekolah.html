@@ -942,4 +942,105 @@ document.addEventListener("click",function(e){
 });
 $("sTanggal").value=iso();$("pTanggal").value=iso();
 renderAll();
-</script></body></html>
+</script><!--R21-START-->
+<style>
+@page land{size:330mm 215mm;margin:8mm;@bottom-center{content:"Halaman " counter(page) " dari " counter(pages);font-size:8pt;color:#444}}
+@page port{size:215mm 330mm;margin:13mm;@bottom-center{content:"Halaman " counter(page) " dari " counter(pages);font-size:8pt;color:#444}}
+@page{size:215mm 330mm;margin:13mm;@bottom-center{content:"Halaman " counter(page) " dari " counter(pages);font-size:8pt;color:#444}}
+.r21land{page:land}.r21port{page:port}
+.r21sheet{font-family:Arial,Helvetica,sans-serif;color:#000;break-after:page}.r21sheet:last-child{break-after:auto}
+.r21sheet table{width:100%;border-collapse:collapse;font-size:8.5pt}
+.r21sheet th,.r21sheet td{border:1px solid #333;padding:2px 4px;vertical-align:top;overflow-wrap:break-word}
+.r21sheet thead{display:table-header-group}.r21sheet tr{break-inside:avoid}
+.r21sheet .num{text-align:right;white-space:nowrap}.r21sheet .ctr{text-align:center}
+.r21sheet .judul{font-size:14pt;font-weight:bold;text-align:center;margin:8px 0 2px;text-transform:uppercase}
+.r21sheet .meta{text-align:center;font-size:9.5pt;margin-bottom:8px}
+.r21sheet .ttd{display:flex;justify-content:space-between;gap:24px;margin-top:10px;break-inside:avoid;font-size:10pt}
+.r21sheet .ttd>div{flex:1}.r21sheet .space{height:30px}
+.r21sheet .keep{break-inside:avoid}.r21sheet .foot{font-size:8.5pt;margin-top:8px}
+.r21sheet .grup td{background:#e8e8e8;font-weight:bold}
+.r21labels{display:grid;grid-template-columns:repeat(3,1fr);gap:6mm}
+.r21label{border:1px dashed #666;padding:4mm;break-inside:avoid;font-size:9pt;min-height:26mm}
+.r21label b{font-size:11pt}
+.r21card{border:1px solid #bbb;border-radius:8px;padding:10px;margin:10px 0}
+.r21card h3{margin:2px 0 6px}.r21card label{display:block;font-size:12px;margin:6px 0 2px}
+.r21card input,.r21card select,.r21card textarea{max-width:100%;box-sizing:border-box}
+.r21row{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.r21row>div{flex:1 1 160px}
+@media print{.r21card{display:none}}
+</style>
+<script>
+(function(){'use strict';if(window.__r21)return;window.__r21=1;
+var R=window.R21={};
+R.$=function(id){return document.getElementById(id)};
+R.esc=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+R.dot=function(x){return x?R.esc(x):'……………………'};
+R.BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+R.tgl=function(s){if(!s)return'……………………';var p=String(s).slice(0,10).split('-');if(p.length!==3)return R.esc(s);return (+p[2])+' '+R.BULAN[+p[1]-1]+' '+p[0]};
+R.today=function(){var d=new Date(),p=function(n){return String(n).padStart(2,'0')};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
+R.rp=function(n){return 'Rp'+Math.round(Number(n)||0).toLocaleString('id-ID')};
+R.num=function(n){return (Number(n)||0).toLocaleString('id-ID')};
+R.csv=function(name,rows){var txt='\ufeff'+rows.map(function(r){return r.map(function(v){var s=String(v==null?'':v);if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}).join(';')}).join('\r\n');
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},400)};
+R.btn=function(afterId,id,label,fn){if(R.$(id))return;var ref=R.$(afterId);if(!ref)return;var b=document.createElement('button');b.id=id;b.type='button';b.textContent=label;b.onclick=fn;ref.parentNode.insertBefore(b,ref.nextSibling);return b};
+R.card=function(afterId,id,title,inner){if(R.$(id))return R.$(id);var ref=R.$(afterId);if(!ref)return null;var d=document.createElement('div');d.className='r21card';d.id=id;d.innerHTML='<h3>'+title+'</h3>'+inner;ref.parentNode.insertBefore(d,ref.nextSibling);return d};
+R.empty=function(msg){var pa=R.$('printArea');if(pa)pa.innerHTML='';alert(msg)};
+R.sheet=function(land,inner){return '<div class="r21sheet '+(land?'r21land':'r21port')+'">'+inner+'</div>'};
+R.ttd=function(left,right){return '<div class="ttd"><div>'+left+'</div><div>'+right+'</div></div>'};
+R.sig=function(atas,nama,nip){return atas+'<div class="space"></div><b><u>'+R.dot(nama)+'</u></b>'+(nip!==undefined?'<br>NIP. '+R.dot(nip):'')};
+R.late=function(rencana,kembali){var end=kembali||R.today();if(!rencana||!end)return 0;var d=(new Date(end)-new Date(rencana))/86400000;return d>0?Math.round(d):0};
+})();
+</script>
+
+<script>
+(function(){var R=window.R21;if(!window.state||!state.supervisi)return;
+/* migrasi notulis rapat */
+state.rapat.forEach(function(p){if(p.notulis==null)p.notulis=''});try{save()}catch(e){}
+/* KS-03 hasil supervisi TTD guru: bungkus printSupHasil */
+var oldHasil=window.printSupHasil;
+window.printSupHasil=function(id){var s=state.supervisi.find(function(x){return x.id===id});if(!s)return R.empty('Pilih hasil supervisi dulu.');
+ var realPrint=window.print,html='';window.print=function(){html=R.$('printArea').innerHTML};
+ try{oldHasil(id)}finally{window.print=realPrint}
+ var g=state.guru.find(function(x){return x.id===s.guruId})||{};
+ var ttd=R.ttd(R.sig('Guru yang disupervisi',g.nama,g.nip),R.sig(R.dot(state.profil.kota)+', '+R.tgl(s.tanggal||R.today())+'<br>Kepala Sekolah / supervisor',state.profil.kepsek,state.profil.nipKepsek));
+ /* ganti blok ttd terakhir bila ada, selain itu tempel dalam sheet */
+ if(html.indexOf('class="ttd')>=0){html=html.replace(/<div class="ttd[\s\S]*?<\/div>\s*<\/div>/,ttd+'</div>')}
+ else html=html.replace(/<\/div>\s*$/,ttd+'</div>');
+ R.$('printArea').innerHTML=html;window.print()};
+/* KS-07 instrumen supervisi kosong */
+R.btn('printRekapSup','r21PrintInstrumen','Cetak instrumen supervisi kosong (F4 tegak)',function(){
+ var aspek=(state.config&&state.config.aspek)||[];
+ if(!aspek.length)return R.empty('Belum ada aspek instrumen. Tambah aspek supervisi dulu, lalu cetak blanko.');
+ var skala=[];for(var v=state.config.skalaMin;v<=state.config.skalaMaks;v++)skala.push(v);
+ var rows=aspek.map(function(a,i){return '<tr><td class="ctr">'+(i+1)+'</td><td>'+R.esc(a.nama)+'</td>'+skala.map(function(){return '<td class="ctr" style="width:34px"></td>'}).join('')+'<td style="width:28%"></td></tr>'}).join('');
+ doPrint(R.sheet(0,kopHTML()+labelContoh()+'<div class="judul">Instrumen Supervisi Pembelajaran</div>'
+  +'<table><tbody><tr><td style="width:30%">Nama guru</td><td>…………………………………………</td><td style="width:20%">Tanggal</td><td>……………………</td></tr>'
+  +'<tr><td>Kelas / mata pelajaran</td><td>…………………………………………</td><td>Supervisor</td><td>'+R.dot(state.profil.kepsek)+'</td></tr></tbody></table>'
+  +'<p>Petunjuk: beri tanda ✓ pada skor '+state.config.skalaMin+'–'+state.config.skalaMaks+' untuk tiap aspek, lalu tulis catatan bukti pengamatan.</p>'
+  +'<table><thead><tr><th>No</th><th>Aspek yang diamati</th>'+skala.map(function(v){return '<th class="ctr">'+v+'</th>'}).join('')+'<th>Catatan / bukti</th></tr></thead><tbody>'+rows+'</tbody></table>'
+  +'<p>Catatan umum: ………………………………………………………………………………………………………………………………………………<br>Tindak lanjut yang disepakati: …………………………………………………………………………………………………………………</p>'
+  +R.ttd(R.sig('Guru yang disupervisi',''),R.sig(R.dot(state.profil.kota)+', ……………………<br>Kepala Sekolah / supervisor',state.profil.kepsek,state.profil.nipKepsek))))});
+/* KS-04 bukti kerja CSV jelas */
+R.$('csvBukti').onclick=function(){if(!state.bukti.length)return R.empty('Belum ada bukti kerja untuk diunduh.');
+ R.csv('daftar-bukti-kerja-kepala-sekolah.csv',[['Dokumen atau bukti','Kategori','Lokasi atau tautan','Status','Keterangan']].concat(state.bukti.map(function(b){return[b.nama,b.kategori||'',b.lokasi||'',b.status,b.ket||'']})))};
+/* KS-05 notulen notulis + daftar hadir */
+R.card('csvRapat','r21NotulisCard','Notulis rapat terpilih','<div class="r21row"><div><label>Rapat</label><select id="r21RapatSel"></select></div><div><label>Nama notulis</label><input id="r21Notulis"></div></div><button type="button" id="r21NotulisSave">Simpan notulis</button>');
+function isiRapat(){var s=R.$('r21RapatSel');if(!s)return;var old=s.value;s.innerHTML=state.rapat.map(function(p){return '<option value="'+R.esc(p.id)+'">'+R.tgl(p.tanggal)+' — '+R.esc(p.judul)+'</option>'}).join('');if(old)s.value=old;
+ var p=state.rapat.find(function(x){return x.id===s.value});if(p&&R.$('r21Notulis'))R.$('r21Notulis').value=p.notulis||''}
+isiRapat();
+if(R.$('r21RapatSel'))R.$('r21RapatSel').onchange=isiRapat;
+if(R.$('r21NotulisSave'))R.$('r21NotulisSave').onclick=function(){var p=state.rapat.find(function(x){return x.id===R.$('r21RapatSel').value});if(!p)return alert('Belum ada rapat.');
+ p.notulis=R.$('r21Notulis').value.trim();save();alert('Notulis tersimpan.')};
+var oldNotulen=window.printNotulen;
+window.printNotulen=function(id){var p=state.rapat.find(function(x){return x.id===id});if(!p)return R.empty('Pilih rapat dulu.');
+ function daftar(t){var items=String(t||'').split('\n').filter(function(x){return x.trim()});return items.length?'<ol>'+items.map(function(x){return '<li>'+R.esc(x.trim())+'</li>'}).join('')+'</ol>':'<p>—</p>'}
+ var peserta=String(p.peserta||'').split('\n').filter(function(x){return x.trim()});
+ var hadir='<h3>Daftar Hadir</h3><table><thead><tr><th>No</th><th>Nama</th><th>Tanda tangan</th></tr></thead><tbody>'
+  +(peserta.length?peserta.map(function(n,i){return '<tr><td class="ctr">'+(i+1)+'</td><td>'+R.esc(n.trim())+'</td><td style="height:30px">'+(i%2?'<span style="float:right">'+(i+1)+'.</span>':'')+'</td></tr>'}).join(''):'<tr><td colspan="3">Peserta belum diisi.</td></tr>')+'</tbody></table>';
+ doPrint(R.sheet(0,kopHTML()+labelContoh()+'<div class="judul">Notulen Rapat</div>'
+  +'<table><tbody><tr><td style="width:25%">Judul rapat</td><td><b>'+R.esc(p.judul)+'</b></td></tr><tr><td>Tanggal</td><td>'+R.tgl(p.tanggal)+'</td></tr><tr><td>Tempat</td><td>'+R.dot(p.tempat)+'</td></tr><tr><td>Notulis</td><td>'+R.dot(p.notulis)+'</td></tr></tbody></table>'
+  +'<h3>Peserta</h3>'+daftar(p.peserta)+'<h3>Keputusan</h3>'+daftar(p.keputusan)+'<h3>Tindak lanjut</h3>'+daftar(p.tindak)
+  +R.ttd(R.sig('Notulis',p.notulis),R.sig(R.dot(state.profil.kota)+', '+R.tgl(p.tanggal||R.today())+'<br>Kepala Sekolah',state.profil.kepsek,state.profil.nipKepsek))
+  +hadir))};
+})();
+</script>
+<!--R21-END--></body></html>

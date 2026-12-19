@@ -600,4 +600,91 @@ $("fileHadir").onchange=function(){var f=this.files[0];this.value="";if(!f)retur
   $("infoHadir").textContent="Impor absensi: "+masuk+" siswa masuk ke bulan terpilih, "+lewat+" tidak cocok dilewati. Hari efektif "+x.efektif+".";};
  r.readAsText(f);};
 monthSelect();$("catTanggal").value=today();document.querySelector('[data-tab="beranda"]').click();renderAll()}
-</script></body></html>
+</script><!--R21-START-->
+<style>
+@page land{size:330mm 215mm;margin:8mm;@bottom-center{content:"Halaman " counter(page) " dari " counter(pages);font-size:8pt;color:#444}}
+@page port{size:215mm 330mm;margin:13mm;@bottom-center{content:"Halaman " counter(page) " dari " counter(pages);font-size:8pt;color:#444}}
+@page{size:215mm 330mm;margin:13mm;@bottom-center{content:"Halaman " counter(page) " dari " counter(pages);font-size:8pt;color:#444}}
+.r21land{page:land}.r21port{page:port}
+.r21sheet{font-family:Arial,Helvetica,sans-serif;color:#000;break-after:page}.r21sheet:last-child{break-after:auto}
+.r21sheet table{width:100%;border-collapse:collapse;font-size:8.5pt}
+.r21sheet th,.r21sheet td{border:1px solid #333;padding:2px 4px;vertical-align:top;overflow-wrap:break-word}
+.r21sheet thead{display:table-header-group}.r21sheet tr{break-inside:avoid}
+.r21sheet .num{text-align:right;white-space:nowrap}.r21sheet .ctr{text-align:center}
+.r21sheet .judul{font-size:14pt;font-weight:bold;text-align:center;margin:8px 0 2px;text-transform:uppercase}
+.r21sheet .meta{text-align:center;font-size:9.5pt;margin-bottom:8px}
+.r21sheet .ttd{display:flex;justify-content:space-between;gap:24px;margin-top:10px;break-inside:avoid;font-size:10pt}
+.r21sheet .ttd>div{flex:1}.r21sheet .space{height:30px}
+.r21sheet .keep{break-inside:avoid}.r21sheet .foot{font-size:8.5pt;margin-top:8px}
+.r21sheet .grup td{background:#e8e8e8;font-weight:bold}
+.r21labels{display:grid;grid-template-columns:repeat(3,1fr);gap:6mm}
+.r21label{border:1px dashed #666;padding:4mm;break-inside:avoid;font-size:9pt;min-height:26mm}
+.r21label b{font-size:11pt}
+.r21card{border:1px solid #bbb;border-radius:8px;padding:10px;margin:10px 0}
+.r21card h3{margin:2px 0 6px}.r21card label{display:block;font-size:12px;margin:6px 0 2px}
+.r21card input,.r21card select,.r21card textarea{max-width:100%;box-sizing:border-box}
+.r21row{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.r21row>div{flex:1 1 160px}
+@media print{.r21card{display:none}}
+</style>
+<script>
+(function(){'use strict';if(window.__r21)return;window.__r21=1;
+var R=window.R21={};
+R.$=function(id){return document.getElementById(id)};
+R.esc=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+R.dot=function(x){return x?R.esc(x):'……………………'};
+R.BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+R.tgl=function(s){if(!s)return'……………………';var p=String(s).slice(0,10).split('-');if(p.length!==3)return R.esc(s);return (+p[2])+' '+R.BULAN[+p[1]-1]+' '+p[0]};
+R.today=function(){var d=new Date(),p=function(n){return String(n).padStart(2,'0')};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
+R.rp=function(n){return 'Rp'+Math.round(Number(n)||0).toLocaleString('id-ID')};
+R.num=function(n){return (Number(n)||0).toLocaleString('id-ID')};
+R.csv=function(name,rows){var txt='\ufeff'+rows.map(function(r){return r.map(function(v){var s=String(v==null?'':v);if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}).join(';')}).join('\r\n');
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},400)};
+R.btn=function(afterId,id,label,fn){if(R.$(id))return;var ref=R.$(afterId);if(!ref)return;var b=document.createElement('button');b.id=id;b.type='button';b.textContent=label;b.onclick=fn;ref.parentNode.insertBefore(b,ref.nextSibling);return b};
+R.card=function(afterId,id,title,inner){if(R.$(id))return R.$(id);var ref=R.$(afterId);if(!ref)return null;var d=document.createElement('div');d.className='r21card';d.id=id;d.innerHTML='<h3>'+title+'</h3>'+inner;ref.parentNode.insertBefore(d,ref.nextSibling);return d};
+R.empty=function(msg){var pa=R.$('printArea');if(pa)pa.innerHTML='';alert(msg)};
+R.sheet=function(land,inner){return '<div class="r21sheet '+(land?'r21land':'r21port')+'">'+inner+'</div>'};
+R.ttd=function(left,right){return '<div class="ttd"><div>'+left+'</div><div>'+right+'</div></div>'};
+R.sig=function(atas,nama,nip){return atas+'<div class="space"></div><b><u>'+R.dot(nama)+'</u></b>'+(nip!==undefined?'<br>NIP. '+R.dot(nip):'')};
+R.late=function(rencana,kembali){var end=kembali||R.today();if(!rencana||!end)return 0;var d=(new Date(end)-new Date(rencana))/86400000;return d>0?Math.round(d):0};
+})();
+</script>
+
+<script>
+(function(){var R=window.R21;if(!window.data||!data.murid)return;
+function KOP(){return (data.contoh?'<div class="label-example">DATA CONTOH — ganti dengan data sekolah Anda</div>':'')+'<div class="kop"><b>'+R.dot(prof.sekolah)+'</b> · '+R.dot(prof.alamat)+(prof.npsn?' · NPSN '+R.esc(prof.npsn):'')+'</div>'}
+function PRINT(h){R.$('printArea').innerHTML=h;window.print()}
+function ttd(){return R.ttd(R.sig('Mengetahui,<br>Kepala Sekolah',prof.kepala,prof.nipKepala),R.sig(R.dot(prof.kota)+', '+R.tgl(R.today())+'<br>Wali Kelas',prof.wali,prof.nipWali))}
+/* WK-03 daftar siswa efisien mendatar, tanpa label internal */
+R.$('printDaftar').onclick=function(){if(!data.murid.length)return R.empty('Belum ada siswa. Tambah siswa dulu, lalu cetak daftar siswa.');
+ var rows=data.murid.map(function(s,i){return '<tr><td class="ctr">'+(i+1)+'</td><td>'+R.esc(s.nis||'')+'</td><td>'+R.esc(s.nisn||'')+'</td><td><b>'+R.esc(s.nama)+'</b></td><td class="ctr">'+R.esc(s.jk||'')+'</td><td>'+R.esc(s.tglLahir?R.tgl(s.tglLahir):'')+'</td><td>'+R.esc(s.wali||'')+'</td><td>'+R.esc(s.telp||'')+'</td><td>'+R.esc(s.alamat||'')+'</td></tr>'}).join('');
+ PRINT(R.sheet(1,KOP()+'<div class="judul">Daftar Siswa Kelas '+R.dot(prof.kelas)+'</div><div class="meta">Tahun pelajaran '+R.dot(prof.tahun)+' · '+data.murid.length+' siswa</div><table><thead><tr><th>No</th><th>NIS</th><th>NISN</th><th>Nama</th><th>L/P</th><th>Tanggal lahir</th><th>Orang tua/wali</th><th>Telepon</th><th>Alamat</th></tr></thead><tbody>'+rows+'</tbody></table>'+ttd()))};
+/* WK-04 catatan semua siswa ringkas mendatar */
+R.btn('printCatatan','r21PrintCatatanSemua','Cetak catatan semua siswa (F4 mendatar)',function(){
+ if(!data.catatan.length&&!data.kegiatan.length)return R.empty('Belum ada catatan atau kegiatan siswa. Isi catatan dulu, lalu cetak.');
+ var rows=data.murid.map(function(s,i){var cs=data.catatan.filter(function(c){return c.muridId===s.id});
+  var kg=data.kegiatan.filter(function(c){return c.muridId===s.id});
+  if(!cs.length&&!kg.length)return '';
+  return '<tr><td class="ctr">'+(i+1)+'</td><td><b>'+R.esc(s.nama)+'</b><br>'+R.esc(s.nis||'')+'</td><td>'+cs.map(function(c){return R.tgl(c.tanggal)+' — '+R.esc(c.kategori||'')+': '+R.esc(c.isi)+(c.tindak?' (tindak lanjut: '+R.esc(c.tindak)+')':'')}).join('<br>')+'</td><td>'+kg.map(function(c){return R.esc(c.jenis||'')+': '+R.esc(c.nama)+(c.predikat?' — '+R.esc(c.predikat):'')+(c.catatan?' ('+R.esc(c.catatan)+')':'')}).join('<br>')+'</td></tr>'}).join('');
+ PRINT(R.sheet(1,KOP()+'<div class="judul">Catatan Wali Kelas &amp; Kegiatan Siswa</div><div class="meta">Kelas '+R.dot(prof.kelas)+' · Tahun pelajaran '+R.dot(prof.tahun)+'</div><table><thead><tr><th>No</th><th>Siswa</th><th>Catatan wali kelas</th><th>Kokurikuler / ekstrakurikuler</th></tr></thead><tbody>'+rows+'</tbody></table><p class="foot">Catatan pendamping wali kelas, bukan rapor. Rapor diterbitkan melalui e-Rapor.</p>'+ttd()))});
+var oldCat=R.$('printCatatan').onclick;
+/* WK-06 verifikasi rapor */
+function verifRows(){var sem=(R.$('nilaiSemester')||{}).value||prof.semester||'1';
+ var bulan=Object.keys(data.kehadiran||{}).sort();
+ return data.murid.map(function(s){var masalah=[];
+  if(!s.nisn)masalah.push('NISN kosong');
+  var kosongNilai=data.mapel.filter(function(m){var n=data.nilai.find(function(x){return x.muridId===s.id&&x.mapelId===m.id&&String(x.semester)===String(sem)});return !n||n.skor==null||n.skor===''}).map(function(m){return m.nama});
+  if(kosongNilai.length)masalah.push('Nilai kosong: '+kosongNilai.join(', '));
+  var adaHadir=bulan.some(function(b){var r=(data.kehadiran[b]||{})[s.id];return r&&(r.S!=null||r.I!=null||r.A!=null)});
+  if(!adaHadir)masalah.push('S/I/A belum diisi');
+  if(!data.kegiatan.some(function(c){return c.muridId===s.id}))masalah.push('Kokurikuler/ekstrakurikuler kosong');
+  return{s:s,masalah:masalah}})}
+R.btn('printCatatan','r21PrintVerif','Cetak lembar verifikasi rapor (F4 mendatar)',function(){
+ if(!data.murid.length)return R.empty('Belum ada siswa untuk diverifikasi.');
+ var vr=verifRows(),siap=vr.filter(function(x){return !x.masalah.length}).length;
+ var rows=vr.map(function(x,i){return '<tr><td class="ctr">'+(i+1)+'</td><td><b>'+R.esc(x.s.nama)+'</b></td><td>'+R.esc(x.s.nis||'')+'</td><td>'+R.esc(x.s.nisn||'—')+'</td><td>'+(x.masalah.length?R.esc(x.masalah.join('; ')):'Lengkap')+'</td><td class="ctr"><b>'+(x.masalah.length?'PERIKSA':'SIAP')+'</b></td></tr>'}).join('');
+ PRINT(R.sheet(1,KOP()+'<div class="judul">Lembar Verifikasi Rapor</div><div class="meta">Kelas '+R.dot(prof.kelas)+' · Semester '+R.esc((R.$('nilaiSemester')||{}).value||prof.semester||'')+' · Siap '+siap+' dari '+vr.length+' siswa</div><table><thead><tr><th>No</th><th>Nama</th><th>NIS</th><th>NISN</th><th>Penghalang sebelum e-Rapor</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table><p class="foot">Daftar periksa kelengkapan data: NISN, nilai tiap mata pelajaran, S/I/A, dan kokurikuler/ekstrakurikuler. Bukan rapor.</p>'+ttd()))});
+R.btn('r21PrintVerif','r21CsvVerif','Unduh verifikasi rapor (CSV)',function(){
+ R.csv('verifikasi-rapor.csv',[['Nama','NIS','NISN','Penghalang','Status']].concat(verifRows().map(function(x){return[x.s.nama,x.s.nis||'',x.s.nisn||'',x.masalah.join('; '),x.masalah.length?'PERIKSA':'SIAP']})))});
+})();
+</script>
+<!--R21-END--></body></html>

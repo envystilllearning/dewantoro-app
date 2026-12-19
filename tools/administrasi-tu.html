@@ -518,4 +518,122 @@ $('fileAgenda').onchange=function(){var f=this.files[0];this.value='';if(!f)retu
    renderAgenda();renderRecap();});
  }).catch(function(e){alert('File tidak bisa dibaca. Periksa file-nya, lalu coba lagi. Rincian: '+e.message);});};
 $('aTanggal').value=$('mTanggal').value=$('letterDate').value=iso();$('letterText').value=template();show('profil');renderAll();}
-</script></body></html>
+</script><!--R21-START-->
+<style>
+@page land{size:330mm 215mm;margin:8mm;@bottom-center{content:"Halaman " counter(page) " dari " counter(pages);font-size:8pt;color:#444}}
+@page port{size:215mm 330mm;margin:13mm;@bottom-center{content:"Halaman " counter(page) " dari " counter(pages);font-size:8pt;color:#444}}
+@page{size:215mm 330mm;margin:13mm;@bottom-center{content:"Halaman " counter(page) " dari " counter(pages);font-size:8pt;color:#444}}
+.r21land{page:land}.r21port{page:port}
+.r21sheet{font-family:Arial,Helvetica,sans-serif;color:#000;break-after:page}.r21sheet:last-child{break-after:auto}
+.r21sheet table{width:100%;border-collapse:collapse;font-size:8.5pt}
+.r21sheet th,.r21sheet td{border:1px solid #333;padding:2px 4px;vertical-align:top;overflow-wrap:break-word}
+.r21sheet thead{display:table-header-group}.r21sheet tr{break-inside:avoid}
+.r21sheet .num{text-align:right;white-space:nowrap}.r21sheet .ctr{text-align:center}
+.r21sheet .judul{font-size:14pt;font-weight:bold;text-align:center;margin:8px 0 2px;text-transform:uppercase}
+.r21sheet .meta{text-align:center;font-size:9.5pt;margin-bottom:8px}
+.r21sheet .ttd{display:flex;justify-content:space-between;gap:24px;margin-top:10px;break-inside:avoid;font-size:10pt}
+.r21sheet .ttd>div{flex:1}.r21sheet .space{height:30px}
+.r21sheet .keep{break-inside:avoid}.r21sheet .foot{font-size:8.5pt;margin-top:8px}
+.r21sheet .grup td{background:#e8e8e8;font-weight:bold}
+.r21labels{display:grid;grid-template-columns:repeat(3,1fr);gap:6mm}
+.r21label{border:1px dashed #666;padding:4mm;break-inside:avoid;font-size:9pt;min-height:26mm}
+.r21label b{font-size:11pt}
+.r21card{border:1px solid #bbb;border-radius:8px;padding:10px;margin:10px 0}
+.r21card h3{margin:2px 0 6px}.r21card label{display:block;font-size:12px;margin:6px 0 2px}
+.r21card input,.r21card select,.r21card textarea{max-width:100%;box-sizing:border-box}
+.r21row{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.r21row>div{flex:1 1 160px}
+@media print{.r21card{display:none}}
+</style>
+<script>
+(function(){'use strict';if(window.__r21)return;window.__r21=1;
+var R=window.R21={};
+R.$=function(id){return document.getElementById(id)};
+R.esc=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+R.dot=function(x){return x?R.esc(x):'……………………'};
+R.BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+R.tgl=function(s){if(!s)return'……………………';var p=String(s).slice(0,10).split('-');if(p.length!==3)return R.esc(s);return (+p[2])+' '+R.BULAN[+p[1]-1]+' '+p[0]};
+R.today=function(){var d=new Date(),p=function(n){return String(n).padStart(2,'0')};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
+R.rp=function(n){return 'Rp'+Math.round(Number(n)||0).toLocaleString('id-ID')};
+R.num=function(n){return (Number(n)||0).toLocaleString('id-ID')};
+R.csv=function(name,rows){var txt='\ufeff'+rows.map(function(r){return r.map(function(v){var s=String(v==null?'':v);if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}).join(';')}).join('\r\n');
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},400)};
+R.btn=function(afterId,id,label,fn){if(R.$(id))return;var ref=R.$(afterId);if(!ref)return;var b=document.createElement('button');b.id=id;b.type='button';b.textContent=label;b.onclick=fn;ref.parentNode.insertBefore(b,ref.nextSibling);return b};
+R.card=function(afterId,id,title,inner){if(R.$(id))return R.$(id);var ref=R.$(afterId);if(!ref)return null;var d=document.createElement('div');d.className='r21card';d.id=id;d.innerHTML='<h3>'+title+'</h3>'+inner;ref.parentNode.insertBefore(d,ref.nextSibling);return d};
+R.empty=function(msg){var pa=R.$('printArea');if(pa)pa.innerHTML='';alert(msg)};
+R.sheet=function(land,inner){return '<div class="r21sheet '+(land?'r21land':'r21port')+'">'+inner+'</div>'};
+R.ttd=function(left,right){return '<div class="ttd"><div>'+left+'</div><div>'+right+'</div></div>'};
+R.sig=function(atas,nama,nip){return atas+'<div class="space"></div><b><u>'+R.dot(nama)+'</u></b>'+(nip!==undefined?'<br>NIP. '+R.dot(nip):'')};
+R.late=function(rencana,kembali){var end=kembali||R.today();if(!rencana||!end)return 0;var d=(new Date(end)-new Date(rencana))/86400000;return d>0?Math.round(d):0};
+})();
+</script>
+
+<style>@media print{#printArea .sheet table{font-size:7pt}#printArea .ttd{break-inside:avoid;margin-top:6px}#printArea .space{height:28px}}</style>
+<script>
+(function(){var R=window.R21;if(!window.state||!state.siswa)return;
+/* migrasi register lengkap + agenda + pola nomor */
+state.siswa.forEach(function(s){['alamat','tglMasuk','asalSekolah','tglKeluar','tujuanPindah'].forEach(function(f){if(s[f]==null)s[f]=''} )});
+state.agenda.forEach(function(a){['kirim','kodeArsip','pengonsep','tanggalSurat','disposisi','tindakLanjut'].forEach(function(f){if(a[f]==null)a[f]=''} )});
+if(!state.profil.polaNomor)state.profil.polaNomor='421/{no}/{kode}/{bulan}/{tahun}';
+if(!state.profil.kodeSurat)state.profil.kodeSurat='';
+SAVE()
+function SAVE(){try{localStorage.setItem('administrasi-tu.v1.data',JSON.stringify(state))}catch(e){}}
+function KOP(){var pr=state.profil;return (state.example?'<div class="label-example">DATA CONTOH — ganti dengan data sekolah Anda</div>':'')+'<div class="kop"><b>'+R.dot(pr.sekolah)+'</b> '+R.dot([pr.alamat,pr.kecamatan?'Kec. '+pr.kecamatan:'',pr.kabupaten,pr.provinsi].filter(Boolean).join(', '))+(pr.npsn?' | NPSN: '+R.esc(pr.npsn):'')+'</div>'}
+function PRINT(h){R.$('printArea').innerHTML=h;window.print()}
+function ttdTU(){return R.ttd(R.sig('Mengetahui,<br>Kepala Sekolah',state.profil.kepala,state.profil.nipKepala),R.sig(R.dot(state.profil.kota)+', '+R.tgl(R.today())+'<br>Kepala Tata Usaha',state.profil.kepalaTU,state.profil.nipTU))}
+/* TU-01 register lengkap */
+R.card('printSiswa','r21RegCard','Lengkapi register siswa terpilih','<div class="r21row"><div><label>Siswa</label><select id="r21RegSiswa"></select></div><div><label>Alamat</label><input id="r21RegAlamat"></div><div><label>Tanggal masuk</label><input id="r21RegMasuk" type="date"></div><div><label>Asal sekolah</label><input id="r21RegAsal"></div><div><label>Tanggal keluar</label><input id="r21RegKeluar" type="date"></div></div><button type="button" id="r21RegSave">Simpan kelengkapan register</button>');
+function isiReg(){var s=R.$('r21RegSiswa');if(!s)return;var old=s.value;s.innerHTML=state.siswa.map(function(x){return '<option value="'+R.esc(x.id)+'">'+R.esc(x.nama)+' — '+R.esc(x.kelas||'')+'</option>'}).join('');if(old)s.value=old;muatReg()}
+function muatReg(){var s=state.siswa.find(function(x){return x.id===R.$('r21RegSiswa').value});if(!s)return;R.$('r21RegAlamat').value=s.alamat||'';R.$('r21RegMasuk').value=s.tglMasuk||'';R.$('r21RegAsal').value=s.asalSekolah||'';R.$('r21RegKeluar').value=s.tglKeluar||''}
+if(R.$('r21RegSiswa')){isiReg();R.$('r21RegSiswa').onchange=muatReg;R.$('r21RegSave').onclick=function(){var s=state.siswa.find(function(x){return x.id===R.$('r21RegSiswa').value});if(!s)return;
+ s.alamat=R.$('r21RegAlamat').value.trim();s.tglMasuk=R.$('r21RegMasuk').value;s.asalSekolah=R.$('r21RegAsal').value.trim();s.tglKeluar=R.$('r21RegKeluar').value;SAVE();alert('Kelengkapan register '+s.nama+' tersimpan.')};}
+R.$('printSiswa').onclick=function(){if(!state.siswa.length)return R.empty('Belum ada siswa di register. Tambah siswa dulu, lalu cetak register.');
+ var rows=state.siswa.map(function(s,i){return '<tr><td class="ctr">'+(i+1)+'</td><td><b>'+R.esc(s.nama)+'</b></td><td>'+R.esc(s.nis||'')+'</td><td>'+R.esc(s.nisn||'')+'</td><td>'+R.esc(s.kelas||'')+'</td><td class="ctr">'+R.esc(s.jk||'')+'</td><td>'+(s.lahir?R.tgl(s.lahir):'')+'</td><td>'+R.esc(s.ortu||'')+'</td><td>'+R.esc(s.alamat||'')+'</td><td>'+(s.tglMasuk?R.tgl(s.tglMasuk):'')+'</td><td>'+R.esc(s.asalSekolah||'')+'</td><td>'+R.esc(s.status||'aktif')+(s.tglKeluar?'<br>'+R.tgl(s.tglKeluar):'')+'</td></tr>'}).join('');
+ PRINT(R.sheet(1,KOP()+'<div class="judul">Register Siswa</div><div class="meta">Tahun pelajaran '+R.dot(state.profil.tahunAjaran)+' · '+state.siswa.length+' siswa</div><table style="font-size:8pt"><thead><tr><th>No</th><th>Nama</th><th>NIS</th><th>NISN</th><th>Kelas</th><th>L/P</th><th>Tanggal lahir</th><th>Orang tua/wali</th><th>Alamat</th><th>Tanggal masuk</th><th>Asal sekolah</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table>'+ttdTU()))};
+R.$('csvRegister').onclick=function(){if(!state.siswa.length)return R.empty('Belum ada siswa untuk diunduh.');
+ R.csv('register-siswa.csv',[['Nama','NIS','NISN','Kelas','L/P','Tanggal lahir','Orang tua/wali','Alamat','Tanggal masuk','Asal sekolah','Status','Tanggal keluar']].concat(state.siswa.map(function(s){return[s.nama,s.nis||'',s.nisn||'',s.kelas||'',s.jk||'',s.lahir||'',s.ortu||'',s.alamat||'',s.tglMasuk||'',s.asalSekolah||'',s.status||'aktif',s.tglKeluar||'']})))};
+/* TU-03 pola nomor configurable + cara kirim/kode arsip agenda keluar */
+R.card('generateNomor','r21PolaCard','Pola nomor surat keluar','<div class="r21row"><div><label>Pola nomor</label><input id="r21Pola" style="width:100%"></div><div><label>Kode klasifikasi surat</label><input id="r21KodeSurat"></div></div><p class="small">Tanda yang diganti: {no} nomor urut, {kode} kode klasifikasi, {bulan} bulan romawi, {tahun} tahun. Contoh: 421/{no}/{kode}/{bulan}/{tahun}. Sesuaikan dengan ketentuan dinas/yayasan setempat.</p><button type="button" id="r21PolaSave">Simpan pola nomor</button>');
+if(R.$('r21Pola')){R.$('r21Pola').value=state.profil.polaNomor;R.$('r21KodeSurat').value=state.profil.kodeSurat;
+ R.$('r21PolaSave').onclick=function(){state.profil.polaNomor=R.$('r21Pola').value.trim()||state.profil.polaNomor;state.profil.kodeSurat=R.$('r21KodeSurat').value.trim();SAVE();alert('Pola nomor surat tersimpan.')};}
+R.card('saveAgenda','r21AgendaCard','Kelengkapan agenda terpilih (cara kirim / kode arsip)','<div class="r21row"><div><label>Catatan agenda</label><select id="r21AgendaSel"></select></div><div><label>Cara kirim (surat keluar)</label><input id="r21Kirim" placeholder="mis. diantar langsung / pos / email"></div><div><label>Kode arsip</label><input id="r21KodeArsip"></div><div><label>Pengonsep</label><input id="r21Pengonsep"></div></div><button type="button" id="r21AgendaSave">Simpan kelengkapan agenda</button>');
+function isiAgenda(){var s=R.$('r21AgendaSel');if(!s)return;var old=s.value;s.innerHTML=state.agenda.map(function(a){return '<option value="'+R.esc(a.id)+'">'+R.esc(a.arah)+' '+R.esc(a.agenda||'')+' — '+R.esc(a.perihal||'')+'</option>'}).join('');if(old)s.value=old}
+isiAgenda();
+if(R.$('r21AgendaSave'))R.$('r21AgendaSave').onclick=function(){var a=state.agenda.find(function(x){return x.id===R.$('r21AgendaSel').value});if(!a)return alert('Belum ada catatan agenda.');
+ a.kirim=R.$('r21Kirim').value.trim();a.kodeArsip=R.$('r21KodeArsip').value.trim();a.pengonsep=R.$('r21Pengonsep').value.trim();SAVE();alert('Kelengkapan agenda tersimpan.');if(typeof renderAll==='function')renderAll();isiAgenda()};
+/* TU-05/06/07 lampiran tembusan nilai pendamping SPPD */
+R.card('printLetter','r21SuratCard','Lampiran, tembusan, dan SPPD','<div class="r21row"><div><label>Lampiran</label><input id="r21Lampiran" placeholder="mis. 1 berkas"></div><div><label>Tembusan (satu per baris)</label><textarea id="r21Tembusan" rows="2"></textarea></div></div><label>Daftar nilai pendamping pindah (satu per baris: Mata pelajaran;Nilai)</label><textarea id="r21Nilai" rows="3" style="width:100%" placeholder="Matematika;85&#10;Bahasa Indonesia;88"></textarea><div class="r21row"><div><label>SPPD: tempat tujuan</label><input id="r21SppdTujuan"></div><div><label>SPPD: kendaraan</label><input id="r21SppdKendaraan"></div><div><label>SPPD: tanggal berangkat</label><input id="r21SppdBerangkat" type="date"></div><div><label>SPPD: tanggal kembali</label><input id="r21SppdKembali" type="date"></div><div><label>SPPD: pembebanan anggaran</label><input id="r21SppdAnggaran" placeholder="mis. Dana BOSP / sekolah"></div></div><button type="button" id="r21PrintSppd">Cetak SPPD muka + belakang (F4 tegak)</button>');
+function lampiranTembusan(){var lamp=(R.$('r21Lampiran')||{}).value||'',temb=((R.$('r21Tembusan')||{}).value||'').split(/\n/).filter(function(x){return x.trim()});
+ return (lamp?'<p>Lampiran: '+R.esc(lamp)+'</p>':'')+(temb.length?'<p>Tembusan:<br>'+temb.map(function(t,i){return (i+1)+'. '+R.esc(t.trim())}).join('<br>')+'</p>':'')}
+function nilaiPendamping(s){var lines=((R.$('r21Nilai')||{}).value||'').split(/\n/).filter(function(x){return x.trim()});
+ if(!lines.length)return '<p class="foot">Daftar nilai pendamping belum diisi. Isi pada kartu Lampiran, tembusan, dan SPPD, atau lampirkan fotokopi rapor.</p>';
+ var rows=lines.map(function(l,i){var c=l.split(';');return '<tr><td class="ctr">'+(i+1)+'</td><td>'+R.esc((c[0]||'').trim())+'</td><td class="num">'+R.esc((c[1]||'').trim())+'</td></tr>'}).join('');
+ return '<div class="keep"><h3>Daftar Nilai Pendamping Pindah</h3><p>Nama: <b>'+R.esc(s?s.nama:'')+'</b> · NIS/NISN: '+R.esc(s?(s.nis||'')+' / '+(s.nisn||''):'')+' · Kelas: '+R.esc(s?s.kelas||'':'')+'</p><table><thead><tr><th>No</th><th>Mata pelajaran</th><th>Nilai</th></tr></thead><tbody>'+rows+'</tbody></table></div>'}
+var oldPrintLetter=R.$('printLetter').onclick;
+R.$('printLetter').onclick=function(){var t=R.$('letterType').value;
+ /* cetak asli dulu tanpa window.print: tangkap printArea */
+ var realPrint=window.print,html='';window.print=function(){html=R.$('printArea').innerHTML};
+ try{oldPrintLetter.call(R.$('printLetter'))}finally{window.print=realPrint}
+ if(!html){R.$('printArea').innerHTML='';return}
+ var s=state.siswa.find(function(x){return x.id===R.$('letterStudent').value});
+ var extra=lampiranTembusan()+(t==='pindah'?nilaiPendamping(s):'');
+ /* sisipkan sebelum penutup sheet terakhir bila bisa, selain itu tempel */
+ if(extra)html=html.replace(/<\/div>\s*$/,'<div class="keep">'+extra+'</div></div>');
+ R.$('printArea').innerHTML=html;
+ window.print()};
+if(R.$('r21PrintSppd'))R.$('r21PrintSppd').onclick=function(){var nama=(R.$('taskName')||{}).value||'';
+ var tujuan=R.$('r21SppdTujuan').value,berangkat=R.$('r21SppdBerangkat').value,kembali=R.$('r21SppdKembali').value;
+ var lama=(berangkat&&kembali)?Math.max(1,Math.round((new Date(kembali)-new Date(berangkat))/86400000)+1):'';
+ var nomor=(R.$('letterNumber')||{}).value||'';
+ var baris=[['1','Pejabat yang memberi perintah','Kepala '+ (state.profil.sekolah||'')],['2','Nama pegawai yang diperintah',nama],['3','Jabatan','Guru / tenaga kependidikan'],['4','Maksud perjalanan dinas','Melaksanakan surat tugas sekolah'],['5','Kendaraan yang dipergunakan',R.$('r21SppdKendaraan').value],['6a','Tempat berangkat',state.profil.kota||state.profil.sekolah||''],['6b','Tempat tujuan',tujuan],['7a','Lamanya perjalanan dinas',lama?lama+' hari':''],['7b','Tanggal berangkat',berangkat?R.tgl(berangkat):''],['7c','Tanggal harus kembali',kembali?R.tgl(kembali):''],['8','Pengikut','-'],['9','Pembebanan anggaran',R.$('r21SppdAnggaran').value],['10','Keterangan lain-lain','']];
+ var muka=R.sheet(0,KOP()+'<div class="judul">Surat Perintah Perjalanan Dinas (SPPD)</div><div class="meta">Nomor: '+R.dot(nomor)+'</div><table><tbody>'
+  +baris.map(function(b){return '<tr><td class="ctr" style="width:8%">'+b[0]+'</td><td style="width:42%">'+R.esc(b[1])+'</td><td>'+R.dot(b[2])+'</td></tr>'}).join('')
+  +'</tbody></table>'+R.ttd('',R.sig('Dikeluarkan di '+R.dot(state.profil.kota)+'<br>pada tanggal '+R.tgl(R.today())+'<br>Kepala Sekolah',state.profil.kepala,state.profil.nipKepala)));
+ var visum=[['I','Berangkat dari tempat kedudukan',state.profil.kota||'',berangkat,'Ke '+tujuan],['II','Tiba di',tujuan,'','Berangkat dari '+tujuan],['III','Tiba di','','','Berangkat dari'],['IV','Tiba di','','','Berangkat dari'],['V','Tiba kembali di tempat kedudukan',state.profil.kota||'',kembali,'Perjalanan selesai']];
+ var belakang=R.sheet(0,KOP()+'<div class="judul">SPPD — Lembar Belakang (Visum)</div><div class="meta">Nomor SPPD: '+R.dot(nomor)+' · Nama: '+R.dot(nama)+'</div><table><thead><tr><th>No</th><th>Keterangan</th><th>Tempat</th><th>Tanggal</th><th>Berangkat ke / catatan</th><th>Tanda tangan &amp; stempel pejabat setempat</th></tr></thead><tbody>'
+  +visum.map(function(v){return '<tr><td class="ctr">'+v[0]+'</td><td>'+R.esc(v[1])+'</td><td>'+R.dot(v[2])+'</td><td>'+(v[3]?R.tgl(v[3]):'……………………')+'</td><td>'+R.dot(v[4])+'</td><td style="height:44px"></td></tr>'}).join('')
+  +'</tbody></table><p class="foot">VI. Catatan lain-lain: …………………………………………………………………………………………………………</p><p>Diperiksa dan disahkan bahwa perjalanan tersebut benar dilakukan atas perintah dan untuk kepentingan jabatan.</p>'
+  +R.ttd(R.sig('Pelaksana perjalanan dinas',nama),R.sig('Pejabat yang memberi perintah<br>Kepala Sekolah',state.profil.kepala,state.profil.nipKepala)));
+ PRINT(muka+belakang)};
+})();
+</script>
+<!--R21-END--></body></html>

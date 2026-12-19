@@ -523,6 +523,31 @@ tr.total{break-inside:avoid}
 .form-grid label{font-size:12.5px;color:var(--mut);display:block}
 .form-grid input,.form-grid select,.form-grid textarea{width:100%;padding:7px 9px;border:1px solid #b6c2cf;border-radius:6px;font-size:14px;background:#fff;color:var(--ink)}
 textarea{font-family:inherit}
+/* r21: lampiran rekon terbaca, BMD 10 kolom, editor dokumen, TTD bertiga */
+.rekon-grid{display:flex;gap:28px;align-items:flex-start}
+.rekon-grid>div{flex:1;min-width:0}
+.rekon-grid table{font-size:11.5px}
+.rekon-grid th,.rekon-grid td{padding:4px 6px}
+.sign.tiga{display:flex;justify-content:space-between;gap:18px}
+.sign.tiga>div{width:31%!important;flex:0 0 31%;font-size:12.5px}
+.editor-doc{border:1px dashed #94a3b8;padding:12px 14px;margin-bottom:14px;background:#f8fafc}
+.editor-doc .form-grid{margin:8px 0}
+.bmd-tbl th:nth-child(1){width:3%}.bmd-tbl th:nth-child(2){width:8%}
+.bmd-tbl th:nth-child(3){width:10%}.bmd-tbl th:nth-child(4){width:10%}
+.bmd-tbl th:nth-child(5){width:20%}.bmd-tbl th:nth-child(6){width:11%}
+.bmd-tbl th:nth-child(7){width:6%}.bmd-tbl th:nth-child(8){width:8%}
+.bmd-tbl th:nth-child(9){width:13%}.bmd-tbl th:nth-child(10){width:11%}
+.form1c-tbl th:nth-child(1){width:34%}.form1c-tbl th:nth-child(2){width:22%}
+.form1c-tbl th:nth-child(3){width:22%}.form1c-tbl th:nth-child(4){width:22%}
+.rekap-out-tbl th:nth-child(1){width:40%}.rekap-out-tbl th:nth-child(2){width:15%}
+.rekap-out-tbl th:nth-child(3){width:27%}.rekap-out-tbl th:nth-child(4){width:18%}
+@media screen{.report-paper table.bmd-tbl{min-width:980px}}
+@media print{.formal.padat-doc{font-size:11.5px;line-height:1.4}
+.formal.padat-doc p{margin:4px 0}.formal.padat-doc .pasal{margin:8px 0 3px;font-size:13px}
+.formal.padat-doc .sign .sign-name{margin-top:30px}}
+@media print{.editor-doc{display:none!important}
+.report-paper .bmd-tbl th,.report-paper .bmd-tbl td{font-size:9.5px;padding:2.5px 4px}
+.rekon-grid table{font-size:11px}}
 @media print{.padat .kop{margin-bottom:4px;padding-bottom:3px}
 .padat .kop .sch{font-size:14px}.padat h3{font-size:14px;margin-bottom:2px}
 .padat .meta{margin-bottom:4px}.padat p{margin:3px 0}
@@ -573,7 +598,14 @@ const SEED_PROFILE = {
   /* r20: status untuk plafon honor (Negeri 20% / Swasta 40% bila diisi),
      plafon manual hanya bila sekolah mengisinya, RKAS pagu sungguhan
      tersimpan di profil agar ikut kunci cadangan yang sudah ada. */
-  school_status: "", honor_cap_pct: "", rkas: null
+  school_status: "", honor_cap_pct: "", rkas: null,
+  /* r21: identitas pemerintah daerah/BUD untuk dokumen dinas (SPB/SP2T/
+     SP2B) — kosong dicetak titik-titik, kop sekolah tidak dipakai di
+     dokumen BUD. r21: opname kas per bulan + pengesahan internal. */
+  bud_nama_pemda: "", bud_nama_dinas: "", bud_alamat_dinas: "",
+  bud_nama: "", bud_jabatan: "", bud_kode_organisasi: "",
+  bud_kepala_skpd: "", spb_nomor: "", spb_sp2b_nomor: "",
+  spb_sp2b_tanggal: "", r21: null
 };
 let PROFILE = Object.assign({}, SEED_PROFILE);
 /* [tanggal, no bukti, kode rekening, uraian, penerima, channel, flow, nominal, kode kegiatan] */
@@ -1080,7 +1112,15 @@ function r20Kosong(){
     tgl_balasan:"",tgl_spk:"",tgl_faktur:"",tgl_periksa:"",tgl_serah:"",
     batas_serah:"",kebutuhan:"",spesifikasi:"",perkiraan_harga:"",
     petugas:"",penawaran:[],negosiasi:{},items:[],ppn:"",pph:"",
-    pph_jenis:"",pemeriksa:"",periksa:{},honor:{},perjalanan:{}};
+    pph_jenis:"",pemeriksa:"",periksa:{},honor:{},perjalanan:{},
+    /* r21: alamat/jabatan penerima, tanggal kuitansi & SPK terpisah,
+       mode meterai (""=otomatis menurut jenis dokumen, "ya", "tidak"),
+       kesimpulan serah terima manual, dan data BMD + klasifikasi modal
+       sebagai field data (bukan kata kunci uraian). */
+    alamat_penerima:"",jabatan_penerima:"",tgl_kuitansi:"",
+    meterai_mode:"",kesimpulan_serah:"",
+    bmd:{klasifikasi:"",kode_barang:"",no_register:"",merk_tipe:"",
+      tahun_perolehan:"",kondisi:"",lokasi:""}};
 }
 function normalizeTx(t){
   const m = +String(t.date).slice(5, 7);
@@ -1096,6 +1136,13 @@ function normalizeTx(t){
   ["negosiasi","periksa","honor","perjalanan"].forEach(k=>{
     if(!out.r20[k] || typeof out.r20[k] !== "object" || Array.isArray(out.r20[k]))
       out.r20[k] = {};
+  });
+  out.r20.bmd = Object.assign(r20Kosong().bmd,
+    (out.r20.bmd && typeof out.r20.bmd === "object" && !Array.isArray(out.r20.bmd))
+      ? out.r20.bmd : {});
+  ["alamat_penerima","jabatan_penerima","tgl_kuitansi","meterai_mode",
+   "kesimpulan_serah"].forEach(k=>{
+    if(typeof out.r20[k] !== "string") out.r20[k] = String(out.r20[k] || "");
   });
   return out;
 }
@@ -1134,6 +1181,31 @@ function rkasData(){
   return PROFILE.rkas;
 }
 function rkasTotal(){ return rkasData().rows.reduce((a,r)=>a+(Number(r.jumlah)||0),0); }
+/* r21: wadah profil untuk opname kas (per tahun-bulan) dan lembar
+   pengesahan internal. Migrasi idempoten: data lama/backup tanpa r21
+   diberi wadah kosong; menjalankan normalize berkali-kali hasil sama. */
+function normalizeR21(r){
+  const out = {opname:{}, pengesahan:{jenis:"",nomor:"",nama_komite:"",
+    jabatan_komite:"",catatan:""}};
+  if(r && typeof r === "object" && !Array.isArray(r)){
+    if(r.opname && typeof r.opname === "object" && !Array.isArray(r.opname)){
+      Object.keys(r.opname).sort().forEach(k=>{
+        const v = r.opname[k];
+        if(v && typeof v === "object" && !Array.isArray(v))
+          out.opname[k] = JSON.parse(JSON.stringify(v));
+      });
+    }
+    if(r.pengesahan && typeof r.pengesahan === "object" && !Array.isArray(r.pengesahan))
+      out.pengesahan = Object.assign(out.pengesahan, r.pengesahan);
+  }
+  return out;
+}
+function r21Data(){
+  if(!PROFILE.r21 || typeof PROFILE.r21 !== "object" ||
+     !PROFILE.r21.opname || !PROFILE.r21.pengesahan)
+    PROFILE.r21 = normalizeR21(PROFILE.r21);
+  return PROFILE.r21;
+}
 function saveState(){
   try{
     localStorage.setItem(LS_PROFILE,
@@ -1157,6 +1229,7 @@ function loadState(){
     if(p && p.profile && typeof p.profile === "object")
       PROFILE = Object.assign({}, SEED_PROFILE, p.profile);
     PROFILE.rkas = normalizeRkas(PROFILE.rkas);
+    PROFILE.r21 = normalizeR21(PROFILE.r21);
     const d = JSON.parse(localStorage.getItem(LS_DATA) || "null");
     if(d && Array.isArray(d.tx) && d.source && d.source.type && d.source.type !== "seed"){
       /* tx kosong sah (mulai dari kosong / semua dihapus): jangan
@@ -1188,6 +1261,7 @@ function resetToSeed(){
   TX = normalizeTxList(SEED_TX);
   PROFILE = Object.assign({}, SEED_PROFILE);
   PROFILE.rkas = rkasKosong();
+  PROFILE.r21 = normalizeR21(null);
   DATA_SOURCE = {type: "seed", filename: null};
   LAST_IMPORT = null;
   try{
@@ -1218,10 +1292,18 @@ function isHonor(t){
   return String(t.code||"").startsWith("5.2.1") ||
     /honor|gaji|tunjangan|insentif/i.test(t.desc||"");
 }
-const MODAL_KW = ["laptop","komputer","printer","proyektor","mebel","meja","kursi","lemari","aset","modal","ac ","air conditioner","mesin","kendaraan"];
-function isModal(t){ const d=String(t.desc||"").toLowerCase();
-  return t.flow==="OUT" && !isTax(t) && !isHonor(t) &&
-    (String(t.code||"").startsWith("5.2.3") || MODAL_KW.some(k=>d.includes(k))); }
+/* r21 DB-19: klasifikasi modal dari field data bukti transaksi
+   (bmd.klasifikasi) atau kode rekening belanja modal 5.2.3. Kata kunci
+   uraian ("meja/kursi/ac") tidak lagi dipakai: belanja ATK yang menyebut
+   meja tidak berubah jadi modal, dan modal berkode lain ditandai manual
+   pada Transaksi > Isi Bukti > Barang Milik Daerah. */
+function isModal(t){
+  if(t.flow!=="OUT" || isTax(t) || isHonor(t)) return false;
+  const k = ((t.r20||{}).bmd||{}).klasifikasi;
+  if(k==="modal") return true;
+  if(k==="bukan-modal") return false;
+  return String(t.code||"").startsWith("5.2.3");
+}
 function isBunga(t){
   return t.flow === "IN" && !isTransfer(t) &&
     /bunga|jasa giro/i.test(t.desc||"");
@@ -1378,8 +1460,8 @@ const MUTASI_URAIAN = {"OUT|BANK":"Tarik Tunai","IN|CASH":"Pergeseran Uang di Ba
   "OUT|CASH":"Setoran Tunai","IN|BANK":"Pergeseran Uang Tunai ke Bank"};
 const LEDGER_META = {
   bku:{title:"BUKU KAS UMUM", tag:"BKU", channel:null, foot:"BKU", closeName:"Buku Kas Umum"},
-  pembantu_kas:{title:"BUKU KAS PEMBANTU TUNAI", tag:"BKU - TUNAI", channel:"CASH", foot:"BKU Pembantu Tunai", closeName:"Buku Kas Umum"},
-  pembantu_bank:{title:"BUKU KAS PEMBANTU BANK", tag:"BKU - BANK", channel:"BANK", foot:"BKU Pembantu Bank", closeName:"Buku Kas Umum"}
+  pembantu_kas:{title:"BUKU KAS PEMBANTU TUNAI", tag:"BKU - TUNAI", channel:"CASH", foot:"BKU Pembantu Tunai", closeName:"Buku Kas Pembantu Tunai"},
+  pembantu_bank:{title:"BUKU KAS PEMBANTU BANK", tag:"BKU - BANK", channel:"BANK", foot:"BKU Pembantu Bank", closeName:"Buku Kas Pembantu Bank"}
 };
 function ledgerReport(kind, months){
   const meta = LEDGER_META[kind], fy = PROFILE.fiscal_year;
@@ -1427,7 +1509,8 @@ function ledgerReport(kind, months){
       <tr><td>- Saldo Kas Tunai</td><td>: ${rpDot(cashEnd)}</td></tr>
       <tr><td>Jumlah</td><td>: ${rpDot(bankEnd+cashEnd)}</td></tr></table>`;
   } else if(kind==="pembantu_bank"){
-    penutup += `<p>Saldo Bank : ${rpDot(closing)}</p>`;
+    penutup += `<p>Saldo Buku Kas Pembantu Bank : ${rpDot(closing)}</p>` +
+      `<p class="note">Bunga bank/jasa giro dan pajak bunga hanya tampil bila tercatat sebagai transaksi bank pada periode ini; baris bunga tidak dikarang.</p>`;
   } else {
     penutup += `<p>Saldo Buku Kas Pembantu Tunai : ${rpDot(closing)}</p>`;
   }
@@ -1651,14 +1734,21 @@ function renderProfil(){
     ["initial_bank_balance","Saldo Awal Bank (Rp)","text"],
     ["initial_cash_balance","Saldo Awal Kas Tunai (Rp)","text"],
     ["school_status","Status Sekolah (Negeri/Swasta)","text"],
-    ["honor_cap_pct","Plafon Honor Manual % (kosongkan bila ikut status)","text"]];
+    ["honor_cap_pct","Plafon Honor Manual % (kosongkan bila ikut status)","text"],
+    ["bud_nama_pemda","Pemerintah Daerah (kop SPB/SP2T/SP2B)","text"],
+    ["bud_nama_dinas","Nama Dinas (kop dokumen BUD)","text"],
+    ["bud_alamat_dinas","Alamat Dinas","text"],
+    ["bud_nama","Nama BUD/Kuasa BUD","text"],
+    ["bud_jabatan","Jabatan BUD/Kuasa BUD","text"],
+    ["bud_kepala_skpd","Nama Kepala SKPD Dinas Pendidikan","text"],
+    ["bud_kode_organisasi","Kode Organisasi (SPB)","text"]];
   const rows = F.map(f=>`<tr><th style="width:220px">${f[1]}</th>
     <td><input type="${f[2]}" id="pf-${f[0]}" value="${esc(f[0]==="initial_bank_balance"||f[0]==="initial_cash_balance" ? fmt(PROFILE[f[0]]) : (PROFILE[f[0]] ?? ""))}"></td></tr>`).join("");
   document.getElementById("view-profil").innerHTML = `
   <h2>Profil Sekolah <span class="tag">${dataTag()}</span></h2>
   <div class="panel"><table>${rows}</table>
   <p style="margin-top:12px"><button class="btn no-print" onclick="saveProfil()">Simpan Profil</button>
-  <span class="note">Profil dipakai otomatis di kop &amp; blok tanda tangan semua laporan, dan tersimpan hanya di perangkat ini — tidak dikirim ke server mana pun. Saldo awal boleh ditulis berformat ribuan, mis. 2.500.000. Status Negeri/Swasta dipakai menghitung plafon honor (20%/40%); bila status kosong plafon tidak dihitung dan dokumen memberi peringatan.</span></p>
+  <span class="note">Profil dipakai otomatis di kop &amp; blok tanda tangan semua laporan, dan tersimpan hanya di perangkat ini — tidak dikirim ke server mana pun. Saldo awal boleh ditulis berformat ribuan, mis. 2.500.000. Status Negeri/Swasta dipakai menghitung plafon honor (20%/40%); bila status kosong plafon tidak dihitung dan dokumen memberi peringatan. Identitas pemerintah daerah/BUD dipakai sebagai kop dokumen dinas SPB/SP2T/SP2B; kosong dicetak titik-titik dan kop sekolah tidak dipakai pada dokumen tersebut.</span></p>
   <div id="profil-note"></div></div>`;
 }
 function saveProfil(){
@@ -1668,7 +1758,9 @@ function saveProfil(){
   ["school_name","npsn","address","district","regency","province",
    "fund_source","principal_name","principal_nip","treasurer_name",
    "treasurer_nip","sign_city","bank_name","bank_account_no",
-   "bank_account_name","school_code","dpa_no","dpa_date"]
+   "bank_account_name","school_code","dpa_no","dpa_date",
+   "bud_nama_pemda","bud_nama_dinas","bud_alamat_dinas","bud_nama",
+   "bud_jabatan","bud_kepala_skpd","bud_kode_organisasi"]
    .forEach(k=>{ PROFILE[k] = txt(k); });
   PROFILE.school_status = txt("school_status");
   PROFILE.honor_cap_pct = txt("honor_cap_pct");
@@ -1844,7 +1936,9 @@ function renderBuktiEditor(){
     ${inp("tgl_persiapan","Tanggal persiapan",r.tgl_persiapan,"date")}
     ${inp("tgl_penawaran","Tanggal pembandingan/penawaran",r.tgl_penawaran,"date")}
     ${inp("tgl_negosiasi","Tanggal negosiasi",r.tgl_negosiasi,"date")}
-    ${inp("tgl_pesanan","Tanggal surat pesanan/SPK",r.tgl_pesanan,"date")}
+    ${inp("tgl_pesanan","Tanggal surat pesanan",r.tgl_pesanan,"date")}
+    ${inp("tgl_spk","Tanggal SPK (bila berbeda dari pesanan)",r.tgl_spk,"date")}
+    ${inp("tgl_kuitansi","Tanggal kuitansi",r.tgl_kuitansi,"date")}
     ${inp("tgl_balasan","Tanggal balasan penyedia",r.tgl_balasan,"date")}
     ${inp("tgl_faktur","Tanggal faktur",r.tgl_faktur,"date")}
     ${inp("tgl_periksa","Tanggal pemeriksaan/penerimaan",r.tgl_periksa,"date")}
@@ -1900,9 +1994,36 @@ function renderBuktiEditor(){
     ${inp("jal-biaya_penginapan","Biaya penginapan (Rp)",r.perjalanan.biaya_penginapan)}
     ${inp("jal-uang_harian","Uang harian total (Rp)",r.perjalanan.uang_harian)}
   </div>
+  <b>Penerima / penyedia, meterai, kesimpulan serah terima</b>
+  <div class="form-grid">
+    ${inp("alamat_penerima","Alamat penerima/penyedia",r.alamat_penerima)}
+    ${inp("jabatan_penerima","Jabatan/nama terang penandatangan penerima",r.jabatan_penerima)}
+    <label>Meterai kuitansi/SPK<select id="bk-meterai_mode">
+      <option value="" ${!r.meterai_mode?"selected":""}>Otomatis (kuitansi &gt; Rp5.000.000; SPK sebagai perjanjian)</option>
+      <option value="ya" ${r.meterai_mode==="ya"?"selected":""}>Bermeterai Rp10.000</option>
+      <option value="tidak" ${r.meterai_mode==="tidak"?"selected":""}>Tanpa meterai</option></select></label>
+  </div>
+  <label style="font-size:12.5px;color:var(--mut)">Kesimpulan serah terima (kosongkan bila mengikuti hasil pemeriksaan di atas)
+  <textarea id="bk-kesimpulan_serah" rows="2" style="width:100%">${esc(r.kesimpulan_serah||"")}</textarea></label>
+  <b style="display:block;margin-top:10px">Barang Milik Daerah (bila belanja modal)</b>
+  <div class="form-grid">
+    <label>Klasifikasi belanja modal<select id="bk-bmd-klasifikasi">
+      <option value="" ${!r.bmd.klasifikasi?"selected":""}>Otomatis dari kode rekening (5.2.3 = modal)</option>
+      <option value="modal" ${r.bmd.klasifikasi==="modal"?"selected":""}>Belanja modal / BMD</option>
+      <option value="bukan-modal" ${r.bmd.klasifikasi==="bukan-modal"?"selected":""}>Bukan belanja modal</option></select></label>
+    ${inp("bmd-kode_barang","Kode barang",r.bmd.kode_barang)}
+    ${inp("bmd-no_register","Nomor register",r.bmd.no_register)}
+    ${inp("bmd-merk_tipe","Merk / tipe",r.bmd.merk_tipe)}
+    ${inp("bmd-tahun_perolehan","Tahun perolehan",r.bmd.tahun_perolehan)}
+    <label>Kondisi barang<select id="bk-bmd-kondisi">
+      <option value="" ${!r.bmd.kondisi?"selected":""}>Belum dicatat</option>
+      ${["Baik","Rusak ringan","Rusak berat"].map(o=>`<option value="${o}" ${r.bmd.kondisi===o?"selected":""}>${o}</option>`).join("")}
+      </select></label>
+    ${inp("bmd-lokasi","Lokasi/ruangan barang",r.bmd.lokasi)}
+  </div>
   <p><button class="btn" onclick="simpanBukti()">Simpan bukti</button>
   <button class="btn ghost" onclick="tutupBukti()">Tutup</button></p>
-  <p>${["Bukti Persiapan Belanja","Bukti Pembandingan Penyedia","Bukti Negosiasi",
+  <p>${["Kuitansi","Bukti Persiapan Belanja","Bukti Pembandingan Penyedia","Bukti Negosiasi",
         "Surat Pesanan","Surat Balasan","Faktur Barang","Surat Perintah Kerja (SPK)",
         "B.A. Pemeriksaan dan Penerimaan Barang","Berita Acara Serah Terima",
         "Surat Hasil Pemeriksaan","Surat Tugas Perjalanan Dinas","SPPD"].map(dokBtn).join(" ")}</p>
@@ -1911,13 +2032,21 @@ function renderBuktiEditor(){
 function simpanBukti(){
   const t = txById(buktiTxId); if(!t) return;
   const g = id => document.getElementById("bk-"+id).value.trim();
-  const uang = id => { const v = parseAmount(g(id)); return v === null ? "" : Math.abs(v); };
+  const uang = id => { const raw = g(id);
+    if(/^0+([.,]0+)?$/.test(raw)) return 0;
+    const v = parseAmount(raw); return v === null ? "" : Math.abs(v); };
   jadikanDataSendiri();
   const r = t.r20;
   ["tgl_persiapan","tgl_penawaran","tgl_negosiasi","tgl_pesanan","tgl_balasan",
    "tgl_faktur","tgl_periksa","tgl_serah","batas_serah","kebutuhan",
-   "spesifikasi","petugas","pemeriksa","pph_jenis"].forEach(k=>r[k]=g(k));
-  r.tgl_spk = r.tgl_pesanan;
+   "spesifikasi","petugas","pemeriksa","pph_jenis","tgl_spk","tgl_kuitansi",
+   "alamat_penerima","jabatan_penerima","kesimpulan_serah"].forEach(k=>r[k]=g(k));
+  r.meterai_mode = document.getElementById("bk-meterai_mode").value;
+  r.bmd = {klasifikasi:document.getElementById("bk-bmd-klasifikasi").value,
+    kode_barang:g("bmd-kode_barang"), no_register:g("bmd-no_register"),
+    merk_tipe:g("bmd-merk_tipe"), tahun_perolehan:g("bmd-tahun_perolehan"),
+    kondisi:document.getElementById("bk-bmd-kondisi").value,
+    lokasi:g("bmd-lokasi")};
   r.perkiraan_harga = uang("perkiraan_harga");
   r.ppn = uang("ppn"); r.pph = uang("pph");
   r.penawaran = [0,1,2].map(i=>({penyedia:g("pen"+i+"-penyedia"),
@@ -2326,6 +2455,7 @@ function validasiCadanganBos(o){
   if(txRaw.length && !tx.length) return null;
   const profile = Object.assign({}, SEED_PROFILE, profileRaw || {});
   profile.rkas = normalizeRkas(profile.rkas);
+  profile.r21 = normalizeR21(profile.r21);
   const source = (o.source && o.source.type && o.source.type !== "seed")
     ? o.source : {type:"manual", filename:"File cadangan Dana BOS"};
   return {profile:profile, source:source, tx:tx};
@@ -2362,18 +2492,20 @@ const GROUPS = {
     ["per_tx:Berita Acara Serah Terima","Berita Acara Serah Terima"],["per_tx:Surat Hasil Pemeriksaan","Surat Hasil Pemeriksaan"],
     ["per_tx:Bukti Persiapan Belanja","Bukti Persiapan Belanja"],["per_tx:Bukti Pembandingan Penyedia","Bukti Pembandingan Penyedia"],["per_tx:Bukti Negosiasi","Bukti Negosiasi"],
     ["per_tx:Surat Tugas Perjalanan Dinas","Surat Tugas Perjalanan Dinas"],["per_tx:SPPD","SPPD"],["dokumen_perencanaan","Dokumen Perencanaan (RKAS)"],
-    ["daftar_honor","Daftar Penerimaan Honor"]]},
+    ["daftar_honor","Daftar Penerimaan Honor"],["lembar_pengesahan","Lembar Pengesahan (Internal)"]]},
   triwulan: {label:"Laporan Triwulan dan Tahap", type:"QUARTERLY", buttons:[
     ["sptjm","SPTJM"],["bku","Buku Kas Umum"],["k7a","BOS K7A"],["spb","SPB"],["sp2b","SP2B"],["lampiran_sp2b","Lampiran SP2B"],
-    ["k7","Format K7"],["barekon","Berita Acara Rekonsiliasi"],["lampiran_barekon","Lampiran Berita Acara Rekonsiliasi"],["sp2t","SP2T"]]},
+    ["k7","Format K7"],["barekon","Berita Acara Rekonsiliasi"],["lampiran_barekon","Lampiran Berita Acara Rekonsiliasi"],["sp2t","SP2T"],
+    ["lembar_pengesahan","Lembar Pengesahan (Internal)"]]},
   semester: {label:"Laporan Semester", type:"SEMESTER", buttons:[
     ["sptjm","SPTJM"],["bku","Buku Kas Umum"],["k7a","BOS K7A"],["spb","SPB"],["sp2b","SP2B"],["lampiran_sp2b","Lampiran SP2B"],
     ["k7","Format K7"],["barekon","Berita Acara Rekonsiliasi"],["lampiran_barekon","Lampiran Berita Acara Rekonsiliasi"],
-    ["rekap_bmd","Rekap Pembelian Barang Milik Daerah"],["sp2t","SP2T"]]},
+    ["rekap_bmd","Rekap Pembelian Barang Milik Daerah"],["sp2t","SP2T"],
+    ["lembar_pengesahan","Lembar Pengesahan (Internal)"]]},
   tahunan: {label:"Laporan Tahunan", type:"ANNUAL", buttons:[
-    ["sptjm","SPTJM"],["bku","Buku Kas Umum"],["k7a","BOS K7A"],["k8","BOS K8"],["rekap_belanja","Rekap Belanja"],["form1c","Form 1C"],
-    ["k7","Format K7"],["rekap_pengeluaran","Rekap Pengeluaran Dana BOSP"],["rincian_pengeluaran","Rincian Pengeluaran Dana BOSP"],
-    ["rekap_bmd","Rekap Pembelian Barang Milik Daerah"]]}
+    ["sptjm","SPTJM"],["bku","Buku Kas Umum"],["k7a","BOS K7A"],["k8","BOS K8"],["rekap_belanja","Rekap Belanja per Jenis"],["form1c","Form 1C (Penerimaan + Pengeluaran + Saldo)"],
+    ["k7","Format K7"],["rekap_pengeluaran","Rekap Pengeluaran per Kode Rekening"],["rincian_pengeluaran","Rincian Pengeluaran Dana BOSP"],
+    ["rekap_bmd","Rekap Pembelian Barang Milik Daerah"],["lembar_pengesahan","Lembar Pengesahan (Internal)"]]}
 };
 let curGroup = "bulanan";
 let curPeriod = {type:"MONTHLY", value:1};
@@ -2409,7 +2541,7 @@ function renderLaporan(){
     <p><button class="btn ghost no-print" onclick="unduhBkuXlsx()">Unduh Excel BKU (.xlsx)</button>
     <button class="btn ghost no-print" onclick="unduhBkuCsv()">Unduh CSV BKU</button>
     <span class="note">Keduanya memuat kode kegiatan dan saldo awal; XLSX juga memuat sheet Profil &amp; Saldo Awal dan RKAS. Cetak laporan memakai kertas Legal 8,5 x 14 inci, termasuk BKP.</span></p>
-    <p class="note">Tombol laporan pembukuan (BKU, Buku Pembantu, K7/K7A/K7B/K7C, SPTJM, Rekap, BA Rekonsiliasi) dihitung langsung dari data aktif (data contoh atau file import Anda). Dokumen per-transaksi (Surat Pesanan s.d. Daftar Honor) mengikuti struktur standar SPJ sekolah dan BKP mengikuti format asli; SPB/SP2T/SP2B/BA Rekonsiliasi mengikuti format Lampiran Permendagri 3/2023 (dokumen resminya diterbitkan dinas/BUD, lembar di sini salinan data sekolah), K7B/K7C mengikuti formulir BOS-K juknis klasik, K8 adaptasi sekolah, dan Form 1C nama menu praktik SPJ tanpa format baku nasional.</p>
+    <p class="note">Tombol laporan pembukuan (BKU, Buku Pembantu, K7/K7A/K7B/K7C, SPTJM, Rekap, BA Rekonsiliasi) dihitung langsung dari data aktif (data contoh atau file import Anda). Dokumen per-transaksi (Surat Pesanan s.d. Daftar Honor) mengikuti struktur standar SPJ sekolah dan BKP mengikuti format asli; SPB/SP2T/SP2B/BA Rekonsiliasi mengikuti format Lampiran Permendagri 3/2023 (dokumen resminya diterbitkan dinas/BUD, lembar di sini salinan data sekolah), K7B/K7C mengikuti formulir BOS-K juknis klasik (saldo kas dari opname fisik yang diisi pada dokumennya), K8 adaptasi sekolah, Form 1C nama menu praktik SPJ tanpa format baku nasional, dan Lembar Pengesahan dokumen internal generik sekolah, bukan format baku dinas.</p>
   </div>
   <div id="report-slot"></div>`;
   document.querySelectorAll("[data-group]").forEach(b=> b.addEventListener("click", ()=>{
@@ -2431,15 +2563,33 @@ function renderLaporan(){
 }
 
 /* ---------- builder laporan ---------- */
-function k7LegacyTable(months, title){
+function k7LegacyTable(months){
+  /* Form 1C (nama menu praktik SPJ): penerimaan + pengeluaran + saldo
+     per kode rekening. Berbeda dari Rekap Pengeluaran (pengeluaran saja)
+     dan Rekapitulasi Belanja (per jenis belanja). */
   const list = TX.filter(t=>inPeriod(t,months) && !isTransfer(t));
   const byCode = {};
-  list.forEach(t=>{ byCode[t.code] = byCode[t.code] || {inn:0,out:0}; byCode[t.code][t.flow==="IN"?"inn":"out"] += t.amount; });
-  const rows = Object.keys(byCode).sort().map(c=>`<tr><td>${esc(c)}</td><td class="num">${fmt(byCode[c].inn)}</td><td class="num">${fmt(byCode[c].out)}</td></tr>`).join("");
-  return kop()+`<h3>${title}</h3><div class="meta" style="text-align:center">Realisasi Penggunaan Dana BOSP per Kode Rekening — ${periodLabel(curPeriod.type,curPeriod.value)}</div>
-  <table class="rekap-tbl"><thead><tr><th>Kode Rekening</th><th class="num">Penerimaan</th><th class="num">Pengeluaran</th></tr>${rows}
-  <tr class="total"><td>Jumlah</td><td class="num">${fmt(sumFlow(list,"IN"))}</td><td class="num">${fmt(sumFlow(list,"OUT"))}</td></tr></table>`
-  + signBlock(curSignDate, true);
+  list.forEach(t=>{ const c = t.code || "(tanpa kode)";
+    byCode[c] = byCode[c] || {inn:0,out:0};
+    byCode[c][t.flow==="IN"?"inn":"out"] += t.amount; });
+  const rows = Object.keys(byCode).sort().map(c=>
+    `<tr><td>${esc(c)}</td><td class="num">${fmt(byCode[c].inn)}</td>`+
+    `<td class="num">${fmt(byCode[c].out)}</td>`+
+    `<td class="num">${fmt(byCode[c].inn-byCode[c].out)}</td></tr>`).join("");
+  const tIn = sumFlow(list,"IN"), tOut = sumFlow(list,"OUT");
+  const opening = openingBalance(months), closing = closingBalance(months);
+  return kop()+`<h3>FORM 1C — REKAP TAHUNAN PER KODE REKENING</h3>
+  <div class="meta" style="text-align:center">${periodLabel(curPeriod.type,curPeriod.value)}</div>
+  <p class="note">Nama menu praktik SPJ; format baku nasional tidak ditemukan. Rekap ini memuat penerimaan, pengeluaran, dan saldo per kode rekening. Untuk pengeluaran saja pakai Rekap Pengeluaran per Kode Rekening; untuk belanja per jenis pakai Rekapitulasi Belanja.</p>
+  <table class="form1c-tbl"><thead><tr><th>Kode Rekening</th><th class="num">Penerimaan</th><th class="num">Pengeluaran</th><th class="num">Saldo (Penerimaan − Pengeluaran)</th></tr></thead><tbody>
+  ${rows || `<tr><td colspan="4">Tidak ada transaksi tercatat pada periode ini.</td></tr>`}
+  <tr class="total"><td>Jumlah</td><td class="num">${fmt(tIn)}</td><td class="num">${fmt(tOut)}</td><td class="num">${fmt(tIn-tOut)}</td></tr></tbody></table>
+  <table class="sum-tbl" style="margin-top:12px">
+  <tr><td>Saldo awal periode</td><td class="num">${fmt(opening)}</td></tr>
+  <tr><td>Jumlah penerimaan periode ini</td><td class="num">${fmt(tIn)}</td></tr>
+  <tr><td>Jumlah pengeluaran periode ini</td><td class="num">${fmt(tOut)}</td></tr>
+  <tr class="total"><td>Saldo akhir periode</td><td class="num">${fmt(closing)}</td></tr></table>
+  <div class="keep">${signBlock(curSignDate, true)}</div>`;
 }
 function channelLedger(months, channel, title){
   const list = TX.filter(t=>inPeriod(t,months) && t.channel===channel);
@@ -2466,11 +2616,154 @@ function belanjaJenis(real){
   const total = sumFlow(out,"OUT");
   return {pegawai, modal, pajak, barangJasa: total-pegawai-modal-pajak, total};
 }
-function signDots(kiri, kanan){
-  return `<div class="sign keep"><div><div>&nbsp;</div><div>${kiri}</div>
-    <div class="nm">………………………………</div><div>NIP. …………………………</div></div>
-    <div><div>${esc(PROFILE.sign_city)}, ${esc(curSignDate)}</div><div>${kanan}</div>
-    <div class="nm">………………………………</div><div>NIP. …………………………</div></div></div>`;
+/* ---- r21: kop pemerintah daerah/BUD, opname kas, editor dokumen ---- */
+let curReportKind = "";
+function kopBud(){
+  const pemda = PROFILE.bud_nama_pemda || "PEMERINTAH DAERAH …………………………";
+  const dinas = PROFILE.bud_nama_dinas || "DINAS PENDIDIKAN …………………………";
+  const alamat = PROFILE.bud_alamat_dinas || "Alamat: ……………………………………………………";
+  return `<div class="kop"><div class="sch">${esc(pemda)}</div>
+  <div class="sch">${esc(dinas)}</div>
+  <div class="addr">${esc(alamat)}</div></div>`;
+}
+function signBud(label, nama){
+  return `<div class="sign keep"><div><div>&nbsp;</div><div>&nbsp;</div>
+    <div class="nm">&nbsp;</div><div>&nbsp;</div></div>
+    <div><div>${esc(PROFILE.sign_city||"……………………")}, ${esc(curSignDate)}</div><div>${label}</div>
+    <div class="nm">${esc(nama||"………………………………")}</div><div>NIP. …………………………</div></div></div>`;
+}
+const PECAHAN_KERTAS = [100000,50000,20000,10000,5000,2000,1000];
+const PECAHAN_LOGAM = [1000,500,200,100];
+function opnameKey(month){ return PROFILE.fiscal_year+"-"+pad2(month); }
+function opnameRecord(month){
+  return r21Data().opname[opnameKey(month)] || {};
+}
+function opnameCalc(month){
+  const rec = opnameRecord(month);
+  const hitung = (denoms, wadah) => {
+    let ada = false, sub = 0;
+    const baris = denoms.map(n=>{
+      const v = numOrNull((wadah||{})[n]);
+      if(v !== null) ada = true;
+      const jumlah = v === null ? null : n*v;
+      if(jumlah !== null) sub += jumlah;
+      return {denom:n, count:v, jumlah:jumlah};
+    });
+    return {ada:ada, sub:sub, baris:baris};
+  };
+  const kertas = hitung(PECAHAN_KERTAS, rec.pecahan);
+  const logam = hitung(PECAHAN_LOGAM, rec.logam);
+  const bank = numOrNull(rec.saldo_bank_fisik);
+  const surat = numOrNull(rec.surat_berharga);
+  const adaTunai = kertas.ada || logam.ada;
+  const ada = adaTunai || bank !== null || surat !== null;
+  const lengkap = adaTunai && bank !== null && surat !== null;
+  const tunai = kertas.sub + logam.sub;
+  return {rec:rec, kertas:kertas, logam:logam, bank:bank, surat:surat,
+    ada:ada, adaTunai:adaTunai, lengkap:lengkap, tunai:tunai,
+    total:tunai + (bank||0) + (surat||0)};
+}
+function editorOpnameHTML(month){
+  const rec = opnameRecord(month);
+  const inp = (id,label,val,type) =>
+    `<label>${label}<input type="${type||"text"}" id="op-${id}" value="${esc(val==null?"":val)}"></label>`;
+  const pec = (denoms, wadah, prefix, satuan) => denoms.map(n=>
+    inp(prefix+n, satuan+" Rp"+rp0(n)+" (jumlah lembar/keping)",
+        (wadah||{})[n])).join("");
+  return `<div class="editor-doc no-print"><b>Opname kas ${BULAN[month]} ${PROFILE.fiscal_year} (tidak ikut tercetak)</b>
+  <p class="note">Isi hasil hitung fisik kas dan saldo bank dari rekening koran. Kosong berarti belum diopname: saldo kas dan perbedaan dicetak titik-titik, bukan disamakan saldo buku. Isi 0 bila memang tidak ada.</p>
+  <div class="form-grid">
+    ${pec(PECAHAN_KERTAS, rec.pecahan, "kertas-", "Uang kertas")}
+    ${pec(PECAHAN_LOGAM, rec.logam, "logam-", "Uang logam")}
+    ${inp("saldo_bank_fisik","Saldo bank fisik/rekening koran (Rp)",rec.saldo_bank_fisik)}
+    ${inp("surat_berharga","Surat berharga dll (Rp, 0 bila tidak ada)",rec.surat_berharga)}
+    ${inp("sk_kepala_no","Nomor SK penunjukan kepala sekolah",rec.sk_kepala_no)}
+    ${inp("sk_kepala_tgl","Tanggal SK kepala sekolah",rec.sk_kepala_tgl,"date")}
+    ${inp("sk_bendahara_no","Nomor SK penunjukan bendahara",rec.sk_bendahara_no)}
+    ${inp("sk_bendahara_tgl","Tanggal SK bendahara",rec.sk_bendahara_tgl,"date")}
+    ${inp("penjelasan","Penjelasan perbedaan (bila ada)",rec.penjelasan)}
+  </div>
+  <p><button class="btn" onclick="simpanOpname(${month})">Simpan opname</button></p></div>`;
+}
+function simpanOpname(month){
+  const g = id => document.getElementById("op-"+id).value.trim();
+  const uang = id => { const raw = g(id);
+    if(/^0+([.,]0+)?$/.test(raw)) return 0;
+    const v = parseAmount(raw);
+    return v === null ? "" : Math.abs(v); };
+  const hitung = (denoms, prefix) => {
+    const out = {};
+    denoms.forEach(n=>{ const v = uang(prefix+n);
+      if(v !== "") out[n] = Math.round(v); });
+    return out;
+  };
+  jadikanDataSendiri();
+  r21Data().opname[opnameKey(month)] = {
+    pecahan:hitung(PECAHAN_KERTAS,"kertas-"),
+    logam:hitung(PECAHAN_LOGAM,"logam-"),
+    saldo_bank_fisik:uang("saldo_bank_fisik"),
+    surat_berharga:uang("surat_berharga"),
+    sk_kepala_no:g("sk_kepala_no"), sk_kepala_tgl:g("sk_kepala_tgl"),
+    sk_bendahara_no:g("sk_bendahara_no"),
+    sk_bendahara_tgl:g("sk_bendahara_tgl"), penjelasan:g("penjelasan")};
+  simpanAtauPeringat();
+  const kind = curReportKind; renderAll(); show("laporan");
+  if(kind) openReport(kind);
+}
+function editorBudHTML(){
+  const inp = (id,label,val,type) =>
+    `<label>${label}<input type="${type||"text"}" id="bud-${id}" value="${esc(val==null?"":val)}"></label>`;
+  return `<div class="editor-doc no-print"><b>Data pemerintah daerah / BUD (tidak ikut tercetak)</b>
+  <p class="note">Dokumen ini diterbitkan dinas/BUD, bukan sekolah. Isi identitas pemda/dinas/BUD dari dokumen resmi dinas; kosong dicetak titik-titik.</p>
+  <div class="form-grid">
+    ${inp("bud_nama_pemda","Pemerintah daerah",PROFILE.bud_nama_pemda)}
+    ${inp("bud_nama_dinas","Nama dinas",PROFILE.bud_nama_dinas)}
+    ${inp("bud_alamat_dinas","Alamat dinas",PROFILE.bud_alamat_dinas)}
+    ${inp("bud_nama","Nama BUD/Kuasa BUD",PROFILE.bud_nama)}
+    ${inp("bud_jabatan","Jabatan BUD/Kuasa BUD",PROFILE.bud_jabatan)}
+    ${inp("bud_kepala_skpd","Nama Kepala SKPD",PROFILE.bud_kepala_skpd)}
+    ${inp("bud_kode_organisasi","Kode organisasi",PROFILE.bud_kode_organisasi)}
+    ${inp("spb_nomor","Nomor SPB",PROFILE.spb_nomor)}
+    ${inp("spb_sp2b_nomor","Nomor SP2B dinas",PROFILE.spb_sp2b_nomor)}
+    ${inp("spb_sp2b_tanggal","Tanggal SP2B dinas",PROFILE.spb_sp2b_tanggal,"date")}
+  </div>
+  <p><button class="btn" onclick="simpanBud()">Simpan data BUD</button></p></div>`;
+}
+function simpanBud(){
+  ["bud_nama_pemda","bud_nama_dinas","bud_alamat_dinas","bud_nama",
+   "bud_jabatan","bud_kepala_skpd","bud_kode_organisasi","spb_nomor",
+   "spb_sp2b_nomor","spb_sp2b_tanggal"].forEach(k=>{
+     PROFILE[k] = document.getElementById("bud-"+k).value.trim(); });
+  jadikanDataSendiri(); simpanAtauPeringat();
+  const kind = curReportKind; renderAll(); show("laporan");
+  if(kind) openReport(kind);
+}
+function editorPengesahanHTML(){
+  const pg = r21Data().pengesahan;
+  const inp = (id,label,val) =>
+    `<label>${label}<input type="text" id="pg-${id}" value="${esc(val==null?"":val)}"></label>`;
+  return `<div class="editor-doc no-print"><b>Data lembar pengesahan internal (tidak ikut tercetak)</b>
+  <div class="form-grid">
+    <label>Dokumen yang disahkan<select id="pg-jenis">
+      ${["RKAS","Laporan SPJ Dana BOSP","RKAS Perubahan","Lainnya"].map(o=>
+        `<option value="${o}" ${pg.jenis===o?"selected":""}>${o}</option>`).join("")}
+      </select></label>
+    ${inp("nomor","Nomor lembar pengesahan",pg.nomor)}
+    ${inp("nama_komite","Nama ketua komite sekolah",pg.nama_komite)}
+    ${inp("jabatan_komite","Jabatan komite",pg.jabatan_komite)}
+    ${inp("catatan","Catatan pengesahan",pg.catatan)}
+  </div>
+  <p><button class="btn" onclick="simpanPengesahan()">Simpan pengesahan</button></p></div>`;
+}
+function simpanPengesahan(){
+  const g = id => document.getElementById("pg-"+id).value.trim();
+  jadikanDataSendiri();
+  r21Data().pengesahan = {jenis:document.getElementById("pg-jenis").value,
+    nomor:g("nomor"), nama_komite:g("nama_komite"),
+    jabatan_komite:g("jabatan_komite"), catatan:g("catatan")};
+  simpanAtauPeringat();
+  const kind = curReportKind; renderAll(); show("laporan");
+  if(kind) openReport(kind);
 }
 function buildReport(kind){
   const months = periodMonths(curPeriod.type, curPeriod.value);
@@ -2486,53 +2779,77 @@ function buildReport(kind){
   if(kind==="pembantu_pajak") return pajakReport(months);
   if(kind==="rincian_objek") return rincianObjekReport(months);
   if(kind==="k7a" || kind==="k7") return k7Matrix(months);
-  if(kind==="form1c") return k7LegacyTable(months, "Form 1C — Rekap Tahunan per Kode Rekening (nama menu praktik SPJ; format baku nasional tidak ditemukan) Tahun Anggaran "+PROFILE.fiscal_year);
+  if(kind==="form1c") return k7LegacyTable(months);
   if(kind==="k7b"){
-    /* Formulir BOS-K7b juknis klasik: D/K kumulatif sejak awal tahun,
-       saldo buku A=D-K, saldo kas B dirinci pecahan (titik-titik opname). */
+    /* Formulir BOS-K7b: D/K kumulatif tahun anggaran berjalan s.d. bulan
+       terpilih (filter tahun), saldo buku A=D-K, saldo kas B dari opname
+       fisik yang diisi bendahara. Belum diopname: B dan perbedaan
+       titik-titik, tidak disamakan saldo buku. */
     const akhirBulan = Math.max(...months);
-    const kum = TX.filter(t=>t.month<=akhirBulan && !isTransfer(t));
-    const D = PROFILE.initial_bank_balance + PROFILE.initial_cash_balance + sumFlow(kum,"IN");
+    const kum = TX.filter(t=>txYear(t)===PROFILE.fiscal_year &&
+      t.month<=akhirBulan && !isTransfer(t));
+    const saldoAwalTahun = openingBalance([1]);
+    const D = saldoAwalTahun + sumFlow(kum,"IN");
     const K = sumFlow(kum,"OUT");
-    const A = D - K, B = cashEnd + bankEnd;
-    const pecah = [100000,50000,20000,10000,5000,2000,1000].map(n=>
-      `<tr><td>&nbsp;&nbsp;&nbsp;&nbsp;Lembaran uang kertas Rp${fmt(n).replace(",00","")}</td><td class="num">…… lembar</td><td class="num">Rp ……………………</td></tr>`).join("");
-    const logam = [1000,500,200,100].map(n=>
-      `<tr><td>&nbsp;&nbsp;&nbsp;&nbsp;Keping uang logam Rp${fmt(n).replace(",00","")}</td><td class="num">…… keping</td><td class="num">Rp ……………………</td></tr>`).join("");
-    return `<div class="meta" style="text-align:right">Formulir BOS-K7b</div>
+    const A = D - K;
+    const op = opnameCalc(akhirBulan);
+    const dotsRp = "Rp ……………………";
+    const pecahRows = (calc, satuan) => calc.baris.map(b=>
+      `<tr><td>&nbsp;&nbsp;&nbsp;&nbsp;${satuan} Rp${rp0(b.denom)}</td>`+
+      `<td class="num">${b.count===null?"……":esc(b.count)} ${satuan==="Lembaran uang kertas"?"lembar":"keping"}</td>`+
+      `<td class="num">${b.jumlah===null?dotsRp:fmt(b.jumlah)}</td></tr>`).join("");
+    const bTampil = op.ada ? fmt(op.total) + (op.lengkap?"":" (sementara)") : "……………………";
+    const bedaTampil = op.ada ? fmt(A-op.total) + (op.lengkap?"":" (sementara)") : "……………………";
+    return editorOpnameHTML(akhirBulan) +
+    `<div class="meta" style="text-align:right">Formulir BOS-K7b</div>
     <h3>REGISTER PENUTUPAN KAS</h3>
+    ${op.ada ? (op.lengkap ? "" :
+      `<div class="warn-doc">Opname belum lengkap: ${[!op.adaTunai&&"pecahan uang tunai",op.bank===null&&"saldo bank fisik",op.surat===null&&"surat berharga (isi 0 bila tidak ada)"].filter(Boolean).join("; ")} belum diisi, sehingga saldo kas dan perbedaan masih sementara.</div>`)
+      : `<div class="warn-doc">Kas belum diopname. Isi pecahan uang tunai dan saldo bank fisik pada panel opname di atas dokumen ini; saldo kas (B) dan perbedaan tidak diisi dari saldo buku.</div>`}
     <table class="meta">
     <tr><td style="width:300px">Tanggal Penutupan Kas</td><td>: ${esc(curSignDate)}</td></tr>
     <tr><td>Nama Penutup Kas (Pemegang Kas)</td><td>: ${esc(PROFILE.treasurer_name)}</td></tr>
     <tr><td>Tanggal Penutupan Kas Yang Lalu</td><td>: akhir ${akhirBulan>1?BULAN[akhirBulan-1]:"Desember"} ${akhirBulan>1?PROFILE.fiscal_year:PROFILE.fiscal_year-1}</td></tr></table>
-    <table class="sum-tbl"><tr><th>Uraian</th><th class="num">Jumlah</th></tr>
+    <table class="sum-tbl"><thead><tr><th>Uraian</th><th class="num">Jumlah</th></tr></thead><tbody>
+    <tr><td>Saldo Awal Tahun Anggaran ${PROFILE.fiscal_year}</td><td class="num">${fmt(saldoAwalTahun)}</td></tr>
+    <tr><td>Penerimaan s.d. ${BULAN[akhirBulan]} ${PROFILE.fiscal_year}</td><td class="num">${fmt(sumFlow(kum,"IN"))}</td></tr>
     <tr><td>Jumlah Total Penerimaan (D)</td><td class="num">${fmt(D)}</td></tr>
-    <tr><td>Jumlah Total Pengeluaran (K)</td><td class="num">${fmt(K)}</td></tr>
+    <tr><td>Jumlah Total Pengeluaran (K) s.d. ${BULAN[akhirBulan]} ${PROFILE.fiscal_year}</td><td class="num">${fmt(K)}</td></tr>
     <tr class="total"><td>Saldo Buku (A = D − K)</td><td class="num">${fmt(A)}</td></tr>
-    <tr class="total"><td>Saldo Kas (B)</td><td class="num">${fmt(B)}</td></tr></table>
-    <p>Saldo kas B terdiri dari:</p>
-    <table class="sum-tbl">
-    <tr><td colspan="3"><b>1. Uang kertas</b></td></tr>${pecah}
-    <tr><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;Sub Jumlah (1)</td><td class="num">Rp ……………………</td></tr>
-    <tr><td colspan="3"><b>2. Uang logam</b></td></tr>${logam}
-    <tr><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;Sub Jumlah (2)</td><td class="num">Rp ……………………</td></tr>
-    <tr><td colspan="2"><b>3. Saldo Bank, Surat Berharga dll</b></td><td class="num">${fmt(bankEnd)}</td></tr>
-    <tr><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;Sub Jumlah (3)</td><td class="num">${fmt(bankEnd)}</td></tr>
-    <tr class="total"><td colspan="2">Jumlah (1 + 2 + 3)</td><td class="num">${fmt(B)}</td></tr></table>
-    <p class="note">Rincian pecahan uang kertas/logam diisi dari hasil penghitungan kas (opname) saat penutupan; jumlahnya harus sama dengan saldo tunai ${rp(cashEnd)}.</p>
-    <table class="sum-tbl">
-    <tr><td>Perbedaan (A − B)</td><td class="num">${fmt(A-B)}</td></tr>
-    <tr><td>Penjelasan Perbedaan</td><td>……………………………………………………………………………………</td></tr></table>
-    <div class="sign"><div><div>&nbsp;</div><div>Yang diperiksa,<br>Bendahara/Pemegang Kas</div>
+    <tr class="total"><td>Saldo Kas Hasil Opname (B)</td><td class="num">${bTampil}</td></tr></tbody></table>
+    <p>Saldo kas B terdiri dari hasil penghitungan fisik:</p>
+    <table class="sum-tbl"><tbody>
+    <tr><td colspan="3"><b>1. Uang kertas</b></td></tr>${pecahRows(op.kertas,"Lembaran uang kertas")}
+    <tr><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;Sub Jumlah (1)</td><td class="num">${op.kertas.ada?fmt(op.kertas.sub):dotsRp}</td></tr>
+    <tr><td colspan="3"><b>2. Uang logam</b></td></tr>${pecahRows(op.logam,"Keping uang logam")}
+    <tr><td colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;Sub Jumlah (2)</td><td class="num">${op.logam.ada?fmt(op.logam.sub):dotsRp}</td></tr>
+    <tr><td colspan="2"><b>3. Saldo Bank (rekening koran)</b></td><td class="num">${op.bank===null?dotsRp:fmt(op.bank)}</td></tr>
+    <tr><td colspan="2"><b>4. Surat Berharga dll</b></td><td class="num">${op.surat===null?dotsRp:fmt(op.surat)}</td></tr>
+    <tr class="total"><td colspan="2">Jumlah (1 + 2 + 3 + 4)</td><td class="num">${bTampil}</td></tr></tbody></table>
+    <p class="note">Saldo buku tunai ${rp(cashEnd)} dan saldo buku bank ${rp(bankEnd)} untuk pembanding opname; keduanya bukan pengganti hasil hitung fisik.</p>
+    <table class="sum-tbl"><tbody>
+    <tr><td>Perbedaan (A − B)</td><td class="num">${bedaTampil}</td></tr>
+    <tr><td>Penjelasan Perbedaan</td><td>${esc(op.rec.penjelasan||"……………………………………………………………………………………")}</td></tr></tbody></table>
+    <div class="sign keep"><div><div>&nbsp;</div><div>Yang diperiksa,<br>Bendahara/Pemegang Kas</div>
       <div class="nm">${esc(PROFILE.treasurer_name)}</div><div>NIP. ${esc(PROFILE.treasurer_nip)}</div></div>
       <div><div>${esc(PROFILE.sign_city)}, ${esc(curSignDate)}</div><div>Yang Memeriksa,<br>Kepala Sekolah</div>
       <div class="nm">${esc(PROFILE.principal_name)}</div><div>NIP. ${esc(PROFILE.principal_nip)}</div></div></div>`;
   }
   if(kind==="k7c"){
-    /* Formulir BOS-K7c juknis klasik: narasi berita acara + SK penunjukan. */
-    return `<div class="meta" style="text-align:right">Formulir BOS-K7c</div>
+    /* Formulir BOS-K7c: jumlah yang dihitung fisik dari opname yang sama
+       dengan K7B bulan terpilih; belum diopname titik-titik. */
+    const akhirBulan = Math.max(...months);
+    const op = opnameCalc(akhirBulan);
+    const sk = (no,tgl) => `No. ${esc(no||"…………………………")} tanggal ${tgl?tglID(tgl):"…………………………"}`;
+    const jumlahTampil = op.ada ? fmt(op.total)+(op.lengkap?"":" (sementara)") : "……………………";
+    const bedaTampil = op.ada ? fmt(op.total-closing)+(op.lengkap?"":" (sementara)") : "……………………";
+    return editorOpnameHTML(akhirBulan) +
+    `<div class="meta" style="text-align:right">Formulir BOS-K7c</div>
     <h3>BERITA ACARA PEMERIKSAAN KAS</h3>
-    <p>Pada hari ini, ${esc(curSignDate)}, yang bertanda tangan di bawah ini, kami Kepala Sekolah yang ditunjuk berdasarkan Surat Keputusan No. ………………………… tanggal …………………………</p>
+    ${op.ada ? (op.lengkap ? "" :
+      `<div class="warn-doc">Opname belum lengkap, sehingga jumlah dan perbedaan masih sementara. Lengkapi pecahan tunai, saldo bank fisik, dan surat berharga (0 bila tidak ada) pada panel opname.</div>`)
+      : `<div class="warn-doc">Kas belum diopname. Jumlah uang yang dihitung dan perbedaan dicetak titik-titik sampai hasil hitung fisik diisi pada panel opname di atas dokumen ini.</div>`}
+    <p>Pada hari ini, ${esc(curSignDate)}, yang bertanda tangan di bawah ini, kami Kepala Sekolah yang ditunjuk berdasarkan Surat Keputusan ${sk(op.rec.sk_kepala_no, op.rec.sk_kepala_tgl)}</p>
     <table class="meta">
     <tr><td style="width:120px">Nama</td><td>: ${esc(PROFILE.principal_name)}</td></tr>
     <tr><td>Jabatan</td><td>: Kepala ${esc(PROFILE.school_name)}</td></tr></table>
@@ -2540,18 +2857,19 @@ function buildReport(kind){
     <table class="meta">
     <tr><td style="width:120px">Nama</td><td>: ${esc(PROFILE.treasurer_name)}</td></tr>
     <tr><td>Jabatan</td><td>: Bendahara</td></tr></table>
-    <p>yang berdasarkan Surat Keputusan No. ………………………… tanggal ………………………… ditugaskan dalam pengurusan uang Bantuan Operasional Sekolah (BOS).</p>
+    <p>yang berdasarkan Surat Keputusan ${sk(op.rec.sk_bendahara_no, op.rec.sk_bendahara_tgl)} ditugaskan dalam pengurusan uang Bantuan Operasional Sekolah (BOS).</p>
     <p>Berdasarkan pemeriksaan kas serta bukti-bukti dalam pengurusan itu, kami menemui kenyataan sebagai berikut:</p>
     <p>Jumlah uang yang dihitung di hadapan Bendahara/Pemegang Kas adalah:</p>
-    <table class="sum-tbl"><tr><th>Uraian</th><th class="num">Jumlah</th></tr>
-    <tr><td>a) Uang kertas bank, uang logam</td><td class="num">${fmt(cashEnd)}</td></tr>
-    <tr><td>b) Saldo Bank</td><td class="num">${fmt(bankEnd)}</td></tr>
-    <tr><td>c) Surat Berharga dll</td><td class="num">${fmt(0)}</td></tr>
-    <tr class="total"><td>Jumlah</td><td class="num">${fmt(cashEnd+bankEnd)}</td></tr>
+    <table class="sum-tbl"><thead><tr><th>Uraian</th><th class="num">Jumlah</th></tr></thead><tbody>
+    <tr><td>a) Uang kertas bank, uang logam (hasil hitung fisik)</td><td class="num">${op.adaTunai?fmt(op.tunai):"……………………"}</td></tr>
+    <tr><td>b) Saldo Bank (rekening koran)</td><td class="num">${op.bank===null?"……………………":fmt(op.bank)}</td></tr>
+    <tr><td>c) Surat Berharga dll</td><td class="num">${op.surat===null?"……………………":fmt(op.surat)}</td></tr>
+    <tr class="total"><td>Jumlah</td><td class="num">${jumlahTampil}</td></tr>
     <tr><td>Saldo uang menurut Buku Kas Umum</td><td class="num">${fmt(closing)}</td></tr>
-    <tr><td>Perbedaan antara saldo kas dan saldo buku</td><td class="num">${fmt((cashEnd+bankEnd)-closing)}</td></tr></table>
+    <tr><td>Perbedaan antara saldo kas dan saldo buku</td><td class="num">${bedaTampil}</td></tr>
+    <tr><td>Penjelasan Perbedaan</td><td>${esc(op.rec.penjelasan||"……………………………………………………………………………………")}</td></tr></tbody></table>
     <p>Demikian Berita Acara Pemeriksaan Kas ini dibuat dengan sebenarnya.</p>
-    <div class="sign"><div><div>&nbsp;</div><div>Bendahara/Pemegang Kas</div>
+    <div class="sign keep"><div><div>&nbsp;</div><div>Bendahara/Pemegang Kas</div>
       <div class="nm">${esc(PROFILE.treasurer_name)}</div><div>NIP. ${esc(PROFILE.treasurer_nip)}</div></div>
       <div><div>${esc(PROFILE.sign_city)}, ${esc(curSignDate)}</div><div>Kepala Sekolah</div>
       <div class="nm">${esc(PROFILE.principal_name)}</div><div>NIP. ${esc(PROFILE.principal_nip)}</div></div></div>`;
@@ -2603,7 +2921,8 @@ function buildReport(kind){
       <tr class="total"><td>Total ${title}</td><td class="num">${rp0(sumFlow(sub,"OUT"))}</td></tr></tbody></table>`;
     };
     const outReal = real.filter(t=>t.flow==="OUT");
-    return kop()+`<h3>Rekapitulasi Belanja</h3><div class="meta" style="text-align:center">${periodLabel(curPeriod.type,curPeriod.value)}</div>`
+    return kop()+`<h3>Rekapitulasi Belanja per Jenis</h3><div class="meta" style="text-align:center">${periodLabel(curPeriod.type,curPeriod.value)}</div>
+    <p class="note">Rekap ini mengelompokkan pengeluaran per jenis belanja (pegawai/honor, barang dan jasa, modal, setoran pajak). Untuk penerimaan + pengeluaran + saldo per kode rekening pakai Form 1C; untuk pengeluaran saja per kode rekening pakai Rekap Pengeluaran.</p>`
       + section("Belanja Pegawai / Honor", outReal.filter(t=>isHonor(t)))
       + section("Belanja Barang dan Jasa", outReal.filter(t=>!isHonor(t)&&!isModal(t)&&!isTax(t)))
       + section("Belanja Modal", outReal.filter(t=>isModal(t)))
@@ -2653,23 +2972,46 @@ function buildReport(kind){
     + signBlock(curSignDate, true);
   }
   if(kind==="lampiran_barekon"){
-    /* Lampiran format 11 Permendagri 3/2023: matriks per sekolah 15 kolom;
-       di sini satu baris sekolah ini. */
+    /* Lampiran format 11 Permendagri 3/2023 adalah matriks 16 kolom per
+       sekolah yang digabung dinas. Lembar sekolah ini memuat data yang
+       sama dalam dua kelompok terbaca (huruf normal), bukan matriks
+       7px yang tidak terbaca. Kinerja titik-titik: tidak tercatat
+       terpisah dari reguler pada data sekolah. */
     const j = belanjaJenis(real);
     const openBank = openingBalance(months,"BANK"), openCash = openingBalance(months,"CASH");
     const bunga = real.filter(t=>isBunga(t)).reduce((a,t)=>a+t.amount,0);
     const pungutan = real.filter(t=>t.flow==="OUT"&&!isTax(t))
       .reduce((a,t)=>a+pungutanOf(t).reduce((x,p)=>x+p.amount,0),0);
-    const th = ["No","Nama Sekolah","Saldo Awal Bank","Saldo Awal Tunai","Alokasi Reguler","Alokasi Kinerja","Bunga/Jasa Giro","Potongan & Pungutan Pajak","Belanja Pegawai Reguler","Barang/Jasa Reguler","Barang/Jasa Kinerja","Modal Reguler","Modal Kinerja","Setoran Pajak","Saldo Akhir Bank","Saldo Akhir Tunai"]
-      .map((h,i)=>`<th${i>1?' class="num"':""}>${h}</th>`).join("");
-    const cells = [openBank,openCash,tIn-bunga,0,bunga,pungutan>0?pungutan:null,j.pegawai,j.barangJasa,0,j.modal,0,j.pajak,bankEnd,cashEnd]
-      .map(v=>`<td class="num">${v===null?"……":fmt(v)}</td>`).join("");
+    const baris = (label, nilai) =>
+      `<tr><td>${label}</td><td class="num">${nilai===null?"……………………":fmt(nilai)}</td></tr>`;
+    const hitungAkhir = opening + (tIn-bunga) + bunga - j.total;
     return `<div class="pg-land">`+kop()+`<h3>Lampiran Berita Acara Rekonsiliasi</h3>
     <div class="meta" style="text-align:center">${periodLabel(curPeriod.type,curPeriod.value)} · Tahun Anggaran ${PROFILE.fiscal_year}</div>
-    <table class="rekon-tbl"><thead><tr>${th}</tr></thead><tbody>
-    <tr><td>1</td><td>${esc(PROFILE.school_name)}</td>${cells}</tr></tbody></table>
-    <p class="note">Matriks mengikuti lampiran format 11 Permendagri 3/2023; baris ini data sekolah ini, dinas menggabungkan seluruh sekolah. Bunga/jasa giro dan potongan pajak diisi dari data bank/pungutan bila ada.</p>`
-    + signBlock(curSignDate, true) + `</div>`;
+    <p class="note">Data satu sekolah ini untuk matriks lampiran format 11 Permendagri 3/2023 (16 kolom: saldo awal bank/tunai, alokasi reguler/kinerja, bunga, potongan pajak, belanja pegawai/barang-jasa/modal reguler-kinerja, setoran pajak, saldo akhir bank/tunai) yang digabungkan dinas untuk seluruh sekolah. Di bawah ini data yang sama dirinci agar terbaca.</p>
+    <div class="rekon-grid">
+    <div><table class="sum-tbl"><thead><tr><th>Saldo Awal dan Penerimaan</th><th class="num">Jumlah (Rp)</th></tr></thead><tbody>
+    ${baris("Saldo Awal Bank", openBank)}
+    ${baris("Saldo Awal Tunai", openCash)}
+    <tr class="total"><td>Jumlah Saldo Awal</td><td class="num">${fmt(opening)}</td></tr>
+    ${baris("Alokasi Reguler", tIn-bunga)}
+    ${baris("Alokasi Kinerja", null)}
+    ${baris("Bunga Bank / Jasa Giro", bunga)}
+    ${baris("Potongan dan Pungutan Pajak tercatat (memo, bukan mutasi kas)", pungutan>0?pungutan:null)}
+    </tbody></table></div>
+    <div><table class="sum-tbl"><thead><tr><th>Belanja dan Saldo Akhir</th><th class="num">Jumlah (Rp)</th></tr></thead><tbody>
+    ${baris("Belanja Pegawai Reguler", j.pegawai)}
+    ${baris("Belanja Barang/Jasa Reguler", j.barangJasa)}
+    ${baris("Belanja Barang/Jasa Kinerja", null)}
+    ${baris("Belanja Modal Reguler", j.modal)}
+    ${baris("Belanja Modal Kinerja", null)}
+    ${baris("Setoran Pajak", j.pajak)}
+    <tr class="total"><td>Jumlah Belanja dan Setoran</td><td class="num">${fmt(j.total)}</td></tr>
+    ${baris("Saldo Akhir Bank", bankEnd)}
+    ${baris("Saldo Akhir Tunai", cashEnd)}
+    <tr class="total"><td>Jumlah Saldo Akhir</td><td class="num">${fmt(closing)}</td></tr>
+    </tbody></table></div></div>
+    <p>Pemeriksaan hitung: saldo awal ${rp(opening)} + alokasi reguler ${rp(tIn-bunga)} + bunga ${rp(bunga)} − belanja dan setoran ${rp(j.total)} = ${rp(hitungAkhir)}, ${hitungAkhir===closing?"sama dengan":"<b>tidak sama dengan</b>"} saldo akhir buku ${rp(closing)}. Kolom kinerja titik-titik karena penerimaan/belanja kinerja tidak tercatat terpisah dari reguler pada data sekolah ini; bunga dan potongan pajak dari data bank/pungutan tercatat, tidak dikarang.</p>
+    <div class="keep">${signBlock(curSignDate, true)}</div></div>`;
   }
   if(kind==="lampiran_sp2b" || kind==="rincian_pengeluaran"){
     const rowsList = real.filter(t=>t.flow==="OUT").slice()
@@ -2683,41 +3025,108 @@ function buildReport(kind){
     <div class="keep"><p>Saldo awal periode ${rp(opening)} · Saldo akhir periode ${rp(closing)} (Tunai ${rp(cashEnd)} · Bank ${rp(bankEnd)}).</p>${note}` + signBlock(curSignDate, true) + `</div></div>`;
   }
   if(kind==="rekap_pengeluaran"){
+    /* Pengeluaran saja per kode rekening + jumlah transaksi + persen.
+       Beda maksud dari Form 1C dan Rekapitulasi Belanja per Jenis. */
     const out = real.filter(t=>t.flow==="OUT");
     const byCode = {};
-    out.forEach(t=>{ byCode[t.code] = (byCode[t.code]||0) + t.amount; });
-    const rows = Object.keys(byCode).sort().map(c=>`<tr><td>${esc(c)}</td><td class="num">${fmt(byCode[c])}</td></tr>`).join("");
-    return kop()+`<h3>Rekap Pengeluaran Dana BOSP</h3><div class="meta" style="text-align:center">${periodLabel(curPeriod.type,curPeriod.value)}</div>
-    <table class="rekap2-tbl"><thead><tr><th>Kode Rekening</th><th class="num">Pengeluaran</th></tr></thead><tbody>${rows}
-    <tr class="total"><td>Jumlah</td><td class="num">${fmt(tOut)}</td></tr></table>` + signBlock(curSignDate, true);
+    out.forEach(t=>{ const c = t.code || "(tanpa kode)";
+      byCode[c] = byCode[c] || {jumlah:0, n:0};
+      byCode[c].jumlah += t.amount; byCode[c].n++; });
+    const persen = v => tOut>0 ? (v/tOut*100).toFixed(2).replace(".",",")+"%" : "—";
+    const rows = Object.keys(byCode).sort().map(c=>
+      `<tr><td>${esc(c)}</td><td class="num">${byCode[c].n}</td>`+
+      `<td class="num">${fmt(byCode[c].jumlah)}</td>`+
+      `<td class="num">${persen(byCode[c].jumlah)}</td></tr>`).join("");
+    return kop()+`<h3>Rekap Pengeluaran Dana BOSP per Kode Rekening</h3>
+    <div class="meta" style="text-align:center">${periodLabel(curPeriod.type,curPeriod.value)}</div>
+    <p class="note">Rekap ini hanya pengeluaran, dirinci per kode rekening dengan jumlah transaksi dan persen dari total pengeluaran. Penerimaan dan saldo ada di Form 1C; pengelompokan per jenis belanja ada di Rekapitulasi Belanja.</p>
+    <table class="rekap-out-tbl"><thead><tr><th>Kode Rekening</th><th class="num">Jumlah Transaksi</th><th class="num">Pengeluaran</th><th class="num">Persen Total</th></tr></thead><tbody>
+    ${rows || `<tr><td colspan="4">Tidak ada pengeluaran tercatat pada periode ini.</td></tr>`}
+    <tr class="total"><td>Jumlah</td><td class="num">${out.length}</td><td class="num">${fmt(tOut)}</td><td class="num">${persen(tOut)}</td></tr></tbody></table>
+    <div class="keep">${signBlock(curSignDate, true)}</div>`;
   }
   if(kind==="rekap_bmd"){
-    const modal = list.filter(t=>isModal(t) && !isTransfer(t));
-    const rows = modal.map((t,i)=>`<tr><td>${i+1}</td><td>${tglID(t.date)}</td><td>${esc(t.desc)}</td><td>${esc(t.recipient)}</td><td class="num">${fmt(t.amount)}</td></tr>`).join("");
-    return `<div class="pg-land">`+kop()+`<h3>Rekap Pembelian Barang Milik Daerah</h3><div class="meta" style="text-align:center">${periodLabel(curPeriod.type,curPeriod.value)}</div>
-    <table class="bmd-tbl"><thead><tr><th>No</th><th>Tanggal</th><th>Nama Barang / Uraian</th><th>Penyedia</th><th class="num">Nilai</th></tr>${rows}
-    <tr class="total"><td colspan="4">Jumlah Belanja Modal</td><td class="num">${fmt(sumFlow(modal,"OUT"))}</td></tr></table>` + signBlock(curSignDate, true) + `</div>`;
+    /* BMD dari klasifikasi field data/kode 5.2.3 (isModal r21), kolom
+       kode barang/register/merk/tahun/kondisi dari Isi Bukti. */
+    const modal = list.filter(t=>isModal(t) && !isTransfer(t))
+      .slice().sort((a,b)=> a.date<b.date?-1 : a.date>b.date?1 : 0);
+    let belumLengkap = 0;
+    const rows = modal.map((t,i)=>{
+      const b = (t.r20||{}).bmd || {};
+      if(!b.kode_barang || !b.no_register || !b.merk_tipe || !b.kondisi)
+        belumLengkap++;
+      const tahun = b.tahun_perolehan || t.date.slice(0,4);
+      return `<tr><td>${i+1}</td><td>${tglID(t.date)}</td>`+
+      `<td>${esc(b.kode_barang||"……")}</td><td>${esc(b.no_register||"……")}</td>`+
+      `<td>${esc(t.desc)}${b.lokasi?`<br><small>Lokasi: ${esc(b.lokasi)}</small>`:""}</td>`+
+      `<td>${esc(b.merk_tipe||"……")}</td><td>${esc(tahun)}</td>`+
+      `<td>${esc(b.kondisi||"……")}</td><td>${esc(t.recipient)}</td>`+
+      `<td class="num">${fmt(t.amount)}</td></tr>`; }).join("");
+    return `<div class="pg-land">`+kop()+`<h3>Rekap Pembelian Barang Milik Daerah</h3>
+    <div class="meta" style="text-align:center">${periodLabel(curPeriod.type,curPeriod.value)}</div>
+    <p class="note">Baris adalah belanja modal menurut kode rekening 5.2.3 atau klasifikasi manual pada Transaksi &gt; Isi Bukti &gt; Barang Milik Daerah; kata kunci uraian tidak dipakai. Kode barang, nomor register, merk/tipe, dan kondisi diisi pada bukti transaksi yang sama. Tahun perolehan dari bukti, atau tahun tanggal transaksi bila belum diisi.</p>
+    ${belumLengkap ? `<div class="warn-doc">${belumLengkap} dari ${modal.length} barang belum lengkap kode barang/register/merk/kondisinya. Lengkapi pada menu Transaksi &gt; Isi Bukti.</div>` : ""}
+    <table class="bmd-tbl"><thead><tr><th>No</th><th>Tanggal</th><th>Kode Barang</th><th>No. Register</th><th>Nama Barang / Uraian</th><th>Merk / Tipe</th><th>Tahun Perolehan</th><th>Kondisi</th><th>Penyedia</th><th class="num">Nilai</th></tr></thead><tbody>
+    ${rows || `<tr><td colspan="10">Tidak ada belanja modal tercatat pada periode ini.</td></tr>`}
+    <tr class="total"><td colspan="9">Jumlah Belanja Modal</td><td class="num">${fmt(sumFlow(modal,"OUT"))}</td></tr></tbody></table>
+    <div class="keep">${signBlock(curSignDate, true)}</div></div>`;
   }
   if(kind==="k8"){
+    /* Rekap 12 bulan hanya tahun anggaran profil (filter tahun). */
+    const fy = PROFILE.fiscal_year;
+    const txTahun = TX.filter(t=>txYear(t)===fy);
+    const luarTahun = TX.length - txTahun.length;
     let rows = "";
     for(let m=1;m<=12;m++){
-      const ml = TX.filter(t=>t.month===m);
+      const ml = txTahun.filter(t=>t.month===m);
       rows += `<tr><td>${BULAN[m]}</td><td class="num">${fmt(sumFlowReal(ml,"IN"))}</td><td class="num">${fmt(sumFlowReal(ml,"OUT"))}</td><td class="num">${fmt(closingBalance([1,2,3,4,5,6,7,8,9,10,11,12].slice(0,m)))}</td></tr>`;
     }
-    const saldoAwalTahun = PROFILE.initial_bank_balance + PROFILE.initial_cash_balance;
+    const saldoAwalTahun = openingBalance([1]);
     const akhirTahun = closingBalance(periodMonths("ANNUAL",0));
     const tunaiAkhir = closingBalance(periodMonths("ANNUAL",0),"CASH");
     const bankAkhir = closingBalance(periodMonths("ANNUAL",0),"BANK");
     return kop()+`<h3>BOS K8 — Rekap 12 Bulan (Adaptasi Sekolah)</h3>
-    <div class="meta" style="text-align:center">Tahun Anggaran ${PROFILE.fiscal_year}</div>
-    <p class="note">Formulir BOS-K8 asli adalah rekapitulasi kab/kota per sekolah × komponen penggunaan dana. Matriks di bawah adaptasi satu sekolah agar arus kas setahun terbaca; bukan formulir K8 resmi.</p>
-    <table class="sum-tbl"><tr><td>Saldo Awal Tahun</td><td class="num">${fmt(saldoAwalTahun)}</td></tr></table>
-    <table class="bulan-tbl"><thead><tr><th>Bulan</th><th class="num">Penerimaan</th><th class="num">Pengeluaran</th><th class="num">Saldo Akhir Bulan</th></tr>${rows}
-    <tr class="total"><td>Jumlah Setahun</td><td class="num">${fmt(sumFlowReal(TX,"IN"))}</td><td class="num">${fmt(sumFlowReal(TX,"OUT"))}</td><td class="num">${fmt(akhirTahun)}</td></tr></table>
-    <table class="sum-tbl">
+    <div class="meta" style="text-align:center">Tahun Anggaran ${fy}</div>
+    <p class="note">Formulir BOS-K8 asli adalah rekapitulasi kab/kota per sekolah × komponen penggunaan dana. Matriks di bawah adaptasi satu sekolah agar arus kas setahun terbaca; bukan formulir K8 resmi. Penerimaan dan pengeluaran hanya transaksi tahun anggaran ${fy}${luarTahun?`; ${luarTahun} transaksi di luar tahun anggaran tidak masuk penerimaan/pengeluaran setahun (saldo sebelum tahun anggaran tetap terbawa pada saldo awal)`:""}.</p>
+    <table class="sum-tbl"><tbody><tr><td>Saldo Awal Tahun</td><td class="num">${fmt(saldoAwalTahun)}</td></tr></tbody></table>
+    <table class="bulan-tbl"><thead><tr><th>Bulan</th><th class="num">Penerimaan</th><th class="num">Pengeluaran</th><th class="num">Saldo Akhir Bulan</th></tr></thead><tbody>${rows}
+    <tr class="total"><td>Jumlah Setahun</td><td class="num">${fmt(sumFlowReal(txTahun,"IN"))}</td><td class="num">${fmt(sumFlowReal(txTahun,"OUT"))}</td><td class="num">${fmt(akhirTahun)}</td></tr></tbody></table>
+    <table class="sum-tbl"><tbody>
     <tr><td>Saldo Akhir Tahun terdiri dari Saldo Tunai</td><td class="num">${fmt(tunaiAkhir)}</td></tr>
-    <tr><td>Saldo Akhir Tahun terdiri dari Saldo Bank</td><td class="num">${fmt(bankAkhir)}</td></tr></table>`
-    + signBlock(curSignDate, true);
+    <tr><td>Saldo Akhir Tahun terdiri dari Saldo Bank</td><td class="num">${fmt(bankAkhir)}</td></tr></tbody></table>
+    <div class="keep">${signBlock(curSignDate, true)}</div>`;
+  }
+  if(kind==="lembar_pengesahan"){
+    /* DB-39: lembar pengesahan internal generik sekolah, berlabel jujur.
+       Bukan format baku dinas/ARKAS dan bukan pengesahan resmi RKAS/SPJ
+       oleh dinas; ringkasan angka dari data periode terpilih. */
+    const pg = r21Data().pengesahan;
+    const jenis = pg.jenis || "Laporan SPJ Dana BOSP";
+    const j = belanjaJenis(real);
+    const pagu = rkasData().rows.length ? rkasTotal() : null;
+    return editorPengesahanHTML() + `<div class="formal">` + kop() + `
+    <h3>LEMBAR PENGESAHAN</h3>
+    <div class="meta" style="text-align:center">${pg.nomor?"Nomor: "+esc(pg.nomor)+" · ":""}${periodLabel(curPeriod.type,curPeriod.value)}</div>
+    <div class="warn-doc">Dokumen internal sekolah dengan format generik. Lembar ini bukan format baku dinas/ARKAS dan bukan pengesahan resmi oleh dinas; pengesahan RKAS dan laporan SPJ mengikuti ketentuan dinas setempat.</div>
+    <p>Yang bertanda tangan di bawah ini mengesahkan dokumen <b>${esc(jenis)}</b> ${esc(PROFILE.school_name)} (NPSN ${esc(PROFILE.npsn)}) yang dibiayai Dana ${esc(PROFILE.fund_source)} Tahun Anggaran ${PROFILE.fiscal_year} untuk ${periodLabel(curPeriod.type,curPeriod.value)}, dengan ringkasan sebagai berikut:</p>
+    <table class="sum-tbl"><thead><tr><th>Uraian</th><th class="num">Jumlah (Rp)</th></tr></thead><tbody>
+    <tr><td>Pagu RKAS tercatat</td><td class="num">${pagu===null?"…………………… (RKAS belum diisi)":fmt(pagu)}</td></tr>
+    <tr><td>Saldo awal periode</td><td class="num">${fmt(opening)}</td></tr>
+    <tr><td>Penerimaan periode ini</td><td class="num">${fmt(tIn)}</td></tr>
+    <tr><td>Belanja pegawai / honor</td><td class="num">${fmt(j.pegawai)}</td></tr>
+    <tr><td>Belanja barang dan jasa</td><td class="num">${fmt(j.barangJasa)}</td></tr>
+    <tr><td>Belanja modal</td><td class="num">${fmt(j.modal)}</td></tr>
+    <tr><td>Setoran pajak</td><td class="num">${fmt(j.pajak)}</td></tr>
+    <tr class="total"><td>Jumlah pengeluaran periode ini</td><td class="num">${fmt(tOut)}</td></tr>
+    <tr class="total"><td>Saldo akhir periode (tunai ${rp(cashEnd)} · bank ${rp(bankEnd)})</td><td class="num">${fmt(closing)}</td></tr>
+    </tbody></table>
+    <p>Dokumen dan bukti pendukungnya disimpan di sekolah untuk kelengkapan administrasi dan keperluan pemeriksaan. ${pg.catatan?"Catatan: "+esc(pg.catatan):""}</p>
+    <p>Demikian lembar pengesahan internal ini dibuat untuk dipergunakan sebagaimana mestinya.</p>
+    <div class="sign tiga keep">
+      <div><div>&nbsp;</div><div>Disiapkan oleh,<br>Bendahara BOSP,</div><div class="stamp-note">(tanda tangan)</div><div class="sign-name">${esc(PROFILE.treasurer_name||DOTS)}</div><div>NIP. ${esc(PROFILE.treasurer_nip||DOTS)}</div></div>
+      <div><div>&nbsp;</div><div>Mengetahui,<br>${esc(pg.jabatan_komite||"Ketua Komite Sekolah")},</div><div class="stamp-note">(tanda tangan)</div><div class="sign-name">${esc(pg.nama_komite||DOTS)}</div><div>&nbsp;</div></div>
+      <div><div>${esc(PROFILE.sign_city||"……………………")}, ${esc(curSignDate)}</div><div>Disahkan oleh,<br>Kepala Sekolah,</div><div class="stamp-note">(tanda tangan &amp; stempel sekolah)</div><div class="sign-name">${esc(PROFILE.principal_name||DOTS)}</div><div>NIP. ${esc(PROFILE.principal_nip||DOTS)}</div></div>
+    </div></div>`;
   }
   if(kind==="dokumen_perencanaan"){
     const rk = rkasData();
@@ -2842,15 +3251,15 @@ function buildReport(kind){
   const dots = "………………………………";
   const labelDinas = `<p class="note">Format mengikuti Lampiran Permendagri 3/2023. Dokumen resminya diterbitkan pejabat dinas/BUD; lembar ini salinan data sekolah ini untuk kelengkapan berkas SPJ.</p>`;
   if(kind==="spb"){
-    return kop()+`<h3>SURAT PENGESAHAN BELANJA (SPB)</h3>
+    return editorBudHTML() + kopBud()+`<h3>SURAT PENGESAHAN BELANJA (SPB)</h3>
     <table class="meta">
-    <tr><td style="width:260px">Nama BUD</td><td>: ${dots}</td></tr>
+    <tr><td style="width:260px">Nama BUD</td><td>: ${esc(PROFILE.bud_nama||dots)}</td></tr>
     <tr><td>Tanggal</td><td>: ${esc(curSignDate)}</td></tr>
-    <tr><td>Nomor</td><td>: ${dots}</td></tr>
+    <tr><td>Nomor</td><td>: ${esc(PROFILE.spb_nomor||dots)}</td></tr>
     <tr><td>Tahun Anggaran</td><td>: ${PROFILE.fiscal_year}</td></tr>
-    <tr><td>Nomor SP2B Dinas Pendidikan</td><td>: ${dots}</td></tr>
-    <tr><td>Tanggal SP2B</td><td>: ${dots}</td></tr>
-    <tr><td>Kode Organisasi</td><td>: ${dots}</td></tr>
+    <tr><td>Nomor SP2B Dinas Pendidikan</td><td>: ${esc(PROFILE.spb_sp2b_nomor||dots)}</td></tr>
+    <tr><td>Tanggal SP2B</td><td>: ${PROFILE.spb_sp2b_tanggal?tglID(PROFILE.spb_sp2b_tanggal):dots}</td></tr>
+    <tr><td>Kode Organisasi</td><td>: ${esc(PROFILE.bud_kode_organisasi||dots)}</td></tr>
     <tr><td>Satuan Pendidikan</td><td>: ${esc(PROFILE.school_name)} (NPSN ${esc(PROFILE.npsn)})</td></tr>
     <tr><td>Periode</td><td>: ${periodLabel(curPeriod.type,curPeriod.value)}</td></tr></table>
     <p>Telah disahkan belanja sejumlah:</p>
@@ -2861,14 +3270,14 @@ function buildReport(kind){
     <tr><td>Setoran Pajak</td><td class="num">${fmt(j.pajak)}</td></tr>
     <tr class="total"><td>Jumlah Belanja</td><td class="num">${fmt(tOut)}</td></tr>
     <tr class="total"><td>Saldo Akhir</td><td class="num">${fmt(closing)}</td></tr></table>
-    ${labelDinas}` + signDots("&nbsp;", "BUD/Kuasa BUD,");
+    ${labelDinas}` + signBud(esc(PROFILE.bud_jabatan||"BUD/Kuasa BUD")+",", PROFILE.bud_nama);
   }
   if(kind==="sp2t"){
     const bunga = real.filter(t=>isBunga(t)).reduce((a,t)=>a+t.amount,0);
     const transfer = tIn - bunga;
-    return kop()+`<h3>SURAT PENGESAHAN PENDAPATAN TRANSFER (SP2T)</h3>
+    return editorBudHTML() + kopBud()+`<h3>SURAT PENGESAHAN PENDAPATAN TRANSFER (SP2T)</h3>
     <table class="meta">
-    <tr><td style="width:260px">Nama BUD</td><td>: ${dots}</td></tr>
+    <tr><td style="width:260px">Nama BUD</td><td>: ${esc(PROFILE.bud_nama||dots)}</td></tr>
     <tr><td>Tanggal</td><td>: ${esc(curSignDate)}</td></tr>
     <tr><td>Nomor</td><td>: ${dots}</td></tr>
     <tr><td>Tahun Anggaran</td><td>: ${PROFILE.fiscal_year}</td></tr>
@@ -2877,14 +3286,14 @@ function buildReport(kind){
     <tr><td>Periode</td><td>: ${periodLabel(curPeriod.type,curPeriod.value)}</td></tr></table>
     <p>Telah disahkan pendapatan transfer sejumlah: <b>${rp(transfer)}</b> (${terbilang(transfer)} rupiah).</p>
     <p class="note">Angka di atas penerimaan transfer Dana BOSP periode ini, tidak memuat bunga bank/jasa giro sebesar ${rp(bunga)} yang dicatat terpisah sebagai pendapatan daerah.</p>
-    ${labelDinas}` + signDots("&nbsp;", "BUD/Kuasa BUD,");
+    ${labelDinas}` + signBud(esc(PROFILE.bud_jabatan||"BUD/Kuasa BUD")+",", PROFILE.bud_nama);
   }
   if(kind==="sp2b"){
     const byCodeIn = {}, byCodeOut = {};
     real.forEach(t=>{ const m = t.flow==="IN"?byCodeIn:byCodeOut; m[t.code]=(m[t.code]||0)+t.amount; });
     const rowsIn = Object.keys(byCodeIn).sort().map(c=>`<tr><td>${esc(c)}</td><td class="num">${fmt(byCodeIn[c])}</td></tr>`).join("");
     const rowsOut = Object.keys(byCodeOut).sort().map(c=>`<tr><td>${esc(c)}</td><td class="num">${fmt(byCodeOut[c])}</td></tr>`).join("");
-    return `<div class="pg-port padat">`+kop()+`<h3>SURAT PERMINTAAN PENGESAHAN BELANJA (SP2B)</h3>
+    return editorBudHTML() + `<div class="pg-port padat">`+kopBud()+`<h3>SURAT PERMINTAAN PENGESAHAN BELANJA (SP2B)</h3>
     <table class="meta">
     <tr><td style="width:260px">Tanggal</td><td>: ${esc(curSignDate)}</td></tr>
     <tr><td>Nomor</td><td>: ${dots}</td></tr>
@@ -2912,7 +3321,7 @@ function buildReport(kind){
     <h3 style="text-align:left;text-transform:none">Belanja per Kode Rekening</h3>
     <table class="rekap2-tbl"><thead><tr><th>Kode Rekening</th><th class="num">Jumlah (Rp)</th></tr></thead><tbody>${rowsOut}
     <tr class="total"><td>Jumlah Belanja</td><td class="num">${fmt(tOut)}</td></tr></tbody></table>
-    <div class="keep">${labelDinas}` + signDots("&nbsp;", "Kepala SKPD Dinas Pendidikan,") + `</div></div>`;
+    <div class="keep">${labelDinas}` + signBud("Kepala SKPD Dinas Pendidikan,", PROFILE.bud_kepala_skpd) + `</div></div>`;
   }
   return kop()+`<h3>Laporan</h3><p class="note">Jenis laporan tidak dikenal.</p>`;
 
@@ -2930,7 +3339,7 @@ const DOC_CODES = {"Surat Pesanan":"SP","Surat Balasan":"SB","Kuitansi":"KW",
   "Bukti Negosiasi":"NEGO","Surat Tugas Perjalanan Dinas":"ST","SPPD":"SPPD"};
 const HARI_ID = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
 const ROMAN_ID = ["","I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"];
-const TGL_DOK_FIELD = {"Surat Pesanan":"tgl_pesanan","Surat Balasan":"tgl_balasan",
+const TGL_DOK_FIELD = {"Kuitansi":"tgl_kuitansi","Surat Pesanan":"tgl_pesanan","Surat Balasan":"tgl_balasan",
   "Faktur Barang":"tgl_faktur","Surat Perintah Kerja (SPK)":"tgl_spk",
   "B.A. Pemeriksaan dan Penerimaan Barang":"tgl_periksa",
   "Berita Acara Serah Terima":"tgl_serah","Surat Hasil Pemeriksaan":"tgl_periksa",
@@ -2956,14 +3365,23 @@ function docCtx(t, label){
     hari: iso ? HARI_ID[new Date(y,m-1,d).getDay()] : "……………………",
     tanggalPanjang: iso ? d+" "+BULAN[m]+" "+y : "………………………………",
     tanggalTerbilang: iso ? terbilang(d)+" "+BULAN[m]+" "+terbilang(y) : "………………………………",
-    tahun: PROFILE.fiscal_year, meteraiKuitansi: t.amount > 5000000,
+    tahun: PROFILE.fiscal_year,
+    /* Meterai (UU 10/2020): kuitansi penerimaan uang > Rp5.000.000,
+       kecuali tanda terima gaji/honor dan kuitansi pajak; SPK adalah
+       surat perjanjian sehingga bermeterai tanpa batas nominal.
+       Mode editor bukti ("ya"/"tidak") mengalahkan otomatis. */
+    meteraiKuitansi: r.meterai_mode==="ya" ? true
+      : r.meterai_mode==="tidak" ? false
+      : (t.amount > 5000000 && !isHonor(t) && !isTax(t)),
+    meteraiSpk: r.meterai_mode !== "tidak",
     bayarPanjang: tglID(t.date)
   };
 }
 const DOTS = "………………………………";
 function kopPenyedia(t){
+  const alamat = (t.r20||{}).alamat_penerima;
   return `<div class="kop"><div class="sch">${esc(t.recipient||DOTS)}</div>
-  <div class="addr">Alamat: …………………………………………………… · Telp: …………………………</div></div>`;
+  <div class="addr">Alamat: ${esc(alamat||"……………………………………………………")}</div></div>`;
 }
 function itemsOf(t){
   const items = ((t.r20||{}).items||[]).filter(x=>x && x.uraian);
@@ -3031,8 +3449,25 @@ function signBendahara(label){
 }
 function kuitansiHTML(t){
   const ctx = docCtx(t, "Kuitansi");
+  const r = t.r20 || {};
+  let ppn = numOrNull(r.ppn), pph = numOrNull(r.pph);
+  if(ppn===0) ppn=null; if(pph===0) pph=null;
+  if(pph===null && isHonor(t)) pph = numOrNull((r.honor||{}).pph21);
+  const pungutan = (ppn||0)+(pph||0);
+  const adaPungutan = ppn!==null || pph!==null;
+  const hp = hasilPeriksa(t);
+  const kesimpulan = (isHonor(t) || isTax(t))
+    ? "Pembayaran ini telah dibukukan pada Buku Kas Umum sekolah."
+    : hp.lengkap && hp.positif
+      ? "Barang/jasa yang dibayar dengan kuitansi ini telah diterima dalam keadaan baik dan cukup berdasarkan hasil pemeriksaan yang tercatat, serta telah dibukukan pada Buku Kas Umum sekolah."
+      : hp.lengkap
+        ? "Hasil pemeriksaan yang tercatat menunjukkan aspek tidak sesuai/kurang/tidak lengkap; penerimaan barang/jasa belum dinyatakan baik dan cukup. Pembayaran ini telah dibukukan pada Buku Kas Umum sekolah."
+        : "Penerimaan barang/jasa dalam keadaan baik dan cukup belum dinyatakan sebelum hasil pemeriksaan diisi pada bukti transaksi. Pembayaran ini telah dibukukan pada Buku Kas Umum sekolah.";
   return `<div class="formal">${kop()}
   <h3>KUITANSI</h3><div class="meta" style="text-align:center">Nomor: ${esc(ctx.docNo)}</div>
+  ${warnKelengkapan([!r.alamat_penerima&&"alamat penerima",
+    !ctx.iso&&"tanggal kuitansi",
+    !adaPungutan&&!isTax(t)&&"pungutan PPn/PPh belum tercatat (isi 0 pada bukti bila memang tidak dipungut)"])}
   <table class="doc-meta">
   <tr><td>Sudah terima dari</td><td>: Bendahara BOSP ${esc(PROFILE.school_name)}</td></tr>
   <tr><td>Uang sejumlah</td><td>: <b>${rp(t.amount)}</b></td></tr>
@@ -3040,13 +3475,20 @@ function kuitansiHTML(t){
   <tr><td>Untuk pembayaran</td><td>: ${esc(t.desc)}</td></tr>
   <tr><td>Kode Rekening</td><td>: ${esc(t.code||"-")}</td></tr>
   <tr><td>Sumber Dana</td><td>: Dana ${esc(PROFILE.fund_source)} Tahun Anggaran ${PROFILE.fiscal_year}${t.stage?" Tahap "+t.stage:""} (kas ${t.channel==="BANK"?"bank":"tunai"})</td></tr>
-  <tr><td>Nama/Alamat Penerima</td><td>: ${esc(t.recipient||"………………………………")} / ……………………………………………………</td></tr>
+  <tr><td>Nama Penerima</td><td>: ${esc(t.recipient||"………………………………")}</td></tr>
+  <tr><td>Alamat Penerima</td><td>: ${esc(r.alamat_penerima||"……………………………………………………")}</td></tr>
+  <tr><td>Pungutan PPn/PPh tercatat</td><td>: ${adaPungutan
+      ? [ppn!==null?"PPn "+rp(ppn):null,
+         pph!==null?(r.pph_jenis?esc(r.pph_jenis):"PPh")+" "+rp(pph):null]
+        .filter(Boolean).join(" · ")
+      : "Rp ………………………… (belum tercatat)"}</td></tr>
+  <tr><td>Diterima setelah pungutan</td><td>: ${adaPungutan?rp(t.amount-pungutan):"Rp …………………………"}</td></tr>
   <tr><td>No. Bukti BKU</td><td>: ${esc(t.voucher||"-")} · Lunas dibayar tanggal ${tglID(t.date)}</td></tr></table>
-  <p class="doc-note">Barang/jasa yang dibayar dengan kuitansi ini telah diterima dalam keadaan baik dan cukup, serta telah dibukukan pada Buku Kas Umum sekolah. Kertas Legal 8,5 x 14 inci.</p>
+  <p class="doc-note">${kesimpulan} Kertas Legal 8,5 x 14 inci.</p>
   <div class="sign">
     <div><div>Setuju dibayar,</div><div>Kepala Sekolah,</div><div class="stamp-note">(tanda tangan &amp; stempel sekolah)</div><div class="sign-name">${esc(PROFILE.principal_name||DOTS)}</div><div>NIP. ${esc(PROFILE.principal_nip||DOTS)}</div></div>
     <div><div>Dibayar lunas oleh,</div><div>Bendahara BOSP,</div><div class="stamp-note">&nbsp;</div><div class="sign-name">${esc(PROFILE.treasurer_name||DOTS)}</div><div>NIP. ${esc(PROFILE.treasurer_nip||DOTS)}</div></div>
-    <div><div>${esc(PROFILE.sign_city||"……………………")}, ${ctx.bayarPanjang}</div><div>Yang menerima,</div><div class="stamp-note">${ctx.meteraiKuitansi?"(tanda tangan di atas meterai Rp10.000)":"(tanda tangan &amp; cap bila penyedia)"}</div><div class="sign-name">${esc(t.recipient||DOTS)}</div><div>Nama terang / jabatan: …………………………</div></div>
+    <div><div>${esc(PROFILE.sign_city||"……………………")}, ${ctx.tanggalPanjang}</div><div>Yang menerima,</div><div class="stamp-note">${ctx.meteraiKuitansi?"(tanda tangan di atas meterai Rp10.000)":"(tanda tangan &amp; cap bila penyedia)"}</div><div class="sign-name">${esc(t.recipient||DOTS)}</div><div>Nama terang / jabatan: ${esc(r.jabatan_penerima||"…………………………")}</div></div>
   </div></div>`;
 }
 function suratHTML(t, label){
@@ -3246,7 +3688,9 @@ function suratHTML(t, label){
     body = kop()+`
     <h3>SURAT PERINTAH KERJA (SPK)</h3>
     <div class="meta" style="text-align:center">Nomor: ${esc(ctx.docNo)}</div>
-    ${warnKelengkapan([!ctx.iso&&"tanggal SPK",!r.batas_serah&&"batas selesai/serah"])}
+    ${warnKelengkapan([!ctx.iso&&"tanggal SPK",!r.batas_serah&&"batas selesai/serah",
+      !r.alamat_penerima&&"alamat penyedia",
+      (numOrNull(r.ppn)===null&&numOrNull(r.pph)===null)&&"pungutan PPn/PPh belum tercatat"])}
     <p>Pada hari ini ${ctx.hari} tanggal ${ctx.tanggalTerbilang} (${ctx.tanggalPanjang}), kami yang bertanda tangan di bawah ini:</p>
     <table class="doc-meta">
     <tr><td>1. Nama</td><td>: ${esc(PROFILE.principal_name||DOTS)}</td></tr>
@@ -3254,15 +3698,16 @@ function suratHTML(t, label){
     <tr><td>&nbsp;&nbsp;&nbsp;NIP</td><td>: ${esc(PROFILE.principal_nip||DOTS)}</td></tr>
     <tr><td colspan="2">&nbsp;&nbsp;&nbsp;selanjutnya disebut <b>PIHAK PERTAMA</b>;</td></tr>
     <tr><td>2. Nama</td><td>: ${penyedia}</td></tr>
-    <tr><td>&nbsp;&nbsp;&nbsp;Jabatan</td><td>: Penyedia barang/jasa</td></tr>
-    <tr><td>&nbsp;&nbsp;&nbsp;Alamat</td><td>: ……………………………………………………</td></tr>
+    <tr><td>&nbsp;&nbsp;&nbsp;Jabatan</td><td>: ${esc(r.jabatan_penerima||"Penyedia barang/jasa")}</td></tr>
+    <tr><td>&nbsp;&nbsp;&nbsp;Alamat</td><td>: ${esc(r.alamat_penerima||"……………………………………………………")}</td></tr>
     <tr><td colspan="2">&nbsp;&nbsp;&nbsp;selanjutnya disebut <b>PIHAK KEDUA</b>.</td></tr></table>
     <p>PIHAK PERTAMA memberikan perintah kerja kepada PIHAK KEDUA dan PIHAK KEDUA menerima perintah kerja tersebut dengan ketentuan sebagai berikut:</p>
     <h3 class="pasal">Pasal 1 — Lingkup Pekerjaan</h3>
     <p>PIHAK KEDUA melaksanakan pengadaan barang/jasa untuk keperluan ${sekolah} sebagaimana rincian berikut:</p>
     ${tabelBarang(t)}
     <h3 class="pasal">Pasal 2 — Nilai Pekerjaan</h3>
-    <p>Nilai pekerjaan adalah sebesar <b>${rp(t.amount)}</b> (<i>${terbilangCap(t.amount)} Rupiah</i>), dibebankan pada Dana ${esc(PROFILE.fund_source)} Tahun Anggaran ${ctx.tahun}, Kode Rekening ${esc(t.code||"-")}. Nilai tersebut sudah memperhitungkan pajak yang wajib dipungut/disetor sesuai ketentuan yang berlaku.</p>
+    <p>Nilai pekerjaan adalah sebesar <b>${rp(t.amount)}</b> (<i>${terbilangCap(t.amount)} Rupiah</i>), dibebankan pada Dana ${esc(PROFILE.fund_source)} Tahun Anggaran ${ctx.tahun}, Kode Rekening ${esc(t.code||"-")}.</p>
+    <p>Pungutan tercatat: PPn ${numOrNull(r.ppn)?rp(r.ppn):"Rp …………………………"}; PPh${r.pph_jenis?" ("+esc(r.pph_jenis)+")":""} ${numOrNull(r.pph)?rp(r.pph):"Rp …………………………"}; diterima PIHAK KEDUA setelah pungutan ${(numOrNull(r.ppn)||numOrNull(r.pph))?rp(t.amount-(numOrNull(r.ppn)||0)-(numOrNull(r.pph)||0)):"Rp …………………………"}. Pungutan bagian dari nilai pekerjaan, bukan tambahan di luar nilai pekerjaan; tarif tidak dihitung aplikasi.</p>
     <h3 class="pasal">Pasal 3 — Waktu Pelaksanaan</h3>
     <p>Pekerjaan dilaksanakan sejak SPK ini ditandatangani dan harus selesai serta diserahkan di ${sekolah} paling lambat tanggal ${batasSerah} dalam keadaan baik dan lengkap.</p>
     <h3 class="pasal">Pasal 4 — Cara Pembayaran</h3>
@@ -3273,8 +3718,8 @@ function suratHTML(t, label){
     <li>Apabila PIHAK KEDUA terlambat menyelesaikan pekerjaan karena kesalahan atau kelalaiannya, PIHAK KEDUA dikenakan denda sebesar 1/1000 (satu per seribu) dari nilai pekerjaan untuk setiap hari keterlambatan, paling banyak 5% (lima persen) dari nilai pekerjaan.</li>
     <li>Keadaan memaksa (force majeure) yang dibuktikan secara sah membebaskan para pihak dari sanksi keterlambatan selama keadaan tersebut berlangsung.</li></ol>
     <h3 class="pasal">Pasal 6 — Penutup</h3>
-    <p>Demikian Surat Perintah Kerja ini dibuat dan ditandatangani oleh kedua belah pihak untuk dilaksanakan dengan penuh tanggung jawab.</p>
-    <div class="sign">${signPenyedia(t, ctx, "PIHAK KEDUA, Penyedia", true)}${signKepsek(ctx, "PIHAK PERTAMA, Kepala Sekolah")}</div>`;
+    <p>Demikian Surat Perintah Kerja ini dibuat dan ditandatangani oleh kedua belah pihak untuk dilaksanakan dengan penuh tanggung jawab. ${ctx.meteraiSpk?"SPK ini surat perjanjian sehingga ditandatangani di atas meterai Rp10.000 oleh PIHAK KEDUA.":"SPK ini ditandatangani tanpa meterai sesuai pilihan pada bukti transaksi."}</p>
+    <div class="sign">${signPenyedia(t, ctx, "PIHAK KEDUA, Penyedia", ctx.meteraiSpk)}${signKepsek(ctx, "PIHAK PERTAMA, Kepala Sekolah")}</div>`;
   } else if(label==="B.A. Pemeriksaan dan Penerimaan Barang"){
     const hp = hasilPeriksa(t);
     body = kop()+`
@@ -3304,11 +3749,13 @@ function suratHTML(t, label){
     <h3>BERITA ACARA SERAH TERIMA BARANG/JASA</h3>
     <div class="meta" style="text-align:center">Nomor: ${esc(ctx.docNo)}</div>
     ${warnKelengkapan([!ctx.iso&&"tanggal serah terima",
-      !hp.lengkap&&"hasil pemeriksaan belum lengkap"])}
+      !r.alamat_penerima&&"alamat penyedia",
+      !hp.lengkap&&!r.kesimpulan_serah&&"hasil pemeriksaan/kesimpulan serah terima belum lengkap"])}
     <p>Pada hari ini ${ctx.hari} tanggal ${ctx.tanggalTerbilang} (${ctx.tanggalPanjang}), bertempat di ${sekolah}, kami yang bertanda tangan di bawah ini:</p>
     <table class="doc-meta">
     <tr><td>1. Nama</td><td>: ${penyedia}</td></tr>
-    <tr><td>&nbsp;&nbsp;&nbsp;Jabatan</td><td>: Penyedia barang/jasa</td></tr>
+    <tr><td>&nbsp;&nbsp;&nbsp;Jabatan</td><td>: ${esc(r.jabatan_penerima||"Penyedia barang/jasa")}</td></tr>
+    <tr><td>&nbsp;&nbsp;&nbsp;Alamat</td><td>: ${esc(r.alamat_penerima||"……………………………………………………")}</td></tr>
     <tr><td colspan="2">&nbsp;&nbsp;&nbsp;selanjutnya disebut <b>PIHAK PERTAMA</b> (yang menyerahkan);</td></tr>
     <tr><td>2. Nama</td><td>: ${esc(PROFILE.principal_name||DOTS)}</td></tr>
     <tr><td>&nbsp;&nbsp;&nbsp;Jabatan</td><td>: Kepala ${sekolah} (NIP. ${esc(PROFILE.principal_nip||DOTS)})</td></tr>
@@ -3318,9 +3765,13 @@ function suratHTML(t, label){
     <p>PIHAK PERTAMA menyerahkan kepada PIHAK KEDUA barang/jasa sebagaimana rincian berikut:</p>
     ${tabelBarang(t)}${terbilangLine(t)}
     <h3 class="pasal">Pasal 2</h3>
-    <p>${hp.lengkap && hp.positif
-      ? "PIHAK KEDUA menerima barang/jasa tersebut dalam keadaan <b>baik, lengkap, dan sesuai pesanan</b> berdasarkan hasil pemeriksaan yang tercatat."
-      : "Kondisi penerimaan diisi berdasarkan hasil pemeriksaan nyata: ……………………………………………………"} Sejak Berita Acara ini ditandatangani, barang menjadi tanggung jawab PIHAK KEDUA untuk dirawat dan dipergunakan sesuai peruntukannya serta dicatat dalam inventaris/pembukuan sekolah (No. Bukti BKU ${esc(t.voucher||"-")}).</p>
+    <p>${r.kesimpulan_serah
+      ? esc(r.kesimpulan_serah)
+      : hp.lengkap && hp.positif
+        ? "PIHAK KEDUA menerima barang/jasa tersebut dalam keadaan <b>baik, lengkap, dan sesuai pesanan</b> berdasarkan hasil pemeriksaan yang tercatat."
+        : hp.lengkap
+          ? "Hasil pemeriksaan yang tercatat menunjukkan aspek tidak sesuai/kurang/tidak lengkap, sehingga penerimaan <b>belum dinyatakan baik dan lengkap</b>; PIHAK PERTAMA wajib melengkapi/mengganti sesuai pesanan."
+          : "Kondisi penerimaan diisi berdasarkan hasil pemeriksaan nyata: ……………………………………………………"} Sejak Berita Acara ini ditandatangani, barang menjadi tanggung jawab PIHAK KEDUA untuk dirawat dan dipergunakan sesuai peruntukannya serta dicatat dalam inventaris/pembukuan sekolah (No. Bukti BKU ${esc(t.voucher||"-")}).</p>
     <h3 class="pasal">Pasal 3</h3>
     <p>Demikian Berita Acara Serah Terima ini dibuat dengan sebenarnya sebagai bukti pelaksanaan serah terima barang/jasa yang dibiayai Dana ${esc(PROFILE.fund_source)} Tahun Anggaran ${ctx.tahun}, untuk dipergunakan sebagaimana mestinya.</p>
     <div class="sign">${signPenyedia(t, ctx, "PIHAK PERTAMA, Yang Menyerahkan")}${signKepsek(ctx, "PIHAK KEDUA, Yang Menerima")}</div>`;
@@ -3348,7 +3799,7 @@ function suratHTML(t, label){
     <div><div>${kota}, ${ctx.tanggalPanjang}</div><div>Panitia/Pejabat Pemeriksa,</div><div class="stamp-note">(tanda tangan)</div><div class="sign-name">${esc(r.pemeriksa||DOTS)}</div><div>Ketua Panitia/Pejabat Pemeriksa</div></div>
     ${signKepsek(ctx, "Mengetahui, Kepala Sekolah")}</div>`;
   }
-  return `<div class="formal">${body}</div>`;
+  return `<div class="formal${(label==="Surat Perintah Kerja (SPK)"||label==="Berita Acara Serah Terima")?" padat-doc":""}">${body}</div>`;
 }
 function showSurat(idx, label){
   const t = TX[idx];
@@ -3576,6 +4027,7 @@ function unduhBkuXlsx(){
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
 }
 function openReport(kind){
+  curReportKind = kind;
   const slot = document.getElementById("report-slot");
   slot.innerHTML = kind.startsWith("per_tx") ? buildReport(kind)
     : `<div class="report-paper">${buildReport(kind)}<p class="no-print" style="margin-top:16px"><button class="btn" onclick="window.print()">Cetak Laporan</button></p></div>`;
@@ -3592,6 +4044,7 @@ window.__r20 = {buildXlsxBytes, bkuExportRows, normalizeTxList,
   normalizeRkas, validasiCadanganBos, parseRkasRows, belanjaJenis,
   subprogramOf, taxClass, isTax, isHonor, isModal, isBunga, pungutanOf,
   hasilPeriksa, itemsOf};
+window.__r21 = {normalizeR21, r21Data, opnameCalc, opnameKey, kopBud};
 loadState();
 renderAll();
 </script>
