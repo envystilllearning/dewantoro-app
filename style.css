@@ -21,7 +21,7 @@ a{color:var(--pulpen)}
 .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
 .note{color:#3D4A73;font-size:.94rem}
 .lead{font-size:1.13rem;line-height:1.55}
-h1,h2.sec,.disp{font-family:var(--disp);text-transform:uppercase;letter-spacing:.01em;line-height:.98;font-weight:700}
+h1,h2.sec,.view h2.judul-view,.disp{font-family:var(--disp);text-transform:uppercase;letter-spacing:.01em;line-height:.98;font-weight:700}
 h2.sec{font-size:clamp(2.1rem,4.2vw,3.4rem);margin:.1em 0 .45em;color:var(--tinta)}
 h3{line-height:1.25}
 .eyebrow{font-family:var(--mono);font-size:.8rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--pulpen);margin:0 0 10px}
@@ -296,7 +296,7 @@ body.app{background:var(--pucat)}
  color:var(--pulpen);margin:0;padding:16px 2px 0}
 .view{background:repeating-linear-gradient(180deg,var(--kertas) 0 31px,var(--garis) 31px 32px);
  border:2px solid var(--tinta);box-shadow:7px 7px 0 rgba(22,38,92,.25);padding:28px;margin-top:-2px;min-width:0}
-.view h1{font-size:clamp(2.2rem,4.4vw,3.4rem);color:var(--tinta);margin:0 0 8px}
+.view h1,.view h2.judul-view{font-size:clamp(2.2rem,4.4vw,3.4rem);color:var(--tinta);margin:0 0 8px}
 .view .lead{max-width:66ch}
 .panel{background:var(--kertas);border:2px solid var(--tinta);padding:22px;margin:20px 0;min-width:0}
 .panel h2{font-family:var(--disp);text-transform:uppercase;font-size:1.7rem;color:var(--tinta);margin:0 0 12px}
@@ -434,7 +434,7 @@ body .ts-gate-panel{max-height:calc(100dvh - 112px);overflow:auto}
  body[data-print="bku"] #panel-bku,body[data-print="spj"] #panel-spj,body[data-print="bukti"] #panel-bukti,body[data-print="sertifikat"] #data-lisensi{display:block!important}
  body[data-print="sertifikat"] #data-lisensi>*{display:none!important}
  body[data-print="sertifikat"] #sertifikat-lisensi{display:block!important}
- body[data-print] .main>section>h1,body[data-print] .main>section>.lead{display:none!important}
+ body[data-print] .main>section>h1,body[data-print] .main>section>h2.judul-view,body[data-print] .main>section>.lead{display:none!important}
 }
 .alur>*,.tab-isi>*,.dua-halaman>*,.beranda-map>*,.harga-grid>*,.arsip>*,.coba-labels>*{min-width:0}
 .lembar{max-width:min(920px,100%)}
@@ -1068,7 +1068,7 @@ button,a.btn,input,select,summary{min-height:44px}
  .app-head .head-right{order:5;flex-basis:100%;text-align:left;margin-left:0}
  .main{width:100%;max-width:none;margin:0;padding:0 10px calc(28px + env(safe-area-inset-bottom));min-width:0}
  .view{width:100%;max-width:100%;min-width:0;padding:18px 14px;box-shadow:4px 4px 0 rgba(22,38,92,.22)}
- .view h1{font-size:clamp(2rem,9vw,3rem);overflow-wrap:anywhere}
+ .view h1,.view h2.judul-view{font-size:clamp(2rem,9vw,3rem);overflow-wrap:anywhere}
  .panel{max-width:100%;min-width:0}
  #menu{display:flex!important;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:4px;position:fixed;left:0;top:0;bottom:0;width:min(348px,92vw);height:100dvh;z-index:220;background:var(--kertas);border-right:3px solid var(--tinta);padding:14px 12px calc(18px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;transform:translateX(-105%);transition:transform .18s ease;visibility:hidden}
  body.drawer-terbuka #menu{transform:none;visibility:visible;box-shadow:12px 0 0 rgba(16,28,70,.25)}
@@ -1115,7 +1115,7 @@ button,a.btn,input,select,summary{min-height:44px}
  .app-head .head-right{order:5;flex-basis:100%;text-align:left;margin-left:0}
  .main{width:100%;max-width:none;margin:0;padding:0 10px calc(30px + env(safe-area-inset-bottom));min-width:0}
  .view{width:100%;max-width:100%;min-width:0;padding:16px 12px;box-shadow:4px 4px 0 rgba(22,38,92,.22)}
- .view h1{font-size:clamp(2rem,9vw,3rem);overflow-wrap:anywhere}
+ .view h1,.view h2.judul-view{font-size:clamp(2rem,9vw,3rem);overflow-wrap:anywhere}
  .panel{max-width:100%;min-width:0}
  #menu{display:flex!important;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:5px;position:fixed;left:0;top:0;bottom:0;width:min(360px,92vw);height:100dvh;z-index:260;background:var(--kertas);border-right:3px solid var(--tinta);padding:14px 14px calc(20px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;transform:translateX(-105%);transition:transform .18s ease;visibility:hidden}
  body.drawer-terbuka #menu{transform:none;visibility:visible;box-shadow:12px 0 0 rgba(16,28,70,.25)}

@@ -74,7 +74,7 @@
      ringkasan:'Transaksi Dana BOS dicatat atau diimpor dari BKU ARKAS satu kali. BKU, buku pembantu, dan laporan periode tersusun dari transaksi yang sama, tanpa diketik ulang.',
      kerja:'Pekerjaan: bendahara memeriksa profil sekolah dan saldo awal, mencatat transaksi atau mengimpor BKU ARKAS, lalu mencetak laporan per bulan, triwulan/tahap, semester, atau tahunan.',
      hasil:'Dokumen: BKU CSV/XLSX, Buku Pembantu Kas/Bank/Pajak, SPTJM, K7/K7A/K7B/K7C/K8, rekapitulasi dan rincian belanja, RKAS dari pagu yang diisi/diimpor, bukti persiapan/pembandingan/negosiasi, surat tugas/SPPD, dokumen per transaksi, opname kas K7B/K7C, rekap BMD, dan lembar pengesahan internal berlabel jujur siap cetak Legal.',
-     contoh:'contoh-dokumen.html#contoh-bku',
+     contoh:'https://dewantoro.vvpp.cc/contoh-dokumen.html#contoh-bku',
      items:[it('bos-dashboard','Dashboard'),it('bos-profil','Profil Sekolah'),
        it('bos-transaksi','Transaksi'),it('bos-impor-arkas','Import ARKAS'),
        it('bos-laporan','Report / Laporan')]},
@@ -131,7 +131,7 @@
      ringkasan:'Kumpulkan bukti sambil jalan, jangan menunggu tenggat visitasi. Periksa bukti yang bisa ditarik dari Dana BOS, Kepala Sekolah, Perangkat Pembelajaran, Waka Kurikulum, dan Sarpras, atau catat bukti lain sendiri.',
      kerja:'Pekerjaan: memeriksa calon bukti dari lima tool itu sebelum dimasukkan, mencatat bukti lain (nama, tanggal, penanggung jawab, tempat simpan), dan melengkapi tanggal bukti yang belum ada.',
      hasil:'Dokumen: indeks bukti cetak F4 dengan asal, tanggal, penanggung jawab, dan tempat simpan. Bukti dari tool lain belum dipanen otomatis; catat sendiri di Indeks Bukti. Hasil akreditasi keputusan asesor.',
-     contoh:'contoh-dokumen.html#contoh-bukti',
+     contoh:'https://dewantoro.vvpp.cc/contoh-dokumen.html#contoh-bukti',
      items:[it('indeks-periksa-alat','Periksa bukti dari alat'),it('indeks-daftar-bukti','Daftar bukti'),
        it('indeks-catat-bukti','Catat bukti lain')]},
     {id:'pemetaan-bukti',nama:'Pemetaan Bukti ke 14 Butir',pemilik:'akreditasi',jenis:'akreditasi',kunciData:['akreditasi.v1.data'],
@@ -199,7 +199,7 @@
       var sub=itm.sub?'<ul>'+itm.sub.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'';
       return '<li>'+esc(itm.nama)+sub+'</li>';
     }).join('');
-    var beli=terbuka?'':'<p><a class="btn secondary small" href="harga.html?paket='+tool.pemilik+'#beli">Beli</a></p>';
+    var beli=terbuka?'':'<p><a class="btn secondary small" href="https://dewantoro.vvpp.cc/harga.html?paket='+tool.pemilik+'#beli">Beli</a></p>';
     var cerita='<p class="tool-cerita">'+esc(tool.ringkasan)+'</p><p class="tool-cerita">'+esc(tool.kerja)+'</p><p class="tool-cerita"><b>'+esc(tool.hasil)+'</b></p>';
     return '<details class="tool'+(terbuka?'':' terkunci')+'"'+(terbuka?' open':'')+'><summary><span>'+esc(tool.nama)+'</span><b>'+esc(status)+'</b></summary>'+cerita+'<ul>'+items+'</ul>'+beli+'</details>';
   }
@@ -214,7 +214,7 @@
       var termasuk=p.warisan?'<p class="termasuk-paket"><a href="#'+prefix+'-panel-'+p.warisan+'" data-paket-goto="'+p.warisan+'">Termasuk '+PAKET.filter(function(x){return x.id===p.warisan;})[0].nama+'</a></p>':'';
       return '<section class="paket-panel" role="tabpanel" id="'+prefix+'-panel-'+p.id+'" aria-labelledby="'+prefix+'-tab-'+p.id+'" data-paket-panel="'+p.id+'"'+(i===0?'':' hidden')+'>'
         +'<header class="paket-kepala"><div><h3>'+p.nama+'</h3><p>'+p.siapa+'</p></div>'
-        +'<div class="paket-beli"><b>'+p.harga+'</b><a class="btn biru" href="harga.html?paket='+p.id+'#beli" aria-label="Pilih '+p.nama+'">Pilih</a></div></header>'
+        +'<div class="paket-beli"><b>'+p.harga+'</b><a class="btn biru" href="https://dewantoro.vvpp.cc/harga.html?paket='+p.id+'#beli" aria-label="Pilih '+p.nama+'">Pilih</a></div></header>'
         +'<div class="tool-list">'+termasuk+tools.map(function(t){return toolHtml(t,p.id);}).join('')+'</div>'
         +'<div class="paket-layanan"><h4>Layanan yang termasuk</h4><ul>'+p.layanan.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>'
         +'<p><b>Tidak termasuk dalam paket ini:</b> '+p.tidak+'</p></div></section>';

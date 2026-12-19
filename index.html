@@ -2,17 +2,19 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
 <title>DewantoroLABS: perangkat, absensi, wali kelas, tabungan, TU, Dana BOS, sarpras, akreditasi</title>
-<link rel="stylesheet" href="style.css?v=20261219-r21b">
+<link rel="stylesheet" href="style.css?v=20261219-r21c">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16265C">
 </head>
 <body class="app terkunci">
 <a class="skip-link" href="#isi-utama">Lewati ke isi utama</a>
-<div id="lock" class="lock"><div class="lock-card"><span class="tab-label stabilo">Aktivasi</span><h1>Aktifkan aplikasi</h1><p id="lock-msg">Aplikasi belum aktif. Sesudah membayar, salin ID instalasi di bawah dan kirim kepada penjual. Tempel kode aktivasi dari penjual, lalu tekan <strong>Aktifkan aplikasi</strong>.</p><p class="note">Sudah pernah beli? Kode Paket Guru, Paket Sekolah, atau Paket Akreditasi yang lama tetap berlaku, asal perangkat dan browsernya sama. Isi paket tersusun sebagai folder: paket membungkus tool, lalu item ada di dalam tool. Paket Guru membuka Perangkat Pembelajaran, Absensi Guru dan Siswa, Wali Kelas, dan Tabungan. Paket Sekolah menambah Administrasi TU, Laporan Dana BOS, Kepala Sekolah, Waka Kurikulum, Perpustakaan, Laboratorium, dan Sarpras yang sudah bisa dibuka. Paket Akreditasi menambah delapan tool akreditasi: Kesiapan Akreditasi, Indeks Bukti, Pemetaan Bukti ke 14 Butir, Penyusun DKA, Dokumen Utama dan Iklim, Persiapan Visitasi, Ekspor Paket Akreditasi, serta SPMI dan Tindak Lanjut. Data dan perangkat ada di semua paket.</p><div id="gate-lock-slot"></div><p class="next-cta"><a class="btn" href="harga.html#beli">Beli</a><a class="btn secondary" href="https://wa.me/6287787255806?text=Halo%2C%20saya%20pembeli%20DewantoroLABS%20butuh%20bantuan%20aktivasi.">Bantuan aktivasi pembeli lewat WhatsApp</a><a class="btn secondary" href="bantuan.html#aktivasi">Cara aktivasi</a></p><p class="note">Belum membeli paket? Buka halaman Harga dan isi formulir pembelian. Tombol bantuan aktivasi hanya untuk pembeli yang sudah membayar.</p></div></div>
+<div id="lock" class="lock"><div class="lock-card"><span class="tab-label stabilo">Aktivasi</span><h1>Aktifkan aplikasi</h1><p id="lock-msg">Aplikasi belum aktif. Sesudah membayar, salin ID instalasi di bawah dan kirim kepada penjual. Tempel kode aktivasi dari penjual, lalu tekan <strong>Aktifkan aplikasi</strong>.</p><p class="note">Sudah pernah beli? Kode Paket Guru, Paket Sekolah, atau Paket Akreditasi yang lama tetap berlaku, asal perangkat dan browsernya sama. Isi paket tersusun sebagai folder: paket membungkus tool, lalu item ada di dalam tool. Paket Guru membuka Perangkat Pembelajaran, Absensi Guru dan Siswa, Wali Kelas, dan Tabungan. Paket Sekolah menambah Administrasi TU, Laporan Dana BOS, Kepala Sekolah, Waka Kurikulum, Perpustakaan, Laboratorium, dan Sarpras yang sudah bisa dibuka. Paket Akreditasi menambah delapan tool akreditasi: Kesiapan Akreditasi, Indeks Bukti, Pemetaan Bukti ke 14 Butir, Penyusun DKA, Dokumen Utama dan Iklim, Persiapan Visitasi, Ekspor Paket Akreditasi, serta SPMI dan Tindak Lanjut. Data dan perangkat ada di semua paket.</p><div id="gate-lock-slot"></div><p class="next-cta"><a class="btn" href="https://dewantoro.vvpp.cc/harga.html#beli">Beli</a><a class="btn secondary" href="https://wa.me/6287787255806?text=Halo%2C%20saya%20pembeli%20DewantoroLABS%20butuh%20bantuan%20aktivasi.">Bantuan aktivasi pembeli lewat WhatsApp</a><a class="btn secondary" href="https://dewantoro.vvpp.cc/bantuan.html#aktivasi">Cara aktivasi</a></p><p class="note">Belum membeli paket? Buka halaman Harga dan isi formulir pembelian. Tombol bantuan aktivasi hanya untuk pembeli yang sudah membayar.</p></div></div>
 <div class="app-shell" id="shell" inert>
 <header class="app-head">
 <a class="brand" href="https://dewantoro.vvpp.cc/index.html" aria-label="DewantoroLABS, ke halaman depan">Dewantoro<span>LABS</span></a>
@@ -43,17 +45,17 @@
 </div></div>
 </section>
 <section class="view view-tool" id="view-tool" hidden>
-<h1 id="tool-judul">Tool</h1>
+<h2 class="judul-view" id="tool-judul">Tool</h2>
 <p class="lead" id="tool-lead"></p>
 <div class="panel panel-tool" id="panel-tool"><iframe id="bingkai-tool" title="Tool DewantoroLABS"></iframe></div>
 </section>
 <section class="view view-akreditasi" id="view-akreditasi" hidden>
-<h1 id="akr-judul">Akreditasi</h1>
+<h2 class="judul-view" id="akr-judul">Akreditasi</h2>
 <p class="lead" id="akr-lead"></p>
 <div id="akreditasi-isi"></div>
 </section>
 <section class="view" id="view-data" hidden>
-<h1>Data dan perangkat</h1>
+<h2 class="judul-view">Data dan perangkat</h2>
 <p class="lead">Bagian pendukung, bukan pekerjaan utama. Salinan cadangan menjaga pekerjaan yang sudah selesai tidak hilang saat ganti perangkat atau browser.</p>
 <nav class="chips" data-spy aria-label="Bagian Data dan perangkat">
 <a href="#data-backup">Salinan cadangan dan pulihkan</a><a href="#data-sekolah">Kop sekolah</a><a href="#data-simpan">Pasang di layar utama</a><a href="#data-lisensi">Lisensi dan aktivasi</a><a href="#data-batas">Batas aplikasi</a>
@@ -124,7 +126,7 @@
 <div id="invoice-lisensi"></div>
 <p class="no-print"><button class="btn secondary" id="invoice-print" type="button">Cetak invoice dan kwitansi saya</button></p>
 <div id="sertifikat-lisensi"></div><p class="no-print"><button class="btn secondary" id="sertifikat-print" type="button">Cetak sertifikat lisensi saya</button></p>
-<p class="next-cta"><a class="btn" id="btn-upgrade-data" href="harga.html#beli">Naik paket</a><a class="btn secondary" href="https://wa.me/6287787255806?text=Halo%2C%20saya%20pembeli%20DewantoroLABS%20butuh%20bantuan%20aktivasi.">Bantuan aktivasi pembeli lewat WhatsApp</a></p>
+<p class="next-cta"><a class="btn" id="btn-upgrade-data" href="https://dewantoro.vvpp.cc/harga.html#beli">Naik paket</a><a class="btn secondary" href="https://wa.me/6287787255806?text=Halo%2C%20saya%20pembeli%20DewantoroLABS%20butuh%20bantuan%20aktivasi.">Bantuan aktivasi pembeli lewat WhatsApp</a></p>
 </div>
 
 <div class="panel" id="data-error">
@@ -162,11 +164,11 @@
 <p id="terkunci-kerja"></p>
 <p id="terkunci-hasil"></p>
 <p id="terkunci-harga" class="terkunci-harga"></p>
-<p class="note">Menu ini tidak bisa dibuka, diisi, diimpor, diekspor, atau dicetak pada paket Anda sekarang. Anda dapat memeriksa contoh dokumennya: <a id="terkunci-contoh" href="contoh-dokumen.html">Contoh dokumen</a>. Data Anda tidak ditampilkan di contoh.</p>
+<p class="note">Menu ini tidak bisa dibuka, diisi, diimpor, diekspor, atau dicetak pada paket Anda sekarang. Anda dapat memeriksa contoh dokumennya: <a id="terkunci-contoh" href="https://dewantoro.vvpp.cc/contoh-dokumen.html">Contoh dokumen</a>. Data Anda tidak ditampilkan di contoh.</p>
 <div class="field"><label for="terkunci-qual">Sumber dana untuk naik paket</label>
 <select id="terkunci-qual"><option value="">Pilih dulu</option><option value="komite">Komite / orang tua</option><option value="yayasan">Yayasan</option><option value="pribadi">Pribadi</option><option value="bosp">Dana BOSP</option></select></div>
 <p class="note" id="terkunci-msg" role="status" aria-live="polite">Pilih sumber dana: komite, yayasan, atau pribadi.</p>
-<p class="next-cta"><a class="btn" id="terkunci-wa" href="#" aria-disabled="true">Naik paket lewat WhatsApp</a><a class="btn secondary" id="terkunci-form" href="harga.html#beli">Isi formulir pembelian</a></p>
+<p class="next-cta"><a class="btn" id="terkunci-wa" href="#" aria-disabled="true">Naik paket lewat WhatsApp</a><a class="btn secondary" id="terkunci-form" href="https://dewantoro.vvpp.cc/harga.html#beli">Isi formulir pembelian</a></p>
 <p class="note">Garansi dan update 12 bulan, refund 14 hari sesuai syarat, dukungan dan update 12 bulan pertama, aktivasi yang sudah dibeli tetap berlaku.</p>
 </section>
 <div class="dialog-latar" id="dialog-latar" hidden></div>
@@ -177,9 +179,9 @@
 <p class="next-cta"><button class="btn secondary" type="button" id="dialog-batal">Batal</button><button class="btn" type="button" id="dialog-ya">Lanjut</button></p>
 </section>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="registry-tool.js?v=20261219-r21b"></script>
-<script src="nav.js?v=20261219-r21b"></script>
-<script src="gate-aktivasi.js?v=20261219-r21b"></script>
-<script src="app.js?v=20261219-r21b"></script>
+<script src="registry-tool.js?v=20261219-r21c"></script>
+<script src="nav.js?v=20261219-r21c"></script>
+<script src="gate-aktivasi.js?v=20261219-r21c"></script>
+<script src="app.js?v=20261219-r21c"></script>
 </body>
 </html>

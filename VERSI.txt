@@ -1,11 +1,11 @@
-DewantoroLABS 2026.12.19-r21b (web)
+DewantoroLABS 2026.12.19-r21c (web)
 Beranda: index.html (Contoh, tab Paket Guru 4 tool / Paket Sekolah total 11 tool / Paket Akreditasi total 19 tool)
 Cara kerja: cara-kerja.html
 Harga: harga.html (tab paket, ringkasan kepsek/komite/yayasan, formulir pilihan sumber dana)
 Contoh dokumen: contoh-dokumen.html (BKU, laporan periode dan BKP, rekap absensi, bukti akreditasi, invoice, sertifikat lisensi)
 Panduan mulai: panduan-mulai.html
 Aktivasi dan bantuan: bantuan.html
-Aplikasi web: app.html (terkunci sampai aktivasi; registry 19 tool + Data dan perangkat; 11 tool utama utuh di iframe, 8 tool akreditasi aktif satu data bersama; di telepon Menu membuka drawer kiri)
+Aplikasi web: https://app.dewantoro.vvpp.cc/ (terkunci sampai aktivasi; registry 19 tool + Data dan perangkat; 11 tool utama utuh di iframe, 8 tool akreditasi aktif satu data bersama; di telepon Menu membuka drawer kiri)
 Panduan: PANDUAN-CUSTOMER.md
 Contoh bentuk data lama: contoh-transaksi.csv (bukan jalur impor aplikasi)
 Harga: Paket Guru Rp499.000, Paket Sekolah Rp999.000, Paket Akreditasi Rp1.499.000

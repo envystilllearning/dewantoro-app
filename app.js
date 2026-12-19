@@ -549,9 +549,9 @@ function bukaPanelTerkunci(kunci,pemicu){
   $('terkunci-kerja').textContent=tool.kerja;
   $('terkunci-hasil').textContent=tool.hasil;
   $('terkunci-harga').textContent='Menu ini terbuka pada '+tuj.nama+' '+tuj.hargaTeks+'. Naik paket dari '+asal.nama+' membayar selisih '+rpTeks(tuj.harga-asal.harga)+'. Harga selisih termasuk '+tuj.onboarding+', dukungan, garansi, dan update 12 bulan, refund 14 hari sesuai syarat.';
-  $('terkunci-contoh').href=tool.contoh||'contoh-dokumen.html';
+  $('terkunci-contoh').href=tool.contoh||'https://dewantoro.vvpp.cc/contoh-dokumen.html';
   $('terkunci-contoh').textContent='Contoh';
-  $('terkunci-form').href='harga.html?paket='+tujuan+'&asal='+paketAktif+'#beli';
+  $('terkunci-form').href='https://dewantoro.vvpp.cc/harga.html?paket='+tujuan+'&asal='+paketAktif+'#beli';
   $('terkunci-wa').textContent='Naik ke '+tuj.nama+' lewat WhatsApp';
   $('terkunci-qual').value='';perbaruiWaTerkunci();
   $('panel-terkunci-latar').hidden=false;$('panel-terkunci').hidden=false;
@@ -1504,7 +1504,7 @@ function bangunMenu(paket,boleh){
   $('menu').innerHTML='<div class="drawer-kepala"><span>Menu</span><button type="button" id="drawer-tutup">Tutup</button></div>'
     +'<button type="button" class="menu-hari-ini" data-view="beranda">Pekerjaan hari ini</button>'
     +'<div class="folder-pohon" aria-label="Paket, tool, dan item">'+pohon+'</div>'
-    +'<div class="menu-kaki"><a href="bantuan.html">Bantuan</a><span id="menu-status-paket">'+PAKET_INFO[paket].nama+' aktif</span><a id="btn-upgrade-header" href="harga.html#beli">Naik paket</a></div>';
+    +'<div class="menu-kaki"><a href="https://dewantoro.vvpp.cc/bantuan.html">Bantuan</a><span id="menu-status-paket">'+PAKET_INFO[paket].nama+' aktif</span><a id="btn-upgrade-header" href="https://dewantoro.vvpp.cc/harga.html#beli">Naik paket</a></div>';
   tandaiAktif(viewAktif,undefined,itemAktif||undefined);
 }
 function tandaiMenuTerkunci(paket,boleh){}
@@ -1517,7 +1517,7 @@ function kepalaAplikasi(s){
     const info=$('lisensi-info');
     if(info)info.textContent='Status: Aktif. '+(s.nama?('Lisensi: '+s.nama+'. '):'')+PAKET_INFO[paket].nama+'. '+(jatahTeks(s)?'Jatah: '+jatahTeks(s)+'. ':'')+(s.perangkatKe?'. Perangkat ini perangkat ke-'+s.perangkatKe:'')+'. ID instalasi: '+(window.ToolsSekolahGate?window.ToolsSekolahGate.instalasiId():'')+'. Menu di luar paket terlihat bertanda terkunci dan tidak bisa dibuka sebelum upgrade.';
     const tujuanBerikut=paket==='guru'?'sekolah':(paket==='sekolah'?'akreditasi':null);
-    const hrefUpgrade=tujuanBerikut?('harga.html?paket='+tujuanBerikut+'&asal='+paket+'#beli'):'harga.html#paket';
+    const hrefUpgrade=tujuanBerikut?('https://dewantoro.vvpp.cc/harga.html?paket='+tujuanBerikut+'&asal='+paket+'#beli'):'https://dewantoro.vvpp.cc/harga.html#paket';
     const labelUpgrade=tujuanBerikut?('Naik ke '+PAKET_INFO[tujuanBerikut].nama):'Harga';
     [['btn-upgrade-header'],['btn-upgrade-data']].forEach(([id])=>{
       const b=$(id);if(b){b.href=hrefUpgrade;b.textContent=labelUpgrade;}
@@ -1586,6 +1586,6 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
     }catch(_){}
     location.reload();
   });
-  navigator.serviceWorker.register('sw.js?v=20261219-r21b',{updateViaCache:'none'})
+  navigator.serviceWorker.register('sw.js?v=20261219-r21c',{updateViaCache:'none'})
     .then(reg=>reg.update()).catch(()=>{});
 }
