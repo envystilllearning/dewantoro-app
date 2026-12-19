@@ -1,5 +1,5 @@
 # DewantoroLABS: panduan pakai
-Versi 2026.12.18-r18 lokal. Web saja, tidak ada APK atau EXE. Harga pada panduan ini sama dengan harga pada halaman Harga, kartu paket, formulir pembelian, keterangan menu terkunci, contoh invoice, dan contoh sertifikat lisensi.
+Versi 2026.12.19-r19 lokal. Web saja, tidak ada APK atau EXE. Harga pada panduan ini sama dengan harga pada halaman Harga, kartu paket, formulir pembelian, keterangan menu terkunci, contoh invoice, dan contoh sertifikat lisensi.
 
 ## Harga dan paket
 | Paket | Harga | Layanan termasuk |
