@@ -26,7 +26,7 @@ th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#e8
 .total-sign .total-line{display:flex;justify-content:space-between;font-weight:bold;background:#f1f5f9;padding:6px}
 .sig{display:flex;justify-content:space-between;margin-top:10px;break-inside:avoid;page-break-inside:avoid}
 .sig div{width:42%;text-align:center}.sig .space{height:36px}.total td{font-weight:bold;background:#f1f5f9}}
-</style><style id="desain-sistem">:root{--aksen-alat:#166534}@media screen and (prefers-color-scheme:dark){:root{--aksen-alat:#7fc9a3}}
+</style><style id="r20-print">@media print{@page{size:215mm 330mm;margin:13mm}html,body{margin:0!important;padding:0!important}.app,main{margin:0!important;padding:0!important;max-width:none!important}.sheet,.land,.port{break-after:page}.sheet:last-child,.land:last-child,.port:last-child{break-after:auto}thead{display:table-header-group}tr{break-inside:avoid}.ttd,.sig,.keep{break-inside:avoid;page-break-inside:avoid}}</style><style id="desain-sistem">:root{--aksen-alat:#166534}@media screen and (prefers-color-scheme:dark){:root{--aksen-alat:#7fc9a3}}
 /* ===== Sistem visual Tools Sekolah: buku register =====
    Kertas hangat, tinta pekat, judul serif dokumen, aksen tinta stempel per alat.
    Hanya layar (@media screen). Cetak F4 tidak disentuh blok ini. */
@@ -140,10 +140,10 @@ a{color:var(--aksen)}
 <label>Saring kelas<select id="fKelas" onchange="render()"><option value="">Semua kelas</option></select></label>
 <div id="txs"></div></section>
 
-<section><h2>Rekap per Kelas &amp; Cetak</h2><div id="rekap"></div>
+<section><h2>Rekap per Kelas &amp; Cetak</h2><div id="bannerContoh"></div><div id="rekap"></div>
 <div class="grid"><label>Siswa untuk kartu/buku<select id="pSiswa"></select></label>
 <label>Kelas untuk rekap dan berita acara<select id="pKelas"></select></label></div>
-<button onclick="printKartu()">Cetak kartu/buku tabungan siswa (F4)</button>
+<button onclick="printKartu()">Cetak kartu/buku tabungan siswa terpilih (F4)</button><button onclick="printKartuKelas()">Cetak kartu semua siswa kelas terpilih (F4)</button>
 <button onclick="printRekap()">Cetak rekap kelas (F4 mendatar)</button>
 <button onclick="printRekapBulanan()">Cetak rekap bulanan antar-kelas (F4 mendatar)</button>
 <button onclick="printBA()">Cetak berita acara serah terima akhir tahun (F4)</button></section>
@@ -567,8 +567,8 @@ function save(){
 function msg(t,ok){$('msg').textContent=t;$('msg').className='msg '+(ok?'ok':'err');}
 var PF=[['sekolah','Nama sekolah'],['npsn','NPSN'],['alamat','Alamat'],['tahunAjaran','Tahun pelajaran'],['kepsek','Kepala sekolah'],['nipKepsek','NIP kepsek'],['bendahara','Bendahara tabungan'],['kota','Kota tanda tangan']];
 function renderProfile(){$('profileForm').innerHTML=PF.map(function(f){return '<label>'+f[1]+'<input id="pf_'+f[0]+'" value="'+esc(state.profile[f[0]])+'"></label>';}).join('');}
-window.saveProfile=function(){PF.forEach(function(f){state.profile[f[0]]=$('pf_'+f[0]).value.trim();});save();render();msg('Profil tersimpan.',true);};
-window.addStudent=function(){var nama=$('sNama').value.trim(),kelas=$('sKelas').value.trim();
+window.saveProfile=function(){tandaiAsli();PF.forEach(function(f){state.profile[f[0]]=$('pf_'+f[0]).value.trim();});save();render();msg('Profil tersimpan.',true);};
+window.addStudent=function(){tandaiAsli();var nama=$('sNama').value.trim(),kelas=$('sKelas').value.trim();
  if(!nama||!kelas)return msg('Nama dan kelas wajib diisi.',false);
  if($('sNis').value.trim()&&state.students.some(function(s){return s.nis===$('sNis').value.trim();}))return msg('NIS sudah terdaftar.',false);
  state.students.push({id:'S'+Date.now(),nis:$('sNis').value.trim(),nama:nama,kelas:kelas,wali:$('sWali').value.trim()});
@@ -612,11 +612,11 @@ window.importCsv=function(){
  if(f){Imp.bacaFile(f).then(function(sheets){if(!impSiswaSheets(sheets))msg('Judul kolom siswa tidak ditemukan (perlu nama + rombel/kelas).',false);})
    .catch(function(e){msg('File tidak bisa dibaca. Periksa file-nya, lalu coba lagi. Rincian: '+e.message,false);});}
  else if(!impSiswaSheets(Imp.bacaTeks($('csvText').value)))lama($('csvText').value);};
-window.addTx=function(){var tanggal=$('tTanggal').value,nominal=Number($('tNominal').value),v=validateTx(state,$('tSiswa').value,$('tJenis').value,nominal,tanggal);
+window.addTx=function(){tandaiAsli();var tanggal=$('tTanggal').value,nominal=Number($('tNominal').value),v=validateTx(state,$('tSiswa').value,$('tJenis').value,nominal,tanggal);
  if(!v.ok)return msg(v.error,false);
  state.txs.push({id:'T'+Date.now(),siswaId:$('tSiswa').value,tanggal:$('tTanggal').value,jenis:$('tJenis').value,nominal:nominal,ket:$('tKet').value.trim()});
  save();render();msg('Transaksi tersimpan. Saldo siswa kini '+rp(saldoSiswa(state.txs,$('tSiswa').value))+'.',true);};
-window.delTx=function(id){state.txs=state.txs.filter(function(t){return t.id!==id;});save();render();};
+window.delTx=function(id){tandaiAsli();state.txs=state.txs.filter(function(t){return t.id!==id;});save();render();};
 window.resetDemo=function(){if(confirm('Muat ulang data contoh? Semua data saat ini akan diganti dan tidak bisa dikembalikan.')){state=seed();save();renderProfile();render();}};
 window.exportJson=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));
  a.download='cadangan-tabungan-siswa.json';a.click();URL.revokeObjectURL(a.href);};
@@ -631,7 +631,10 @@ $('jsonFile').addEventListener('change',function(){var f=this.files[0];if(!f)ret
  r.readAsText(f);});
 function kelasList(){return Array.from(new Set(state.students.map(function(s){return s.kelas;}))).sort();}
 function studentName(id){var s=state.students.filter(function(x){return x.id===id;})[0];return s?s.nama+' ('+s.kelas+')':id;}
+window.tandaiAsli=function(){if(state.catatanContoh){delete state.catatanContoh;}};
+window.iniDataSaya=function(){tandaiAsli();save();render();};
 window.render=function(){var t=totals(state);
+ $('bannerContoh').innerHTML=state.catatanContoh?'<div class="contoh"><b>DATA CONTOH.</b> '+esc(state.catatanContoh)+' Cetakan ikut berlabel DATA CONTOH. <button onclick="iniDataSaya()">Ini data saya, hilangkan label contoh</button></div>':'';
  $('cards').innerHTML=[['Total saldo titipan',rp(t.saldo)],['Total setoran',rp(t.setor)],['Total penarikan',rp(t.tarik)],['Siswa / transaksi',t.siswa+' / '+t.tx]]
   .map(function(c){return '<div class="card">'+c[0]+'<b>'+c[1]+'</b></div>';}).join('');
  $('src').textContent=state.profile.sekolah+' · Tahun pelajaran '+state.profile.tahunAjaran;
@@ -654,26 +657,28 @@ window.render=function(){var t=totals(state);
  $('rekap').innerHTML='<table><tr><th>Kelas</th><th class="num">Siswa</th><th class="num">Setoran</th><th class="num">Penarikan</th><th class="num">Saldo</th></tr>'+
   rekapKelas(state).map(function(r){return '<tr><td>'+esc(r.kelas)+'</td><td class="num">'+r.siswa+'</td><td class="num">'+rp(r.setor)+'</td><td class="num">'+rp(r.tarik)+'</td><td class="num"><b>'+rp(r.saldo)+'</b></td></tr>';}).join('')+
   '<tr class="total"><td>Total sekolah</td><td class="num">'+t.siswa+'</td><td class="num">'+rp(t.setor)+'</td><td class="num">'+rp(t.tarik)+'</td><td class="num">'+rp(t.saldo)+'</td></tr></table>';};
-function kop(){var p=state.profile;return '<div class="kop"><h1>'+esc(p.sekolah)+'</h1><div>'+esc(p.alamat)+' · NPSN '+esc(p.npsn)+'</div></div>';}
+function kop(){var p=state.profile;return (state.catatanContoh?'<p style="text-align:center;font-weight:bold;border:1px solid #000;padding:2px">DATA CONTOH — ganti dengan data sekolah Anda</p>':'')+'<div class="kop"><h1>'+esc(p.sekolah)+'</h1><div>'+esc(p.alamat)+' · NPSN '+esc(p.npsn)+'</div></div>';}
 function sig(wali){var p=state.profile,d=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
  return '<div class="sig"><div>Mengetahui,<br>Kepala Sekolah<div class="space"></div><b><u>'+esc(p.kepsek)+'</u></b><br>NIP. '+esc(p.nipKepsek)+'</div>'+
  '<div>'+esc(p.kota)+', '+d+'<br>Wali Kelas<div class="space"></div><b><u>'+esc(wali||'……………………')+'</u></b></div></div>';}
 function doPrint(html,land){var a=$('printArea');a.className=land?'land':'';a.innerHTML='<div class="doc">'+html+'</div>';window.print();}
-window.printKartu=function(){var s=state.students.filter(function(x){return x.id===$('pSiswa').value;})[0];if(!s)return;
+function kartuHtml(s){
  var run=0,rows=state.txs.filter(function(t){return t.siswaId===s.id;}).sort(function(a,b){return a.tanggal.localeCompare(b.tanggal);}).map(function(t,i){
   run+=t.jenis==='setor'?t.nominal:-t.nominal;
   return '<tr><td>'+(i+1)+'</td><td>'+esc(t.tanggal)+'</td><td>'+esc(t.ket||t.jenis)+'</td><td class="num">'+(t.jenis==='setor'?fmt(t.nominal):'-')+'</td><td class="num">'+(t.jenis==='tarik'?fmt(t.nominal):'-')+'</td><td class="num">'+fmt(run)+'</td><td></td></tr>';}).join('');
- doPrint(kop()+'<h2>BUKU TABUNGAN SISWA</h2><p>Nama Siswa: <b>'+esc(s.nama)+'</b><br>NIS: '+esc(s.nis)+'<br>Kelas: '+esc(s.kelas)+' · Wali kelas: '+esc(s.wali)+'<br>Tahun Pelajaran: '+esc(state.profile.tahunAjaran)+'</p>'+
+ return kop()+'<h2>BUKU TABUNGAN SISWA</h2><p>Nama Siswa: <b>'+esc(s.nama)+'</b><br>NIS: '+esc(s.nis)+'<br>Kelas: '+esc(s.kelas)+' · Wali kelas: '+esc(s.wali)+'<br>Tahun Pelajaran: '+esc(state.profile.tahunAjaran)+'</p>'+
  '<table><thead><tr><th>No</th><th>Tanggal</th><th>Uraian</th><th class="num">Setoran (Rp)</th><th class="num">Penarikan (Rp)</th><th class="num">Saldo (Rp)</th><th>Paraf</th></tr></thead><tbody>'+rows+
- '<tr class="total"><td colspan="5">Saldo akhir</td><td class="num">'+fmt(run)+'</td><td></td></tr></tbody></table>'+'<p style="font-size:8.5pt">Peringatan: tabungan ini sukarela dan merupakan titipan siswa, bukan pendapatan sekolah. Sebagian dinas pendidikan setempat melarang sekolah menghimpun atau mengelola tabungan siswa. Periksa aturan dinas setempat sebelum memakai alat ini. Pencatatan dianjurkan melalui bank, misalnya SimPel (Simpanan Pelajar), atas nama siswa. Bila isian masih DATA CONTOH, ganti dengan data sekolah Anda sebelum dipakai.</p>'+sig(s.wali),false);};
-window.printRekap=function(){var k=$('pKelas').value,rows=state.students.filter(function(s){return s.kelas===k;}),tot=0;
+ '<tr class="total"><td colspan="5">Saldo akhir</td><td class="num">'+fmt(run)+'</td><td></td></tr></tbody></table>'+'<p style="font-size:8.5pt">Peringatan: tabungan ini sukarela dan merupakan titipan siswa, bukan pendapatan sekolah. Sebagian dinas pendidikan setempat melarang sekolah menghimpun atau mengelola tabungan siswa. Periksa aturan dinas setempat sebelum memakai alat ini. Pencatatan dianjurkan melalui bank, misalnya SimPel (Simpanan Pelajar), atas nama siswa.</p>'+sig(s.wali);}
+window.printKartu=function(){var s=state.students.filter(function(x){return x.id===$('pSiswa').value;})[0];if(!s){$('printArea').innerHTML='';return alert('Belum ada siswa terpilih. Tambah siswa dulu, lalu cetak kartu tabungannya.');}doPrint(kartuHtml(s),false);};
+window.printKartuKelas=function(){var k=$('pKelas').value,rows=state.students.filter(function(s){return s.kelas===k;});if(!rows.length){$('printArea').innerHTML='';return alert('Belum ada siswa di kelas terpilih. Tambah siswa dulu, lalu cetak kartunya.');}doPrint(rows.map(function(s){return '<div class="sheet">'+kartuHtml(s)+'</div>';}).join(''),false);};
+window.printRekap=function(){var k=$('pKelas').value,rows=state.students.filter(function(s){return s.kelas===k;}),tot=0;if(!rows.length){$('printArea').innerHTML='';return alert('Belum ada siswa di kelas terpilih. Tambah siswa dulu, lalu cetak rekapnya.');}
  var body=rows.map(function(s,i){var b=saldoSiswa(state.txs,s.id);tot+=b;
   var st=state.txs.filter(function(t){return t.siswaId===s.id&&t.jenis==='setor';}).reduce(function(a,t){return a+t.nominal;},0);
   var tr=state.txs.filter(function(t){return t.siswaId===s.id&&t.jenis==='tarik';}).reduce(function(a,t){return a+t.nominal;},0);
   return '<tr><td>'+(i+1)+'</td><td>'+esc(s.nis)+'</td><td>'+esc(s.nama)+'</td><td class="num">'+fmt(st)+'</td><td class="num">'+fmt(tr)+'</td><td class="num">'+fmt(b)+'</td><td></td></tr>';}).join('');
  doPrint(kop()+'<h2>REKAP TABUNGAN SISWA KELAS '+esc(k)+'</h2><p>Tahun pelajaran '+esc(state.profile.tahunAjaran)+' · Bendahara tabungan: '+esc(state.profile.bendahara)+'</p>'+
  '<table><thead><tr><th>No</th><th>NIS</th><th>Nama siswa</th><th class="num">Total setoran (Rp)</th><th class="num">Total penarikan (Rp)</th><th class="num">Saldo (Rp)</th><th>Keterangan</th></tr></thead><tbody>'+body+
- '<tr class="total-sign"><td colspan="7"><div class="total-line">Total saldo kelas '+esc(k)+'<strong>'+fmt(tot)+'</strong></div>'+'<p style="font-size:8.5pt">Peringatan: tabungan ini sukarela dan merupakan titipan siswa, bukan pendapatan sekolah. Sebagian dinas pendidikan setempat melarang sekolah menghimpun atau mengelola tabungan siswa. Periksa aturan dinas setempat sebelum memakai alat ini. Pencatatan dianjurkan melalui bank, misalnya SimPel (Simpanan Pelajar), atas nama siswa. Bila isian masih DATA CONTOH, ganti dengan data sekolah Anda sebelum dipakai.</p>'+sig(rows[0]&&rows[0].wali)+'</td></tr></tbody></table>',true);};
+ '<tr class="total-sign"><td colspan="7"><div class="total-line">Total saldo kelas '+esc(k)+'<strong>'+fmt(tot)+'</strong></div>'+'<p style="font-size:8.5pt">Peringatan: tabungan ini sukarela dan merupakan titipan siswa, bukan pendapatan sekolah. Sebagian dinas pendidikan setempat melarang sekolah menghimpun atau mengelola tabungan siswa. Periksa aturan dinas setempat sebelum memakai alat ini. Pencatatan dianjurkan melalui bank, misalnya SimPel (Simpanan Pelajar), atas nama siswa.</p>'+sig(rows[0]&&rows[0].wali)+'</td></tr></tbody></table>',true);};
 window.printRekapBulanan=function(){
  var bulan=state.txs.map(function(t){return String(t.tanggal).slice(0,7)}).sort().pop()
   ||tglLokal().slice(0,7);
@@ -699,7 +704,7 @@ window.printRekapBulanan=function(){
    '</td><td class="num">'+penabung+'</td><td class="num">'+fmt(k.awal)+
    '</td><td class="num">'+fmt(k.setor)+'</td><td class="num">'+fmt(k.tarik)+
    '</td><td class="num">'+fmt(akhir)+'</td><td></td></tr>'}).join('');
- doPrint(kop()+'<h2>REKAP BULANAN TABUNGAN SISWA ANTAR-KELAS</h2>'+(state.catatanContoh?'<p><b>DATA CONTOH</b> — ganti dengan data sekolah Anda sebelum dipakai.</p>':'')+
+ doPrint(kop()+'<h2>REKAP BULANAN TABUNGAN SISWA ANTAR-KELAS</h2>'+
   '<p>Bulan: <b>'+esc(bulan)+'</b> (bulan terakhir ada transaksi tercatat) · Tahun pelajaran '+
   esc(state.profile.tahunAjaran)+'</p>'+
   '<table><thead><tr><th>No</th><th>Kelas</th><th>Jml Siswa</th><th>Penabung Bulan Ini</th><th>Saldo Awal (Rp)</th><th>Setoran (Rp)</th><th>Penarikan (Rp)</th><th>Saldo Akhir (Rp)</th><th>Paraf Wali</th></tr></thead><tbody>'+
@@ -712,9 +717,9 @@ window.printRekapBulanan=function(){
   'Selisih kas fisik vs catatan: ………………… (diisi tulis tangan saat pencocokan). '+
   'Uang tabungan adalah titipan siswa, bukan pendapatan sekolah; penarikan mengikuti persetujuan orang tua dan kebijakan sekolah/dinas setempat.</p>'+
   sig(''),true);};
-window.printBA=function(){var k=$('pKelas').value,r=rekapKelas(state).filter(function(x){return x.kelas===k;})[0];if(!r)return;
+window.printBA=function(){var k=$('pKelas').value,r=rekapKelas(state).filter(function(x){return x.kelas===k;})[0];if(!r){$('printArea').innerHTML='';return alert('Belum ada kelas/siswa untuk berita acara. Tambah siswa dan catatan tabungan dulu, lalu cetak berita acaranya.');}
  var wali=(state.students.filter(function(s){return s.kelas===k;})[0]||{}).wali||'';
- doPrint(kop()+'<h2>BERITA ACARA SERAH TERIMA TABUNGAN SISWA</h2><p>Pada akhir tahun pelajaran '+esc(state.profile.tahunAjaran)+', saldo tabungan siswa kelas <b>'+esc(k)+'</b> ('+r.siswa+' siswa) sebesar <b>'+rp(r.saldo)+'</b> (total setoran '+rp(r.setor)+', total penarikan '+rp(r.tarik)+') diserahterimakan dari wali kelas kepada bendahara tabungan / orang tua siswa sesuai rekap terlampir. Uang tersebut adalah titipan siswa, bukan pendapatan sekolah.</p><p style="font-size:8.5pt">Peringatan: tabungan ini sukarela dan merupakan titipan siswa, bukan pendapatan sekolah. Sebagian dinas pendidikan setempat melarang sekolah menghimpun atau mengelola tabungan siswa. Periksa aturan dinas setempat sebelum memakai alat ini. Pencatatan dianjurkan melalui bank, misalnya SimPel (Simpanan Pelajar), atas nama siswa. Bila isian masih DATA CONTOH, ganti dengan data sekolah Anda sebelum dipakai.</p>'+sig(wali),false);};
+ doPrint(kop()+'<h2>BERITA ACARA SERAH TERIMA TABUNGAN SISWA</h2><p>Pada akhir tahun pelajaran '+esc(state.profile.tahunAjaran)+', saldo tabungan siswa kelas <b>'+esc(k)+'</b> ('+r.siswa+' siswa) sebesar <b>'+rp(r.saldo)+'</b> (total setoran '+rp(r.setor)+', total penarikan '+rp(r.tarik)+') diserahterimakan dari wali kelas kepada bendahara tabungan / orang tua siswa sesuai rekap terlampir. Uang tersebut adalah titipan siswa, bukan pendapatan sekolah.</p><p style="font-size:8.5pt">Peringatan: tabungan ini sukarela dan merupakan titipan siswa, bukan pendapatan sekolah. Sebagian dinas pendidikan setempat melarang sekolah menghimpun atau mengelola tabungan siswa. Periksa aturan dinas setempat sebelum memakai alat ini. Pencatatan dianjurkan melalui bank, misalnya SimPel (Simpanan Pelajar), atas nama siswa.</p>'+sig(wali),false);};
 $('tTanggal').value=tglLokal();$('tglSaldoAwal').value=tglLokal();renderProfile();render();
 }
 </script></body></html>

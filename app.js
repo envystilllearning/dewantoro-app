@@ -1,6 +1,6 @@
 const KEY='dewantoro-final-v1';const KEY_LAMA='dewantoro-from0-v1';
 
-const VERSI_BUILD='2026.12.19-r19';
+const VERSI_BUILD='2026.12.19-r20';
 const ERROR_KEY='dewantoro-error-log-v1';
 function sanitasiError(v){
   let s=String(v&&v.message?v.message:v||'Error tidak dikenal');
@@ -493,7 +493,7 @@ let allowedViews=[]; /* fail-closed sampai gate sah */
    registry, bukan definisi hierarki kedua. Harga tetap dari registry. */
 const REG=window.DewantoroRegistry||{TOOLS:[],PAKET:[],RANK:{guru:0,sekolah:1,akreditasi:2}};
 const TOOL_BY_ID={};REG.TOOLS.forEach(t=>TOOL_BY_ID[t.id]=t);
-const PAKET_INFO={};REG.PAKET.forEach(p=>PAKET_INFO[p.id]={nama:p.nama,harga:p.hargaAngka,hargaTeks:p.harga,onboarding:p.onboarding});
+const PAKET_INFO={};REG.PAKET.forEach(p=>PAKET_INFO[p.id]={nama:p.nama,harga:p.hargaAngka,hargaTeks:p.harga,onboarding:p.onboarding,layanan:p.layanan||[]});
 const RANK_PAKET=REG.RANK;
 const VIEW_TOOL={}; /* view native -> tool pemiliknya */
 REG.TOOLS.forEach(t=>t.items.forEach(i=>{if(i.view&&i.view!=='data')VIEW_TOOL[i.view]=t.id;}));
@@ -549,9 +549,9 @@ function bukaPanelTerkunci(kunci,pemicu){
   $('terkunci-kerja').textContent=tool.kerja;
   $('terkunci-hasil').textContent=tool.hasil;
   $('terkunci-harga').textContent='Menu ini terbuka pada '+tuj.nama+' '+tuj.hargaTeks+'. Naik paket dari '+asal.nama+' membayar selisih '+rpTeks(tuj.harga-asal.harga)+'. Harga selisih termasuk '+tuj.onboarding+', dukungan dan update 12 bulan pertama, garansi teknis 7 hari sejak aktivasi.';
-  $('terkunci-contoh').href=tool.contoh||'https://dewantoro.vvpp.cc/contoh-dokumen.html';
+  $('terkunci-contoh').href=tool.contoh||'contoh-dokumen.html';
   $('terkunci-contoh').textContent='Contoh';
-  $('terkunci-form').href='https://dewantoro.vvpp.cc/harga.html?paket='+tujuan+'&asal='+paketAktif+'#beli';
+  $('terkunci-form').href='harga.html?paket='+tujuan+'&asal='+paketAktif+'#beli';
   $('terkunci-wa').textContent='Naik ke '+tuj.nama+' lewat WhatsApp';
   $('terkunci-qual').value='';perbaruiWaTerkunci();
   $('panel-terkunci-latar').hidden=false;$('panel-terkunci').hidden=false;
@@ -1262,6 +1262,137 @@ isiFormSekolah();
 
 
 
+/* ===== r20: invoice + kwitansi + sertifikat dari aplikasi (AKR-22/SHL-01) =====
+   Identitas legal penjual adalah konfigurasi pemilik (localStorage
+   dewantoro-penjual-v1). Field kosong tampil garis kosong; aplikasi
+   tidak mengarang nama legal, bentuk usaha, pajak, atau rekening. */
+const KUNCI_PENJUAL='dewantoro-penjual-v1';
+function konfigPenjual(){
+  let o={};try{o=JSON.parse(localStorage.getItem(KUNCI_PENJUAL)||'{}')||{}}catch(_){}
+  const f=['namaLegal','alamat','email','penandatangan','peran','nomorInvoice',
+    'nomorKwitansi','nomorSertifikat','tanggal','jumlah','sumberDana',
+    'syarat','pajak','pembayaran'];
+  const hasil={};f.forEach(k=>hasil[k]=String(o[k]||'').trim());return hasil;
+}
+function garisKosong(v){return v?esc(v):'........................'}
+function terbilangRupiah(n){
+  const satuan=['','satu','dua','tiga','empat','lima','enam','tujuh','delapan','sembilan','sepuluh','sebelas'];
+  function kata(x){
+    if(x<12)return satuan[x];
+    if(x<20)return kata(x-10)+' belas';
+    if(x<100)return kata(Math.floor(x/10))+' puluh'+(x%10?' '+kata(x%10):'');
+    if(x<200)return 'seratus'+(x%100?' '+kata(x%100):'');
+    if(x<1000)return kata(Math.floor(x/100))+' ratus'+(x%100?' '+kata(x%100):'');
+    if(x<2000)return 'seribu'+(x%1000?' '+kata(x%1000):'');
+    if(x<1000000)return kata(Math.floor(x/1000))+' ribu'+(x%1000?' '+kata(x%1000):'');
+    if(x<1000000000)return kata(Math.floor(x/1000000))+' juta'+(x%1000000?' '+kata(x%1000000):'');
+    return String(x);
+  }
+  const t=kata(Math.round(Math.abs(n))||0);
+  return t.charAt(0).toUpperCase()+t.slice(1)+' rupiah';
+}
+function tglDokumen(iso){
+  if(!validDate(iso||''))return '........................';
+  const[y,m,d]=iso.split('-');return Number(d)+' '+NAMA_BULAN[Number(m)-1]+' '+y;
+}
+function kopPenjual(cfg){
+  return '<div class="kop dok-lisensi-kop"><strong>DewantoroLABS</strong><br>'+
+    garisKosong(cfg.namaLegal)+
+    (cfg.alamat?'<br>'+esc(cfg.alamat):'<br>........................')+
+    (cfg.email?'<br>'+esc(cfg.email):'')+
+    '<br>WhatsApp 0877-8725-5806</div>';
+}
+function ttdPenjualPembeli(cfg,labelKanan){
+  return '<div class="ttd"><div>Penjual,<br><br><br><strong>'+
+    garisKosong(cfg.penandatangan)+'</strong>'+
+    (cfg.peran?'<br>'+esc(cfg.peran):'')+
+    '</div><div>'+esc(labelKanan)+',<br><br><br><strong>........................</strong></div></div>';
+}
+function renderDokumenLisensi(s,paket){
+  const sert=$('sertifikat-lisensi'),inv=$('invoice-lisensi');
+  if(!sert&&!inv)return;
+  if(!s||!s.aktif||!paket){
+    if(sert)sert.innerHTML='<p class="note">Sertifikat lisensi tampil sesudah aktivasi.</p>';
+    if(inv)inv.innerHTML='<p class="note">Invoice dan kwitansi tampil sesudah aktivasi.</p>';
+    return;
+  }
+  const cfg=konfigPenjual(),info=PAKET_INFO[paket];
+  const idInst=window.ToolsSekolahGate?window.ToolsSekolahGate.instalasiId():'';
+  const jumlah=Number(cfg.jumlah)>0?Number(cfg.jumlah):info.harga;
+  const tanggal=cfg.tanggal||s.terbit||'';
+  const layanan=(info.layanan||[]).map(x=>'<li>'+esc(x)+'</li>').join('');
+  const baris=(k,v)=>'<tr><td>'+esc(k)+'</td><td>'+v+'</td></tr>';
+  if(inv)inv.innerHTML=
+    '<div class="dok-lisensi" id="dok-invoice">'+kopPenjual(cfg)+
+    '<p class="dok-lisensi-judul"><strong>INVOICE</strong></p>'+
+    '<table aria-label="Invoice lisensi"><tbody>'+
+    baris('Nomor invoice',garisKosong(cfg.nomorInvoice))+
+    baris('Tanggal',esc(tglDokumen(tanggal)))+
+    baris('Pembeli',garisKosong(s.nama))+
+    baris('Sekolah pemakai lisensi',garisKosong(state.sekolah.nama))+
+    baris('Paket',esc(info.nama)+' ('+esc(info.hargaTeks)+')')+
+    baris('ID instalasi',garisKosong(idInst))+
+    baris('Jatah perangkat',esc(jatahTeks(s)||'1 perangkat terdaftar'))+
+    baris('Jumlah dibayar','<strong>'+esc(rp(jumlah))+'</strong> ('+esc(terbilangRupiah(jumlah))+')')+
+    (cfg.sumberDana?baris('Sumber dana dinyatakan',esc(cfg.sumberDana)):'')+
+    baris('Layanan termasuk','<ul class="dok-lisensi-layanan">'+layanan+'</ul>')+
+    baris('Garansi teknis','7 hari sejak aktivasi')+
+    baris('Dukungan dan update','12 bulan pertama sejak pembelian')+
+    (cfg.syarat?baris('Versi syarat',esc(cfg.syarat)):'')+
+    (cfg.pajak?baris('Pajak',esc(cfg.pajak)):'')+
+    (cfg.pembayaran?baris('Pembayaran',esc(cfg.pembayaran)):'')+
+    '</tbody></table>'+
+    '<p class="note">Bukan aplikasi resmi pemerintah dan bukan pengganti Dapodik atau ARKAS. Data aplikasi tersimpan di perangkat pembeli; salinan cadangan berkala wajib dibuat pembeli.</p>'+
+    ttdPenjualPembeli(cfg,'Pembeli')+'</div>'+
+    '<div class="dok-lisensi dok-lembar-baru" id="dok-kwitansi">'+kopPenjual(cfg)+
+    '<p class="dok-lisensi-judul"><strong>KWITANSI</strong></p>'+
+    '<table aria-label="Kwitansi lisensi"><tbody>'+
+    baris('Nomor kwitansi',garisKosong(cfg.nomorKwitansi))+
+    baris('Tanggal',esc(tglDokumen(tanggal)))+
+    baris('Sudah terima dari',garisKosong(s.nama)+
+      (state.sekolah.nama?' ('+esc(state.sekolah.nama)+')':''))+
+    baris('Uang sebesar','<strong>'+esc(rp(jumlah))+'</strong>')+
+    baris('Terbilang',esc(terbilangRupiah(jumlah)))+
+    baris('Untuk pembayaran','Lisensi '+esc(info.nama)+' DewantoroLABS'+
+      (cfg.nomorInvoice?', invoice '+esc(cfg.nomorInvoice):'')+
+      ', ID instalasi '+garisKosong(idInst))+
+    (cfg.sumberDana?baris('Sumber dana dinyatakan',esc(cfg.sumberDana)):'')+
+    '</tbody></table>'+
+    '<p class="note">Kwitansi ini diterbitkan bersama invoice lisensi sesudah pembayaran cocok.</p>'+
+    ttdPenjualPembeli(cfg,'Pembayar')+'</div>';
+  if(sert)sert.innerHTML=
+    '<div class="dok-lisensi" id="dok-sertifikat">'+
+    '<div class="kop dok-lisensi-kop"><strong>Sertifikat Lisensi DewantoroLABS</strong><br>'+
+    garisKosong(cfg.namaLegal)+
+    (cfg.alamat?'<br>'+esc(cfg.alamat):'')+'</div>'+
+    '<table aria-label="Sertifikat lisensi"><tbody>'+
+    baris('Nomor sertifikat',garisKosong(cfg.nomorSertifikat)+
+      (cfg.nomorInvoice?', merujuk invoice '+esc(cfg.nomorInvoice):''))+
+    baris('Nama lisensi',garisKosong(s.nama))+
+    baris('Paket',esc(info.nama)+', '+esc(info.hargaTeks))+
+    baris('Sekolah pemakai lisensi',garisKosong(state.sekolah.nama))+
+    baris('ID instalasi',garisKosong(idInst))+
+    baris('Perangkat',esc((s.perangkatKe?'perangkat ke-'+s.perangkatKe:'-')+
+      (s.maksPerangkat?' dari jatah '+s.maksPerangkat:'')))+
+    baris('Kode diterbitkan',esc(s.terbit?tglDokumen(s.terbit):'-'))+
+    baris('Garansi teknis','7 hari sejak aktivasi')+
+    baris('Dukungan dan update','12 bulan pertama sejak pembelian')+
+    baris('Layanan termasuk','<ul class="dok-lisensi-layanan">'+layanan+'</ul>')+
+    (cfg.syarat?baris('Versi syarat',esc(cfg.syarat)):'')+
+    '</tbody></table>'+
+    '<p class="note">Bukti lisensi untuk arsip pembeli. Bukan dokumen resmi pemerintah dan bukan pengganti Dapodik atau ARKAS. Lisensi berlaku untuk sekolah pemakai yang tercantum; perangkat tambahan bukan lisensi untuk sekolah kedua.</p>'+
+    ttdPenjualPembeli(cfg,'Penerima lisensi')+'</div>';
+}
+function isiFormPenjual(){
+  const cfg=konfigPenjual();
+  const peta={'p-nama-legal':'namaLegal','p-alamat':'alamat','p-email':'email',
+    'p-penandatangan':'penandatangan','p-peran':'peran',
+    'p-nomor-invoice':'nomorInvoice','p-nomor-kwitansi':'nomorKwitansi',
+    'p-nomor-sertifikat':'nomorSertifikat','p-tanggal':'tanggal',
+    'p-jumlah':'jumlah','p-sumber-dana':'sumberDana','p-syarat':'syarat',
+    'p-pajak':'pajak','p-pembayaran':'pembayaran'};
+  Object.keys(peta).forEach(id=>{const el=$(id);if(el)el.value=cfg[peta[id]]||'';});
+}
 function printView(target){
   document.body.dataset.print=target;
   const bersihkan=()=>{delete document.body.dataset.print;window.removeEventListener('afterprint',bersihkan);};
@@ -1269,6 +1400,26 @@ function printView(target){
   window.print();
   setTimeout(bersihkan,1000);
 }
+$('sertifikat-print').addEventListener('click',()=>printView('sertifikat'));
+$('invoice-print').addEventListener('click',()=>printView('invoice'));
+isiFormPenjual();
+$('penjual-form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const ambil=id=>$(id).value.trim();
+  const cfg={namaLegal:ambil('p-nama-legal'),alamat:ambil('p-alamat'),
+    email:ambil('p-email'),penandatangan:ambil('p-penandatangan'),
+    peran:ambil('p-peran'),nomorInvoice:ambil('p-nomor-invoice'),
+    nomorKwitansi:ambil('p-nomor-kwitansi'),
+    nomorSertifikat:ambil('p-nomor-sertifikat'),tanggal:ambil('p-tanggal'),
+    jumlah:ambil('p-jumlah'),sumberDana:ambil('p-sumber-dana'),
+    syarat:ambil('p-syarat'),pajak:ambil('p-pajak'),
+    pembayaran:ambil('p-pembayaran')};
+  try{localStorage.setItem(KUNCI_PENJUAL,JSON.stringify(cfg));}catch(_){}
+  if(statusLisensi&&statusLisensi.aktif)
+    renderDokumenLisensi(statusLisensi,
+      statusLisensi.cakupan==='semua'?'akreditasi':(statusLisensi.paket||'guru'));
+  $('penjual-msg').textContent='Identitas penjual tersimpan di browser ini. Invoice, kwitansi, dan sertifikat di bawah memakai isian ini; field kosong tetap garis kosong.';
+});
 async function renderStorageStatus(){
   const el=$('storage-status'),bs=$('backup-status');if(!el)return;
   let teks='Data tinggal di browser ini.';
@@ -1353,7 +1504,7 @@ function bangunMenu(paket,boleh){
   $('menu').innerHTML='<div class="drawer-kepala"><span>Menu</span><button type="button" id="drawer-tutup">Tutup</button></div>'
     +'<button type="button" class="menu-hari-ini" data-view="beranda">Pekerjaan hari ini</button>'
     +'<div class="folder-pohon" aria-label="Paket, tool, dan item">'+pohon+'</div>'
-    +'<div class="menu-kaki"><a href="https://dewantoro.vvpp.cc/bantuan.html">Bantuan</a><span id="menu-status-paket">'+PAKET_INFO[paket].nama+' aktif</span><a id="btn-upgrade-header" href="https://dewantoro.vvpp.cc/harga.html#beli">Naik paket</a></div>';
+    +'<div class="menu-kaki"><a href="bantuan.html">Bantuan</a><span id="menu-status-paket">'+PAKET_INFO[paket].nama+' aktif</span><a id="btn-upgrade-header" href="harga.html#beli">Naik paket</a></div>';
   tandaiAktif(viewAktif,undefined,itemAktif||undefined);
 }
 function tandaiMenuTerkunci(paket,boleh){}
@@ -1366,21 +1517,12 @@ function kepalaAplikasi(s){
     const info=$('lisensi-info');
     if(info)info.textContent='Status: Aktif. '+(s.nama?('Lisensi: '+s.nama+'. '):'')+PAKET_INFO[paket].nama+'. '+(jatahTeks(s)?'Jatah: '+jatahTeks(s)+'. ':'')+(s.perangkatKe?'. Perangkat ini perangkat ke-'+s.perangkatKe:'')+'. ID instalasi: '+(window.ToolsSekolahGate?window.ToolsSekolahGate.instalasiId():'')+'. Menu di luar paket terlihat bertanda terkunci dan tidak bisa dibuka sebelum upgrade.';
     const tujuanBerikut=paket==='guru'?'sekolah':(paket==='sekolah'?'akreditasi':null);
-    const hrefUpgrade=tujuanBerikut?('https://dewantoro.vvpp.cc/harga.html?paket='+tujuanBerikut+'&asal='+paket+'#beli'):'https://dewantoro.vvpp.cc/harga.html#paket';
+    const hrefUpgrade=tujuanBerikut?('harga.html?paket='+tujuanBerikut+'&asal='+paket+'#beli'):'harga.html#paket';
     const labelUpgrade=tujuanBerikut?('Naik ke '+PAKET_INFO[tujuanBerikut].nama):'Harga';
     [['btn-upgrade-header'],['btn-upgrade-data']].forEach(([id])=>{
       const b=$(id);if(b){b.href=hrefUpgrade;b.textContent=labelUpgrade;}
     });
-    const sert=$('sertifikat-lisensi');
-    if(sert)sert.innerHTML='<div class="kop"><strong>Sertifikat Lisensi DewantoroLABS</strong></div>'
-      +'<table aria-label="Sertifikat lisensi"><tbody>'
-      +'<tr><td>Nama lisensi</td><td>'+esc(s.nama||'-')+'</td></tr>'
-      +'<tr><td>Paket</td><td>'+esc(PAKET_INFO[paket].nama)+'</td></tr>'
-      +'<tr><td>Sekolah pemakai</td><td>'+esc(state.sekolah.nama||'-')+'</td></tr>'
-      +'<tr><td>ID instalasi</td><td>'+esc(window.ToolsSekolahGate?window.ToolsSekolahGate.instalasiId():'-')+'</td></tr>'
-      +'<tr><td>Perangkat</td><td>'+(s.perangkatKe?('perangkat ke-'+s.perangkatKe):'-')+(s.maksPerangkat?(' dari jatah '+s.maksPerangkat):'')+'</td></tr>'
-      +'<tr><td>Kode diterbitkan</td><td>'+esc(s.terbit?tglTampil(s.terbit):'-')+'</td></tr>'
-      +'</tbody></table><p class="note">Bukti lisensi untuk arsip pembeli. Bukan dokumen resmi pemerintah dan bukan pengganti Dapodik atau ARKAS.</p>';
+    renderDokumenLisensi(s,paket);
     const up=$('upgrade-info');
     if(up){
       if(paket==='akreditasi')up.innerHTML='<p>Paket Anda sudah yang tertinggi. Perangkat tambahan Rp149.000 per perangkat untuk sekolah pemakai yang sama.</p>';
@@ -1393,6 +1535,7 @@ function kepalaAplikasi(s){
     }
   }else{
     if(el)el.textContent='Belum aktif · data di browser ini';
+    renderDokumenLisensi(null,null);
   }
 }
 function terapkanAktivasi(s){
@@ -1443,6 +1586,6 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
     }catch(_){}
     location.reload();
   });
-  navigator.serviceWorker.register('sw.js?v=20261219-r19',{updateViaCache:'none'})
+  navigator.serviceWorker.register('sw.js?v=20261219-r20',{updateViaCache:'none'})
     .then(reg=>reg.update()).catch(()=>{});
 }

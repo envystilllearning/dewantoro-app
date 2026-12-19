@@ -871,7 +871,7 @@ function kopHtml(p,judul,sub){return "<div class='kop'><b>"+esc(p.sekolah||"Nama
  "<div class='judul'>"+esc(judul)+"</div><div class='meta'>"+esc(sub||"")+"</div>"}
 function ttdHtml(p){return "<div class='ttd'><div class='box'>Mengetahui,<br>Kepala Sekolah<div class='space'></div><b>"+esc(p.kepalaSekolah||"________________________")+"</b>"+(p.nipKepsek?"<br>NIP. "+esc(p.nipKepsek):"")+"</div>"+
  "<div class='box'>"+esc(p.kota||"")+(p.kota?", ":"")+tglIndo(iso())+"<br>"+esc(p.jabatanPetugas||"Petugas Sarpras")+"<div class='space'></div><b>"+esc(p.petugas||"________________________")+"</b></div></div>"+
- "<div class='foot'>Format GENERIK-WAJAR (praktik umum daftar inventaris per ruang/rekap kondisi), belum disesuaikan dengan format resmi dinas/yayasan setempat. Dicetak "+tglIndo(iso())+" dari alat Administrasi Sarpras lokal.</div>"}
+ "<div class='foot'>Format praktik umum daftar inventaris per ruang/rekap kondisi), belum disesuaikan dengan format resmi dinas/yayasan setempat. Dicetak "+tglIndo(iso())+" dari alat Administrasi Sarpras lokal.</div>"}
 function cetak(jenis){var p=profilEfektif(),html="",sub="Tahun pelajaran "+(p.tahunPelajaran||"-")+" semester "+(p.semester||"-");
  if(jenis==="inventaris"){
   html=kopHtml(p,"Kartu Inventaris Ruangan (KIR)",sub+" · No. Kode Lokasi: …………………");

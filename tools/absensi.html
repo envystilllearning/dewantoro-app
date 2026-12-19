@@ -52,7 +52,7 @@ nav a{margin-right:12px;font-size:13px}
  .surat td{border:none;text-align:left;padding:2px 6px 2px 0;vertical-align:top}
  .labelContoh{text-align:center;font-weight:bold;border:1px solid #000;padding:2px;margin-bottom:6px;font-size:10pt}
 }
-</style><style id="desain-sistem">:root{--aksen-alat:#1e6b4a}@media screen and (prefers-color-scheme:dark){:root{--aksen-alat:#7fc9a3}}
+</style><style id="r20-print">@media print{@page{size:215mm 330mm;margin:13mm}html,body{margin:0!important;padding:0!important}.app,main{margin:0!important;padding:0!important;max-width:none!important}.sheet,.land,.port{break-after:page}.sheet:last-child,.land:last-child,.port:last-child{break-after:auto}thead{display:table-header-group}tr{break-inside:avoid}.ttd,.sig,.keep{break-inside:avoid;page-break-inside:avoid}}</style><style id="desain-sistem">:root{--aksen-alat:#1e6b4a}@media screen and (prefers-color-scheme:dark){:root{--aksen-alat:#7fc9a3}}
 /* ===== Sistem visual Tools Sekolah: buku register =====
    Kertas hangat, tinta pekat, judul serif dokumen, aksen tinta stempel per alat.
    Hanya layar (@media screen). Cetak F4 tidak disentuh blok ini. */
@@ -534,17 +534,28 @@ var Core={
    if(y===now.getFullYear()&&m===now.getMonth()+1)batas=now.getDate();
    else if(y>now.getFullYear()||(y===now.getFullYear()&&m>now.getMonth()+1))batas=0;
    var n=0;for(var d=1;d<=batas;d++)if(!Core.isSunday(y,m,d))n++;return n;},
+ hariEfektifSampai:function(y,m,batas){var n=0,dim=Core.daysInMonth(y,m);batas=Math.min(batas||0,dim);
+   for(var d=1;d<=batas;d++)if(!Core.isSunday(y,m,d))n++;return n;},
+ /* Penyebut persen memakai rentang yang sama dengan pembilang: hari
+    efektif berjalan s.d. hari ini, atau s.d. tanggal tercatat terakhir
+    bila ada catatan sesudah hari ini (mis. data contoh 20 hari). */
+ efektifRekap:function(y,m,bulanData,now){var maks=0;
+   Object.keys(bulanData||{}).forEach(function(id){Object.keys(bulanData[id]||{}).forEach(function(d){
+     var n=Number(d);if(n>maks&&bulanData[id][d])maks=n;});});
+   return Math.max(Core.hariEfektif(y,m,now),Core.hariEfektifSampai(y,m,maks));},
  recap:function(days,statuses,efektif){var r={terisi:0,persen:0,efektif:efektif||0};statuses.forEach(function(s){r[s]=0;});
    Object.keys(days||{}).forEach(function(k){var v=days[k];if(statuses.indexOf(v)>=0){r[v]++;r.terisi++;}});
-   var penyebut=efektif>0?efektif:r.terisi;
-   r.persen=penyebut?Math.round(r.H/penyebut*1000)/10:0;return r;},
+   var penyebut=Math.max(efektif||0,r.terisi);
+   r.efektif=penyebut;
+   r.persen=penyebut?Math.min(100,Math.round(r.H/penyebut*1000)/10):0;return r;},
  recapAll:function(people,bulanData,statuses,efektif){var tot={terisi:0,efektif:(efektif||0)*people.length};statuses.forEach(function(s){tot[s]=0;});
    var rows=people.map(function(p){var r=Core.recap((bulanData||{})[p.id]||{},statuses,efektif);
      statuses.concat(["terisi"]).forEach(function(k){tot[k]+=r[k];});
      var row={id:p.id,nama:p.nama,terisi:r.terisi,efektif:r.efektif,persen:r.persen};
      statuses.forEach(function(s){row[s]=r[s];});return row;});
+   tot.efektif=rows.reduce(function(s,r){return s+r.efektif;},0);
    var penyebut=tot.efektif>0?tot.efektif:tot.terisi;
-   tot.persen=penyebut?Math.round(tot.H/penyebut*1000)/10:0;
+   tot.persen=penyebut?Math.min(100,Math.round(tot.H/penyebut*1000)/10):0;
    return {rows:rows,total:tot};},
  parseCsvLine:function(line,delim){var out=[],cur="",q=false;
    for(var i=0;i<line.length;i++){var c=line[i];
@@ -734,7 +745,7 @@ function gridHtml(people,data,statuses,kolomKode,forPrint){
   statuses.forEach(function(){h+="<th></th>"});h+="</tr></tfoot>";}
  return h+"</tbody></table>";}
 function rekapHtml(people,data,statuses,kolomKode,forPrint){
- var rec=Core.recapAll(people,data||{},statuses,Core.hariEfektif(cur.y,cur.m));
+ var rec=Core.recapAll(people,data||{},statuses,Core.efektifRekap(cur.y,cur.m,data||state.absensiSiswa[mkey()]||{}));
  var namaStatus={H:"Hadir",S:"Sakit",I:"Izin",A:"Alpa",DL:"Dinas Luar"};
  var h="<table>";
  if(forPrint){var lk=kolomKode.length>1?[16,14]:[12];
@@ -780,7 +791,7 @@ function semuaHadir(people,store,label){
  people.forEach(function(p){store[k][p.id]=store[k][p.id]||{};store[k][p.id][d]="H";});
  save();render();}
 function csvRekap(people,data,statuses,kolomKode,namaFile){
- var rec=Core.recapAll(people,data||{},statuses,Core.hariEfektif(cur.y,cur.m));
+ var rec=Core.recapAll(people,data||{},statuses,Core.efektifRekap(cur.y,cur.m,data||state.absensiSiswa[mkey()]||{}));
  var namaStatus={H:"Hadir",S:"Sakit",I:"Izin",A:"Alpa",DL:"Dinas Luar"};
  var q=function(v){var s=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
  var kepala=["Nama"].concat(kolomKode.map(function(k){return k.judul;}))
@@ -853,7 +864,7 @@ $("btnCetakSiswa").onclick=function(){var p=state.profil,data=state.absensiSiswa
   "<div class='sheet sheet-land'>"+kopHtml()+
   "<h3 class='judul'>Rekap Kehadiran Siswa</h3>"+metaHtml()+
   rekapHtml(state.siswa,data,Core.STATUS_SISWA,kolSiswa(),true)+
-  "<div class='ket'>% Hadir = Hadir dibagi hari efektif berjalan (hari bukan Minggu sampai hari ini; bulan lampau satu bulan penuh).</div>"+
+  "<div class='ket'>% Hadir = Hadir dibagi hari efektif pada rentang yang sama (hari bukan Minggu sampai hari ini, atau sampai tanggal tercatat terakhir bila ada catatan sesudah hari ini; bulan lampau satu bulan penuh).</div>"+
   ttdSekolah("Wali Kelas",p.wali,p.nipWali)+"</div>");};
 function daftarHadirHarianGuru(){var p=state.profil,now=new Date();
  var hariIni=(cur.y===now.getFullYear()&&cur.m===now.getMonth()+1)
@@ -888,7 +899,7 @@ $("btnCetakGuru").onclick=function(){var p=state.profil,data=state.absensiGuru[m
   "<div class='meta'>Bulan: "+BULAN[cur.m-1]+" "+cur.y+
   " &nbsp;&nbsp; Tahun Pelajaran: "+atauTitik(p.tahunAjaran)+"</div>"+
   rekapHtml(state.guru,data,Core.STATUS_GURU,KOL_GURU,true)+
-  "<div class='ket'>% Hadir = Hadir dibagi hari efektif berjalan (bukan Minggu, sampai hari ini); DL bukan hadir di sekolah.</div>"+
+  "<div class='ket'>% Hadir = Hadir dibagi hari efektif pada rentang yang sama (bukan Minggu, sampai hari ini atau tanggal tercatat terakhir); DL bukan hadir di sekolah.</div>"+
    ttdSekolah("Kepala Tata Usaha / Petugas Absensi","","")+"</div>"+
   daftarHadirHarianGuru());};
 $("btnCetakJurnal").onclick=function(){var p=state.profil;
@@ -994,7 +1005,7 @@ function render(){
  $("gridSiswa").innerHTML=gridHtml(state.siswa,state.absensiSiswa[mkey()]||{},Core.STATUS_SISWA,kolSiswa(),false);
  $("rekapSiswa").innerHTML=rekapHtml(state.siswa,state.absensiSiswa[mkey()]||{},Core.STATUS_SISWA,kolSiswa(),false);
  pasangGrid("gridSiswa",state.siswa,state.absensiSiswa,Core.STATUS_SISWA);
- var rec=Core.recapAll(state.siswa,state.absensiSiswa[mkey()]||{},Core.STATUS_SISWA,Core.hariEfektif(cur.y,cur.m));
+ var rec=Core.recapAll(state.siswa,state.absensiSiswa[mkey()]||{},Core.STATUS_SISWA,Core.efektifRekap(cur.y,cur.m,state.absensiSiswa[mkey()]||{}));
  var banyak=rec.rows.filter(function(r){return r.A>=(state.ambangAlpa||3);});
  $("peringatanAlpa").innerHTML=banyak.length?
   "<b>Peringatan alpa ≥ "+(state.ambangAlpa||3)+" hari bulan ini:</b> "+

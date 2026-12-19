@@ -2,7 +2,7 @@
 *{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#172033;font:14px Arial,Helvetica,sans-serif}.top{background:#0b4d82;color:#fff;padding:18px max(16px,calc((100% - 1240px)/2))}.top h1{font-size:23px;margin:0 0 5px}.top p{margin:0;opacity:.92}.app{max-width:1240px;margin:auto;padding:16px}.card{background:#fff;border:1px solid #d7e0ea;border-radius:9px;padding:15px;margin:13px 0;box-shadow:0 1px 2px #1231}.card h2{font-size:17px;color:#0b4d82;margin:0 0 10px}.card h3{font-size:14px;color:#0b4d82;margin:14px 0 7px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}.wide{grid-column:1/-1}label{font-size:12px;color:#475569;display:block;margin:3px 0}input,select,textarea{width:100%;padding:8px;border:1px solid #b8c7d8;border-radius:5px;background:#fff;font:inherit}textarea{resize:vertical}button{padding:8px 11px;margin:4px 5px 4px 0;border:1px solid #8aa7c1;border-radius:5px;background:#fff;color:#17324c;font:inherit;cursor:pointer}button.primary{background:#0b4d82;border-color:#0b4d82;color:#fff}button.danger{color:#9b1c1c;border-color:#dca5a5}.tabs{display:flex;overflow:auto;gap:3px;background:#dce8f3;padding:6px;border-radius:7px}.tabs button{margin:0;white-space:nowrap;border:0;background:transparent}.tabs button.active{background:#0b4d82;color:#fff}.panel{display:none}.panel.active{display:block}.notice,.example,.warn{padding:10px 12px;border-radius:7px;margin:12px 0;font-size:13px;line-height:1.55}.notice{background:#fff8df;border:1px solid #e9c65b}.example{background:#fff0ee;border:1px solid #d65a4a}.warn{background:#eef5fb;border:1px solid #9bbbd7}.wrap{overflow:auto;border:1px solid #d4dce5;border-radius:5px;max-width:100%}table{width:100%;border-collapse:collapse;background:#fff;font-size:12.5px}th,td{border:1px solid #aebdcc;padding:6px;vertical-align:top}th{background:#e5eef6;text-align:center;color:#17324c}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}td.ctr{text-align:center}.small,.muted{font-size:12px;color:#526476}.pill{display:inline-block;border-radius:999px;background:#dcebf9;color:#0b4d82;padding:2px 7px;font-size:11px}.bad{background:#fee2e2;color:#9b1c1c}.low{background:#fff2cc}.ok{background:#d9ead3}.summary{display:flex;gap:10px;flex-wrap:wrap}.summary div{border-left:4px solid #0b4d82;background:#eef5fb;padding:9px 12px;min-width:140px}.summary b{font-size:18px;display:block}.summary .alert{border-left-color:#b91c1c;background:#fef2f2}.actions{white-space:nowrap}.print{display:none}ul.rapat{margin:6px 0;padding-left:18px;line-height:1.6}
 @media(max-width:560px){.app{padding:10px}.top{padding:14px}.grid{grid-template-columns:1fr}.card{padding:11px}.tabs{position:sticky;top:0;z-index:2;border-radius:0}.summary div{min-width:calc(50% - 5px)}}
 @media print{body{background:#fff;color:#000;font-size:10.5pt}.top,.no-print{display:none!important}.app{padding:0;max-width:none}.print{display:block}@page land{size:330mm 215mm;margin:10mm}@page port{size:215mm 330mm;margin:13mm}.land{page:land}.port{page:port}table{font-size:8.5pt}th,td{padding:2.5px 4px;word-break:break-word}thead{display:table-header-group}tr{break-inside:avoid}.kop{text-align:center;border-bottom:3px double #000;padding-bottom:5px;margin-bottom:8px}.kop b{display:block;font-size:15pt}.kop .sub{font-size:10pt}.judul{text-align:center;font-size:13pt;font-weight:bold;margin:8px 0 2px;text-transform:uppercase}.meta{text-align:center;margin:2px 0 8px}.label-example{text-align:center;border:1px solid #000;font-weight:bold;padding:2px;margin-bottom:6px}.isi{line-height:1.45}.isi p{margin:5px 0};text-align:justify}.isi ol,.isi ul{margin:4px 0 4px 18px;padding:0}.ttd{display:flex;justify-content:flex-end;margin-top:10px;break-inside:avoid}.ttd .box{min-width:230px}.space{height:48px}.foot{font-size:8.5pt;margin-top:8px;line-height:1.5}}
-</style><style id="desain-sistem">:root{--aksen-alat:#6b3a5b}@media screen and (prefers-color-scheme:dark){:root{--aksen-alat:#d3a6c4}}
+</style><style id="r20-print">@media print{@page{size:215mm 330mm;margin:13mm}html,body{margin:0!important;padding:0!important}.app,main{margin:0!important;padding:0!important;max-width:none!important}.sheet,.land,.port{break-after:page}.sheet:last-child,.land:last-child,.port:last-child{break-after:auto}thead{display:table-header-group}tr{break-inside:avoid}.ttd,.sig,.keep{break-inside:avoid;page-break-inside:avoid}}</style><style id="desain-sistem">:root{--aksen-alat:#6b3a5b}@media screen and (prefers-color-scheme:dark){:root{--aksen-alat:#d3a6c4}}
 /* ===== Sistem visual Tools Sekolah: buku register =====
    Kertas hangat, tinta pekat, judul serif dokumen, aksen tinta stempel per alat.
    Hanya layar (@media screen). Cetak F4 tidak disentuh blok ini. */
@@ -165,7 +165,7 @@ a{color:var(--aksen)}
 <button class="primary" id="saveCfg">Simpan batas beban</button>
 <p class="small">Cara menghitungnya: <b>total = tatap muka + tugas tambahan (JP) + pengakuan jabatan tambahan</b>. Batas beban diisi sekolah sendiri. Alat ini tidak menyatakan batas dari peraturan tertentu.</p>
 <div class="wrap"><table id="tblBeban"></table></div>
-<button id="csvBeban">Unduh beban guru (CSV)</button><button id="printBeban">Cetak rekap beban (F4 mendatar)</button></div>
+<button id="csvBeban">Unduh beban guru (CSV)</button><button id="printBeban">Cetak rekap beban (F4 mendatar)</button><label>Rombel untuk jadwal tempel kelas<select id="jadwalRombel"></select></label><button id="printJadwalRombel">Cetak jadwal pelajaran per rombel (F4 mendatar)</button></div>
 <div class="card"><h2>Bentrok dan jadwal belum lengkap</h2><div id="bentrokList"></div></div></section>
 
 <section class="panel" id="sk"><div class="card"><h2>SK Pembagian Tugas Mengajar</h2>
@@ -210,24 +210,49 @@ function hitungBeban(data){
   rows.sort(function(a,b){return b.total-a.total||a.nama.localeCompare(b.nama)});
   return rows;
 }
-function slotKey(t){return (t.hari||"").trim().toLowerCase()+"|"+String(t.slot||"").trim().toLowerCase().replace(/\s+/g,"")}
+function parseSlot(slot){
+  var s=String(slot||"").trim().toLowerCase().replace(/jam\s*ke-?\s*/g,"").replace(/\s+/g,"");
+  if(!s)return null;
+  var jam=s.match(/^(\d{1,2})[.:](\d{2})-(\d{1,2})[.:](\d{2})$/);
+  if(jam)return [[Number(jam[1])*60+Number(jam[2]),Number(jam[3])*60+Number(jam[4])]];
+  var out=[],ok=true;
+  s.split(",").forEach(function(p){var r=p.match(/^(\d+)(?:-(\d+))?$/);
+    if(!r){ok=false;return}
+    var a=Number(r[1]),b=r[2]?Number(r[2]):a;
+    if(b<a){var tmp=a;a=b;b=tmp}
+    out.push([a,b]);});
+  return ok&&out.length?out:null;
+}
+function slotOverlap(a,b){
+  var x=parseSlot(a),y=parseSlot(b);
+  if(!x||!y)return String(a||"").trim().toLowerCase()===String(b||"").trim().toLowerCase()&&!!String(a||"").trim();
+  return x.some(function(p){return y.some(function(q){return p[0]<=q[1]&&q[0]<=p[1]})});
+}
 function deteksiBentrok(data){
   var guruName={},rombelName={},mapelName={};
   data.guru.forEach(function(g){guruName[g.id]=g.nama});
   data.rombel.forEach(function(r){rombelName[r.id]=r.nama});
   data.mapel.forEach(function(m){mapelName[m.id]=m.nama});
-  var out=[],byGuru={},byRombel={};
+  var out=[],jadwal=[];
   data.tugas.forEach(function(t){
     if(!t.hari||!String(t.slot||"").trim()){out.push({jenis:"tak-lengkap",tugasIds:[t.id],pesan:"Jadwal belum lengkap: "+(guruName[t.guruId]||"?")+" — "+(mapelName[t.mapelId]||"?")+" di "+(rombelName[t.rombelId]||"?")+" belum punya hari/jam."});return}
-    var k=slotKey(t);
-    (byGuru[t.guruId+"|"+k]=byGuru[t.guruId+"|"+k]||[]).push(t);
-    (byRombel[t.rombelId+"|"+k]=byRombel[t.rombelId+"|"+k]||[]).push(t);
+    jadwal.push(t);
   });
-  Object.keys(byGuru).forEach(function(k){var a=byGuru[k];if(a.length>1)out.push({jenis:"guru",tugasIds:a.map(function(t){return t.id}),pesan:"Bentrok guru: "+(guruName[a[0].guruId]||"?")+" mengajar "+a.length+" penugasan pada "+a[0].hari+" jam "+a[0].slot+" ("+a.map(function(t){return (mapelName[t.mapelId]||"?")+" "+(rombelName[t.rombelId]||"?")}).join(", ")+")."})});
-  Object.keys(byRombel).forEach(function(k){var a=byRombel[k];if(a.length>1)out.push({jenis:"rombel",tugasIds:a.map(function(t){return t.id}),pesan:"Bentrok rombel: "+(rombelName[a[0].rombelId]||"?")+" punya "+a.length+" penugasan pada "+a[0].hari+" jam "+a[0].slot+" ("+a.map(function(t){return (mapelName[t.mapelId]||"?")+" oleh "+(guruName[t.guruId]||"?")}).join(", ")+")."})});
+  function label(t){return (mapelName[t.mapelId]||"?")+" "+(rombelName[t.rombelId]||"?")+" oleh "+(guruName[t.guruId]||"?")+" ("+t.hari+" jam "+t.slot+(t.ruang?", "+t.ruang:"")+")"}
+  for(var i=0;i<jadwal.length;i++)for(var j=i+1;j<jadwal.length;j++){
+    var a=jadwal[i],b=jadwal[j];
+    if(String(a.hari).trim().toLowerCase()!==String(b.hari).trim().toLowerCase())continue;
+    if(!slotOverlap(a.slot,b.slot))continue;
+    if(a.guruId===b.guruId)out.push({jenis:"guru",tugasIds:[a.id,b.id],pesan:"Bentrok guru: "+(guruName[a.guruId]||"?")+" mengajar tumpang tindih — "+label(a)+" dan "+label(b)+"."});
+    if(a.rombelId===b.rombelId)out.push({jenis:"rombel",tugasIds:[a.id,b.id],pesan:"Bentrok rombel: "+(rombelName[a.rombelId]||"?")+" punya penugasan tumpang tindih — "+label(a)+" dan "+label(b)+"."});
+    var ra=String(a.ruang||"").trim().toLowerCase(),rb=String(b.ruang||"").trim().toLowerCase();
+    if(ra&&ra===rb&&a.rombelId!==b.rombelId)out.push({jenis:"ruang",tugasIds:[a.id,b.id],pesan:"Bentrok ruang: "+a.ruang+" dipakai tumpang tindih — "+label(a)+" dan "+label(b)+"."});
+  }
   return out;
 }
 function validId(id){return typeof id==="string"&&/^[A-Za-z0-9_-]{1,80}$/.test(id)}
+function migrasiData(d){if(d&&Array.isArray(d.tugas))d.tugas.forEach(function(t){
+   if(t&&t.jenis!=="tatap"&&t.jenis!=="tambahan")t.jenis="tatap";});return d}
 function validBackup(o){
   if(!o||o.app!=="waka-kurikulum.v1"||!o.profile||typeof o.profile!=="object"||Array.isArray(o.profile)||!o.data||o.data.versi!==1)return false;
   var d=o.data;
@@ -538,57 +563,57 @@ function seed(){/* Dataset contoh kanonik: 12 guru, 6 rombel (1A 26, 2A 27, 3A 2
   {id:"r5",nama:"5A",tingkat:"5",program:"",siswa:28,waliId:"g5"},
   {id:"r6",nama:"6A",tingkat:"6",program:"",siswa:27,waliId:"g6"}],
  tugas:[
-  {id:"t1",guruId:"g1",mapelId:"m2",rombelId:"r1",jp:6,hari:"Senin",slot:"1-6",ruang:"R. 1A",ket:""},
-  {id:"t2",guruId:"g1",mapelId:"m1",rombelId:"r1",jp:5,hari:"Senin",slot:"1-5",ruang:"R. 1A",ket:""},
-  {id:"t3",guruId:"g1",mapelId:"m7",rombelId:"r1",jp:4,hari:"Senin",slot:"1-4",ruang:"R. 1A",ket:""},
-  {id:"t4",guruId:"g11",mapelId:"m8",rombelId:"r1",jp:3,hari:"Senin",slot:"1-3",ruang:"R. 1A",ket:""},
-  {id:"t5",guruId:"g9",mapelId:"m5",rombelId:"r1",jp:3,hari:"Senin",slot:"4-6",ruang:"Lapangan",ket:""},
-  {id:"t6",guruId:"g10",mapelId:"m6",rombelId:"r1",jp:3,hari:"Senin",slot:"6-8",ruang:"R. 1A",ket:""},
-  {id:"t7",guruId:"g2",mapelId:"m2",rombelId:"r2",jp:6,hari:"Senin",slot:"1-6",ruang:"R. 2A",ket:""},
-  {id:"t8",guruId:"g2",mapelId:"m1",rombelId:"r2",jp:5,hari:"Senin",slot:"1-5",ruang:"R. 2A",ket:""},
-  {id:"t9",guruId:"g2",mapelId:"m7",rombelId:"r2",jp:4,hari:"Senin",slot:"1-4",ruang:"R. 2A",ket:""},
-  {id:"t10",guruId:"g11",mapelId:"m8",rombelId:"r2",jp:3,hari:"Senin",slot:"4-6",ruang:"R. 2A",ket:""},
-  {id:"t11",guruId:"g9",mapelId:"m5",rombelId:"r2",jp:3,hari:"Senin",slot:"1-3",ruang:"Lapangan",ket:""},
-  {id:"t12",guruId:"g10",mapelId:"m6",rombelId:"r2",jp:3,hari:"Selasa",slot:"1-3",ruang:"R. 2A",ket:""},
-  {id:"t13",guruId:"g3",mapelId:"m2",rombelId:"r3",jp:6,hari:"Senin",slot:"1-6",ruang:"R. 3A",ket:""},
-  {id:"t14",guruId:"g3",mapelId:"m1",rombelId:"r3",jp:5,hari:"Senin",slot:"1-5",ruang:"R. 3A",ket:""},
-  {id:"t15",guruId:"g3",mapelId:"m3",rombelId:"r3",jp:4,hari:"Senin",slot:"1-4",ruang:"R. 3A",ket:""},
-  {id:"t16",guruId:"g3",mapelId:"m7",rombelId:"r3",jp:4,hari:"Senin",slot:"5-8",ruang:"R. 3A",ket:""},
-  {id:"t17",guruId:"g3",mapelId:"m8",rombelId:"r3",jp:3,hari:"Senin",slot:"1-3",ruang:"R. 3A",ket:""},
-  {id:"t18",guruId:"g11",mapelId:"m4",rombelId:"r3",jp:3,hari:"",slot:"",ruang:"R. 3A",ket:"CONTOH jadwal belum lengkap"},
-  {id:"t19",guruId:"g9",mapelId:"m5",rombelId:"r3",jp:3,hari:"Senin",slot:"6-8",ruang:"Lapangan",ket:""},
-  {id:"t20",guruId:"g10",mapelId:"m6",rombelId:"r3",jp:3,hari:"Senin",slot:"4-6",ruang:"R. 3A",ket:""},
-  {id:"t21",guruId:"g4",mapelId:"m1",rombelId:"r4",jp:5,hari:"Senin",slot:"1-5",ruang:"R. 4A",ket:""},
-  {id:"t22",guruId:"g4",mapelId:"m3",rombelId:"r4",jp:5,hari:"Senin",slot:"4-8",ruang:"R. 4A",ket:""},
-  {id:"t23",guruId:"g4",mapelId:"m7",rombelId:"r4",jp:4,hari:"Senin",slot:"1-4",ruang:"R. 4A",ket:""},
-  {id:"t24",guruId:"g4",mapelId:"m8",rombelId:"r4",jp:3,hari:"Senin",slot:"1-3",ruang:"R. 4A",ket:""},
-  {id:"t25",guruId:"g8",mapelId:"m2",rombelId:"r4",jp:6,hari:"Senin",slot:"1-6",ruang:"R. 4A",ket:""},
-  {id:"t26",guruId:"g8",mapelId:"m4",rombelId:"r4",jp:4,hari:"Senin",slot:"5-8",ruang:"R. 4A",ket:""},
-  {id:"t27",guruId:"g9",mapelId:"m5",rombelId:"r4",jp:3,hari:"Selasa",slot:"1-3",ruang:"Lapangan",ket:""},
-  {id:"t28",guruId:"g10",mapelId:"m6",rombelId:"r4",jp:3,hari:"Selasa",slot:"4-6",ruang:"R. 4A",ket:""},
-  {id:"t29",guruId:"g5",mapelId:"m2",rombelId:"r5",jp:6,hari:"Senin",slot:"1-6",ruang:"R. 5A",ket:""},
-  {id:"t30",guruId:"g5",mapelId:"m7",rombelId:"r5",jp:4,hari:"Senin",slot:"1-4",ruang:"R. 5A",ket:""},
-  {id:"t31",guruId:"g5",mapelId:"m8",rombelId:"r5",jp:3,hari:"Senin",slot:"1-3",ruang:"R. 5A",ket:""},
-  {id:"t32",guruId:"g7",mapelId:"m1",rombelId:"r5",jp:5,hari:"Senin",slot:"1-5",ruang:"R. 5A",ket:""},
-  {id:"t33",guruId:"g7",mapelId:"m3",rombelId:"r5",jp:5,hari:"Kamis",slot:"1-5",ruang:"Ruang praktik IPA",ket:""},
-  {id:"t34",guruId:"g8",mapelId:"m4",rombelId:"r5",jp:4,hari:"Selasa",slot:"1-4",ruang:"R. 5A",ket:""},
-  {id:"t35",guruId:"g9",mapelId:"m5",rombelId:"r5",jp:3,hari:"Selasa",slot:"4-6",ruang:"Lapangan",ket:""},
-  {id:"t36",guruId:"g10",mapelId:"m6",rombelId:"r5",jp:3,hari:"Selasa",slot:"6-8",ruang:"R. 5A",ket:""},
-  {id:"t37",guruId:"g6",mapelId:"m2",rombelId:"r6",jp:6,hari:"Senin",slot:"1-6",ruang:"R. 6A",ket:""},
-  {id:"t38",guruId:"g6",mapelId:"m7",rombelId:"r6",jp:4,hari:"Senin",slot:"1-4",ruang:"R. 6A",ket:""},
-  {id:"t39",guruId:"g6",mapelId:"m8",rombelId:"r6",jp:3,hari:"Senin",slot:"1-3",ruang:"R. 6A",ket:""},
-  {id:"t40",guruId:"g7",mapelId:"m1",rombelId:"r6",jp:5,hari:"Senin",slot:"4-8",ruang:"R. 6A",ket:""},
-  {id:"t41",guruId:"g7",mapelId:"m3",rombelId:"r6",jp:5,hari:"Kamis",slot:"1-5",ruang:"Ruang praktik IPA",ket:"CONTOH BENTROK, perbaiki jamnya"},
-  {id:"t42",guruId:"g8",mapelId:"m4",rombelId:"r6",jp:4,hari:"Selasa",slot:"5-8",ruang:"R. 6A",ket:""},
-  {id:"t43",guruId:"g9",mapelId:"m5",rombelId:"r6",jp:3,hari:"Selasa",slot:"6-8",ruang:"Lapangan",ket:""},
-  {id:"t44",guruId:"g10",mapelId:"m6",rombelId:"r6",jp:3,hari:"Rabu",slot:"1-3",ruang:"R. 6A",ket:""}],
+  {id:"t1",guruId:"g1",mapelId:"m2",rombelId:"r1",jp:6,jenis:"tatap",hari:"Senin",slot:"1-6",ruang:"R. 1A",ket:""},
+  {id:"t2",guruId:"g1",mapelId:"m1",rombelId:"r1",jp:5,jenis:"tatap",hari:"Selasa",slot:"1-5",ruang:"R. 1A",ket:""},
+  {id:"t3",guruId:"g1",mapelId:"m7",rombelId:"r1",jp:4,jenis:"tatap",hari:"Rabu",slot:"1-4",ruang:"R. 1A",ket:""},
+  {id:"t4",guruId:"g11",mapelId:"m8",rombelId:"r1",jp:3,jenis:"tatap",hari:"Selasa",slot:"6-8",ruang:"R. 1A",ket:""},
+  {id:"t5",guruId:"g9",mapelId:"m5",rombelId:"r1",jp:3,jenis:"tatap",hari:"Rabu",slot:"5-7",ruang:"Lapangan",ket:""},
+  {id:"t6",guruId:"g10",mapelId:"m6",rombelId:"r1",jp:3,jenis:"tatap",hari:"Kamis",slot:"1-3",ruang:"R. 1A",ket:""},
+  {id:"t7",guruId:"g2",mapelId:"m2",rombelId:"r2",jp:6,jenis:"tatap",hari:"Senin",slot:"1-6",ruang:"R. 2A",ket:""},
+  {id:"t8",guruId:"g2",mapelId:"m1",rombelId:"r2",jp:5,jenis:"tatap",hari:"Selasa",slot:"1-5",ruang:"R. 2A",ket:""},
+  {id:"t9",guruId:"g2",mapelId:"m7",rombelId:"r2",jp:4,jenis:"tatap",hari:"Rabu",slot:"1-4",ruang:"R. 2A",ket:""},
+  {id:"t10",guruId:"g11",mapelId:"m8",rombelId:"r2",jp:3,jenis:"tatap",hari:"Rabu",slot:"5-7",ruang:"R. 2A",ket:""},
+  {id:"t11",guruId:"g9",mapelId:"m5",rombelId:"r2",jp:3,jenis:"tatap",hari:"Selasa",slot:"6-8",ruang:"Lapangan",ket:""},
+  {id:"t12",guruId:"g10",mapelId:"m6",rombelId:"r2",jp:3,jenis:"tatap",hari:"Kamis",slot:"4-6",ruang:"R. 2A",ket:""},
+  {id:"t13",guruId:"g3",mapelId:"m2",rombelId:"r3",jp:6,jenis:"tatap",hari:"Senin",slot:"1-6",ruang:"R. 3A",ket:""},
+  {id:"t14",guruId:"g3",mapelId:"m1",rombelId:"r3",jp:5,jenis:"tatap",hari:"Selasa",slot:"1-5",ruang:"R. 3A",ket:""},
+  {id:"t15",guruId:"g3",mapelId:"m3",rombelId:"r3",jp:4,jenis:"tatap",hari:"Rabu",slot:"1-4",ruang:"R. 3A",ket:""},
+  {id:"t16",guruId:"g3",mapelId:"m7",rombelId:"r3",jp:4,jenis:"tatap",hari:"Rabu",slot:"5-8",ruang:"R. 3A",ket:""},
+  {id:"t17",guruId:"g3",mapelId:"m8",rombelId:"r3",jp:3,jenis:"tatap",hari:"Selasa",slot:"6-8",ruang:"R. 3A",ket:""},
+  {id:"t18",guruId:"g11",mapelId:"m4",rombelId:"r3",jp:3,jenis:"tatap",hari:"",slot:"",ruang:"R. 3A",ket:"CONTOH jadwal belum lengkap"},
+  {id:"t19",guruId:"g9",mapelId:"m5",rombelId:"r3",jp:3,jenis:"tatap",hari:"Kamis",slot:"1-3",ruang:"Lapangan",ket:""},
+  {id:"t20",guruId:"g10",mapelId:"m6",rombelId:"r3",jp:3,jenis:"tatap",hari:"Jumat",slot:"1-3",ruang:"R. 3A",ket:""},
+  {id:"t21",guruId:"g4",mapelId:"m1",rombelId:"r4",jp:5,jenis:"tatap",hari:"Senin",slot:"1-5",ruang:"R. 4A",ket:""},
+  {id:"t22",guruId:"g4",mapelId:"m3",rombelId:"r4",jp:5,jenis:"tatap",hari:"Selasa",slot:"1-5",ruang:"R. 4A",ket:""},
+  {id:"t23",guruId:"g4",mapelId:"m7",rombelId:"r4",jp:4,jenis:"tatap",hari:"Rabu",slot:"1-4",ruang:"R. 4A",ket:""},
+  {id:"t24",guruId:"g4",mapelId:"m8",rombelId:"r4",jp:3,jenis:"tatap",hari:"Senin",slot:"6-8",ruang:"R. 4A",ket:""},
+  {id:"t25",guruId:"g8",mapelId:"m2",rombelId:"r4",jp:6,jenis:"tatap",hari:"Kamis",slot:"1-6",ruang:"R. 4A",ket:""},
+  {id:"t26",guruId:"g8",mapelId:"m4",rombelId:"r4",jp:4,jenis:"tatap",hari:"Rabu",slot:"5-8",ruang:"R. 4A",ket:""},
+  {id:"t27",guruId:"g9",mapelId:"m5",rombelId:"r4",jp:3,jenis:"tatap",hari:"Jumat",slot:"1-3",ruang:"Lapangan",ket:""},
+  {id:"t28",guruId:"g10",mapelId:"m6",rombelId:"r4",jp:3,jenis:"tatap",hari:"Selasa",slot:"6-8",ruang:"R. 4A",ket:""},
+  {id:"t29",guruId:"g5",mapelId:"m2",rombelId:"r5",jp:6,jenis:"tatap",hari:"Senin",slot:"1-6",ruang:"R. 5A",ket:""},
+  {id:"t30",guruId:"g5",mapelId:"m7",rombelId:"r5",jp:4,jenis:"tatap",hari:"Selasa",slot:"1-4",ruang:"R. 5A",ket:""},
+  {id:"t31",guruId:"g5",mapelId:"m8",rombelId:"r5",jp:3,jenis:"tatap",hari:"Selasa",slot:"5-7",ruang:"R. 5A",ket:""},
+  {id:"t32",guruId:"g7",mapelId:"m1",rombelId:"r5",jp:5,jenis:"tatap",hari:"Rabu",slot:"1-5",ruang:"R. 5A",ket:""},
+  {id:"t33",guruId:"g7",mapelId:"m3",rombelId:"r5",jp:5,jenis:"tatap",hari:"Kamis",slot:"1-5",ruang:"Ruang praktik IPA",ket:""},
+  {id:"t34",guruId:"g8",mapelId:"m4",rombelId:"r5",jp:4,jenis:"tatap",hari:"Jumat",slot:"1-4",ruang:"R. 5A",ket:""},
+  {id:"t35",guruId:"g9",mapelId:"m5",rombelId:"r5",jp:3,jenis:"tatap",hari:"Kamis",slot:"6-8",ruang:"Lapangan",ket:""},
+  {id:"t36",guruId:"g10",mapelId:"m6",rombelId:"r5",jp:3,jenis:"tatap",hari:"Rabu",slot:"6-8",ruang:"R. 5A",ket:""},
+  {id:"t37",guruId:"g6",mapelId:"m2",rombelId:"r6",jp:6,jenis:"tatap",hari:"Senin",slot:"1-6",ruang:"R. 6A",ket:""},
+  {id:"t38",guruId:"g6",mapelId:"m7",rombelId:"r6",jp:4,jenis:"tatap",hari:"Selasa",slot:"1-4",ruang:"R. 6A",ket:""},
+  {id:"t39",guruId:"g6",mapelId:"m8",rombelId:"r6",jp:3,jenis:"tatap",hari:"Selasa",slot:"5-7",ruang:"R. 6A",ket:""},
+  {id:"t40",guruId:"g7",mapelId:"m1",rombelId:"r6",jp:5,jenis:"tatap",hari:"Jumat",slot:"1-5",ruang:"R. 6A",ket:""},
+  {id:"t41",guruId:"g7",mapelId:"m3",rombelId:"r6",jp:5,jenis:"tatap",hari:"Kamis",slot:"1-5",ruang:"Ruang praktik IPA",ket:"CONTOH BENTROK, perbaiki jamnya"},
+  {id:"t42",guruId:"g8",mapelId:"m4",rombelId:"r6",jp:4,jenis:"tatap",hari:"Rabu",slot:"1-4",ruang:"R. 6A",ket:""},
+  {id:"t43",guruId:"g9",mapelId:"m5",rombelId:"r6",jp:3,jenis:"tatap",hari:"Jumat",slot:"6-8",ruang:"Lapangan",ket:""},
+  {id:"t44",guruId:"g10",mapelId:"m6",rombelId:"r6",jp:3,jenis:"tatap",hari:"Sabtu",slot:"1-3",ruang:"R. 6A",ket:""}],
  config:{ambangMin:0,ambangMaks:0,skNomor:"",skTanggal:iso(),
   skMenimbang:"bahwa untuk kelancaran proses pembelajaran perlu ditetapkan pembagian tugas mengajar guru;\nbahwa guru yang namanya tercantum dalam lampiran dipandang cakap dan memenuhi syarat untuk melaksanakan tugas tersebut.",
-  skMengingat:"Permendikdasmen tentang beban kerja guru yang berlaku (verifikasi teks resmi);\nKurikulum satuan pendidikan dan struktur kurikulum sekolah tahun pelajaran berjalan."}}}
+  skMengingat:"Peraturan menteri tentang beban kerja guru yang berlaku — isi nomor dan tahun sesuai teks resmi (Permendikbudristek Nomor … Tahun …);\nKurikulum satuan pendidikan dan struktur kurikulum sekolah tahun pelajaran berjalan."}}}
 var data,prof;
 try{data=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){data=seed()}
 try{prof=JSON.parse(localStorage.getItem(PK))||profile()}catch(e){prof=profile()}
-if(!validBackup({app:"waka-kurikulum.v1",profile:prof,data:data})){data=seed();prof=profile()}
+migrasiData(data);if(!validBackup({app:"waka-kurikulum.v1",profile:prof,data:data})){data=seed();prof=profile()}
 function save(){
   var oldD=localStorage.getItem(KEY),oldP=localStorage.getItem(PK);
   try{localStorage.setItem(KEY,JSON.stringify(data));localStorage.setItem(PK,JSON.stringify(prof))}
@@ -609,10 +634,10 @@ var editGuru=null,editMapel=null,editRombel=null,editTugas=null;
 
 function renderExample(){$("example").innerHTML=prof.contoh?'<div class="example"><b>DATA CONTOH.</b> Nama sekolah, guru, dan penugasan di bawah adalah contoh (termasuk satu contoh bentrok dan satu jadwal tak lengkap). Ganti lewat tab Profil &amp; File Cadangan dan daftar data sebelum dipakai.</div>':""}
 function bentrokHTML(list){
-  if(!list.length)return '<p><span class="pill ok">Tidak ada jadwal bentrok</span> Semua penugasan terjadwal tanpa guru atau rombel yang bentrok.</p>';
+  if(!list.length)return '<p><span class="pill ok">Tidak ada jadwal bentrok</span> Semua penugasan terjadwal tanpa bentrok guru, rombel, atau ruang (termasuk tumpang tindih jam).</p>';
   return '<ul class="rapat">'+list.map(function(b){
     var cls=b.jenis==="tak-lengkap"?"low":"bad";
-    var label=b.jenis==="tak-lengkap"?"Jadwal belum lengkap":(b.jenis==="guru"?"Bentrok guru":"Bentrok rombel");
+    var label=b.jenis==="tak-lengkap"?"Jadwal belum lengkap":(b.jenis==="guru"?"Bentrok guru":(b.jenis==="ruang"?"Bentrok ruang":"Bentrok rombel"));
     return '<li><span class="pill '+cls+'">'+esc(label)+'</span> '+esc(b.pesan)+'</li>'}).join("")+"</ul>";
 }
 function renderDash(){
@@ -687,7 +712,10 @@ function renderProf(){
   $("profForm").innerHTML=PROF_FIELDS.map(function(f){
     return '<div><label for="p_'+f[0]+'">'+esc(f[1])+'</label><input id="p_'+f[0]+'" data-p="'+f[0]+'" value="'+esc(prof[f[0]]||"")+'"></div>'}).join("");
 }
-function renderAll(){renderExample();renderDash();renderGuru();renderMaster();renderSelects();renderTugas();renderBeban();renderSk();renderProf()}
+function isiJadwalRombel(){var el=$("jadwalRombel");if(!el)return;var old=el.value;
+ el.innerHTML='<option value="">Semua rombel</option>'+data.rombel.map(function(r){return '<option value="'+esc(r.id)+'">'+esc(r.nama)+'</option>'}).join("");
+ if(old)el.value=old}
+function renderAll(){isiJadwalRombel();renderExample();renderDash();renderGuru();renderMaster();renderSelects();renderTugas();renderBeban();renderSk();renderProf()}
 
 function clearGuru(){editGuru=null;["gNama","gNip","gJabatan"].forEach(function(id){$(id).value=""});$("gEkuiv").value=0}
 $("saveGuru").onclick=function(){
@@ -799,7 +827,7 @@ $("upBackup").addEventListener("change",function(){
   var r=new FileReader();
   r.onload=function(){
     var o;try{o=JSON.parse(String(r.result))}catch(e){$("backupMsg").innerHTML='<div class="warn">Isi file cadangan tidak bisa dibaca. Data lama tetap ada.</div>';return}
-    if(!validBackup(o)){$("backupMsg").innerHTML='<div class="warn">File cadangan ditolak karena isinya tidak cocok untuk alat ini. Data lama tetap ada.</div>';return}
+    if(o&&o.data)migrasiData(o.data);if(!validBackup(o)){$("backupMsg").innerHTML='<div class="warn">File cadangan ditolak karena isinya tidak cocok untuk alat ini. Data lama tetap ada.</div>';return}
     if(!confirm("Memulihkan akan mengganti seluruh data dan profil saat ini dengan isi file cadangan. Data yang diganti tidak bisa dikembalikan. Lanjutkan?"))return;
     var oldData=data,oldProf=prof;data=o.data;prof=o.profile;
     try{save()}catch(e){data=oldData;prof=oldProf;renderAll();return}
@@ -869,7 +897,7 @@ $("printSk").onclick=function(){
    (bentrok.length?'<p class="foot"><b>Perhatian:</b> masih ada '+bentrok.length+' catatan bentrok/jadwal tak lengkap pada data saat SK dicetak. Periksa tab Beban &amp; Bentrok sebelum SK ditandatangani.</p>':"")+
    '<div class="isi"><p><b>Tembusan:</b></p><ol><li>Arsip;</li><li>Guru yang bersangkutan.</li></ol></div>'+
    '<div class="ttd"><div class="box">Ditetapkan di '+esc(prof.kota||"…………")+'<br>pada tanggal '+tglIndo(data.config.skTanggal)+'<br>Kepala Sekolah,<div class="space"></div><b><u>'+esc(prof.kepsek||"……………………")+'</u></b>'+(prof.nipKepsek?'<br>NIP. '+esc(prof.nipKepsek):"")+'</div></div>'+
-   '<p class="foot">Catatan: dokumen GENERIK-WAJAR hasil alat pendamping administrasi. Verifikasi dasar hukum, ekuivalensi, dan kesesuaian data dengan Dapodik sebelum ditandatangani.</p></div>');
+   '<p class="foot">Catatan: dokumen hasil alat pendamping administrasi. Verifikasi dasar hukum, ekuivalensi, dan kesesuaian data dengan Dapodik sebelum ditandatangani.</p></div>');
 };
 $("printBeban").onclick=function(){
   printHTML('<div class="land">'+kopHTML()+
@@ -878,6 +906,27 @@ $("printBeban").onclick=function(){
    '<table><thead><tr><th>No</th><th>Guru / Jabatan Tambahan</th><th>Tatap Muka</th><th>Tugas Tambahan</th><th>Ekuivalensi</th><th>Total JP</th><th>Status Ambang</th></tr></thead><tbody>'+bebanRowsHTML()+'</tbody></table>'+
    '<p class="foot">Catatan: ekuivalensi tugas tambahan mengikuti ketentuan beban kerja guru yang berlaku; verifikasi di Dapodik. Rumus: Total = tatap muka + tugas tambahan + ekuivalensi jabatan. Ambang bawah '+fmtJP(data.config.ambangMin)+' JP, ambang atas '+fmtJP(data.config.ambangMaks)+' JP (0 = nonaktif), ditetapkan sekolah.</p>'+
    '<div class="ttd"><div class="box">'+esc(prof.kota||"…………")+', '+tglIndo(iso())+'<br>Kepala Sekolah,<div class="space"></div><b><u>'+esc(prof.kepsek||"……………………")+'</u></b>'+(prof.nipKepsek?'<br>NIP. '+esc(prof.nipKepsek):"")+'</div></div></div>');
+};
+$("printJadwalRombel").onclick=function(){
+  var hariList=["Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+  var pilih=$("jadwalRombel").value;
+  var rombels=data.rombel.filter(function(r){return !pilih||r.id===pilih});
+  if(!rombels.length){$("printArea").innerHTML="";return alert("Belum ada rombel. Tambah rombel dan pembagian tugas dulu, lalu cetak jadwalnya.");}
+  var sheets=rombels.map(function(r){
+   var rows=hariList.map(function(h){
+    var cells=[];
+    for(var jam=1;jam<=8;jam++){
+     var ts=data.tugas.filter(function(t){return t.rombelId===r.id&&String(t.hari||"").toLowerCase()===h.toLowerCase()&&parseSlot(t.slot)&&parseSlot(t.slot).some(function(p){return jam>=p[0]&&jam<=p[1]&&p[1]<=12})});
+     cells.push("<td>"+ts.map(function(t){return "<b>"+esc(mapelName(t.mapelId))+"</b><br>"+esc(guruName(t.guruId))+(t.ruang?"<br>"+esc(t.ruang):"")}).join("<hr>")+"</td>");
+    }
+    return "<tr><th>"+h+"</th>"+cells.join("")+"</tr>"}).join("");
+   var lain=data.tugas.filter(function(t){return t.rombelId===r.id&&(!t.hari||!parseSlot(t.slot)||parseSlot(t.slot).some(function(p){return p[1]>12}))});
+   return '<div class="land">'+kopHTML()+'<div class="judul">Jadwal Pelajaran Kelas '+esc(r.nama)+'</div>'
+    +'<div class="meta">Tahun Pelajaran '+esc(prof.tapel||"")+' Semester '+esc(prof.semester||"")+(r.waliId?' · Wali kelas '+esc(guruName(r.waliId)):"")+'</div>'
+    +'<table><thead><tr><th>Hari</th>'+[1,2,3,4,5,6,7,8].map(function(j){return "<th>Jam "+j+"</th>"}).join("")+'</tr></thead><tbody>'+rows+'</tbody></table>'
+    +(lain.length?'<p class="foot">Belum terjadwal / format jam lain: '+lain.map(function(t){return esc(mapelName(t.mapelId))+" ("+esc([t.hari,t.slot].filter(Boolean).join(" "))+")"}).join(", ")+'.</p>':"")
+    +'<div class="ttd"><div class="box">'+esc(prof.kota||"…………")+', '+tglIndo(iso())+'<br>Kepala Sekolah,<div class="space"></div><b><u>'+esc(prof.kepsek||"……………………")+'</u></b>'+(prof.nipKepsek?'<br>NIP. '+esc(prof.nipKepsek):"")+'</div></div></div>'});
+  printHTML(sheets.join(""));
 };
 $("tabs").addEventListener("click",function(e){
   var b=e.target.closest("button[data-tab]");if(!b)return;

@@ -1,5 +1,5 @@
 # DewantoroLABS: panduan pakai
-Versi 2026.12.19-r19 lokal. Web saja, tidak ada APK atau EXE. Harga pada panduan ini sama dengan harga pada halaman Harga, kartu paket, formulir pembelian, keterangan menu terkunci, contoh invoice, dan contoh sertifikat lisensi.
+Versi 2026.12.19-r20. Aplikasi berjalan di web. Harga pada panduan ini sama dengan harga pada halaman Harga, kartu paket, formulir pembelian, keterangan menu terkunci, contoh invoice, dan contoh sertifikat lisensi.
 
 ## Harga dan paket
 | Paket | Harga | Layanan termasuk |
@@ -39,18 +39,18 @@ Upgrade paket: data tetap di browser yang sama, penjual menerbitkan kode aktivas
 
 ## Pakai harian
 - Isi **Kop sekolah** dulu di Data dan perangkat supaya kop dan tanda tangan cetakan benar. Halaman Pekerjaan hari ini memberi pengingat bila kop sekolah belum diisi.
-- Di **Laporan Dana BOS**, periksa **Profil Sekolah** dan saldo awal, lalu catat transaksi di **Transaksi** atau impor BKU ARKAS di **Import ARKAS**.
+- Di **Laporan Dana BOS**, periksa **Profil Sekolah** dan saldo awal, isi pagu di **RKAS (Pagu)** atau impor pagu XLSX/CSV, lalu catat/perbaiki transaksi di **Transaksi** atau impor BKU ARKAS di **Import ARKAS**. RKAS kosong dinyatakan pagu belum diisi, tidak dihitung dari pengeluaran.
 - Laporan bulanan, triwulan/tahap, semester, dan tahunan dicetak dari **Report / Laporan** di dalam tool Laporan Dana BOS.
 - Saldo dihitung dari saldo awal bank/tunai dan transaksi yang tercatat. Draf lama dari versi sebelumnya, bila ada, tampil di Pekerjaan hari ini dan belum ikut saldo; catat ulang di Transaksi Laporan Dana BOS.
 - **Sebelas tool utama** terbuka utuh di dalam aplikasi, dengan register, impor, dan cetaknya sendiri. Di Absensi, tandai Hadir, Sakit, Izin, Alpa; rekap bulanan terhitung dari tanda itu. Kop sekolah yang disimpan diteruskan ke profil tool yang masih kosong atau masih data contoh; profil tool yang sudah diisi berbeda tidak ditimpa tanpa persetujuan samakan.
 - Paket Akreditasi: isi tenggat di **Kesiapan Akreditasi**. Di **Indeks Bukti**, periksa bukti dari alat (Dana BOS, Kepala Sekolah, Perangkat Pembelajaran, Waka Kurikulum, dan Sarpras) sebelum dimasukkan, atau catat bukti lain sendiri; bukti dari tool lain belum dipanen otomatis. Di **Pemetaan Bukti ke 14 Butir**, atur tautan, kekuatan, bagian dokumen, klaim, penanggung jawab, dan tenggat tiap butir. **Penyusun DKA** berstatus draf dan salin finalnya terkunci menunggu redaksi indikator resmi. **Dokumen Utama dan Iklim** mencatat dokumen unggahan Sispena (diunggah sekolah sendiri) dan checklist iklim butir 10-14. **Persiapan Visitasi** berisi agenda, responden, berkas fisik, celah, dan cari bukti cepat. **Ekspor Paket Akreditasi** membekukan paket ZIP berlabel DRAFT INTERNAL. **SPMI dan Tindak Lanjut** mencatat siklus 6M dan tindak lanjut; catatannya bukan laporan resmi SPMI. Bukan janji lolos; aplikasi tidak mengisi Sispena.
 
 ## Impor dan ekspor
-Impor dan ekspor ada di dalam tiap tool: impor siswa dan ekspor rekap di Absensi, impor BKU ARKAS di Laporan Dana BOS, impor register/katalog/inventaris di tool masing-masing. Contoh transaksi CSV lama `contoh-transaksi.csv` masih disertakan sebagai contoh bentuk data, bukan jalur impor aplikasi.
+Impor dan ekspor ada di dalam tiap tool: impor siswa dan ekspor rekap di Absensi, impor BKU ARKAS serta unduh BKU CSV/XLSX dan impor pagu RKAS XLSX/CSV di Laporan Dana BOS, impor register/katalog/inventaris di tool masing-masing. Contoh transaksi CSV lama `contoh-transaksi.csv` masih disertakan sebagai contoh bentuk data, bukan jalur impor aplikasi.
 - Tool terkunci tidak bisa diimpor, diekspor, atau dicetak sebelum naik paket.
 
 ## Cetak
-- Dokumen sebelas tool utama dicetak dari tombol cetak di dalam tool-nya. Laporan Dana BOS memakai kertas Legal sesuai format laporannya; tool lain umumnya F4.
+- Dokumen sebelas tool utama dicetak dari tombol cetak di dalam tool-nya. Laporan Dana BOS memakai kertas Legal 8,5 x 14 inci termasuk BKP; tool lain dan dokumen akreditasi F4 215 x 330 mm. Invoice, kwitansi, dan sertifikat lisensi dicetak dari Data dan perangkat; identitas penjual diisi pemilik di konfigurasi, kosong tampil sebagai garis kosong.
 - Menu terkunci tidak bisa dicetak.
 
 ## Salinan cadangan

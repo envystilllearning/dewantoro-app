@@ -46,7 +46,7 @@
      berkas:'tools/tabungan.html',kunciData:['tabunganSiswa.v1.data'],
      ringkasan:'Setor dan tarik tabungan siswa tercatat per siswa, saldo dan rekap kelas terhitung sendiri.',
      kerja:'Pekerjaan: guru mencatat setoran dan penarikan tabungan siswa; saldo tiap siswa dan rekap per kelas terhitung dari catatan itu.',
-     hasil:'Dokumen: buku/kartu tabungan siswa, rekap kelas, rekap bulanan antar-kelas, dan berita acara serah terima akhir tahun siap cetak.',
+     hasil:'Dokumen: buku/kartu tabungan per siswa dan semua siswa satu kelas, rekap kelas, rekap bulanan antar-kelas, dan berita acara serah terima akhir tahun siap cetak.',
      items:[it('tabungan-ringkasan','Ringkasan'),it('tabungan-profil','Profil Sekolah'),
        it('tabungan-data-siswa','Data Siswa'),it('tabungan-setor-tarik','Catatan Setor/Tarik'),
        it('tabungan-rekap','Rekap per Kelas & Cetak'),it('tabungan-cadangan','File Cadangan')]},
@@ -54,7 +54,7 @@
     {id:'data',nama:'Data dan perangkat',pemilik:'guru',jenis:'native',semuaPaket:true,
      ringkasan:'Bagian pendukung, bukan pekerjaan utama. Salinan cadangan menjaga pekerjaan yang sudah selesai tidak hilang saat ganti perangkat atau browser.',
      kerja:'Pekerjaan: mengunduh salinan cadangan, mengisi kop sekolah, memeriksa lisensi, dan memasang aplikasi di layar utama.',
-     hasil:'Hasil: berkas salinan cadangan dan kop cetakan yang benar.',
+     hasil:'Hasil: berkas salinan cadangan, kop cetakan yang benar, serta invoice, kwitansi, dan sertifikat lisensi siap cetak.',
      items:[it('salinan-cadangan','Salinan cadangan dan pulihkan',{view:'data',bagian:'data-backup',panel:['data-backup','data-error','panel-reset']}),
        it('kop-sekolah','Kop sekolah',{view:'data',bagian:'data-sekolah',panel:['data-sekolah']}),
        it('pasang-layar-utama','Pasang di layar utama',{view:'data',bagian:'data-simpan',panel:['data-simpan']}),
@@ -65,7 +65,7 @@
      berkas:'tools/administrasi-tu.html',kunciData:['administrasi-tu.v1.data'],
      ringkasan:'Register siswa, agenda surat masuk/keluar, mutasi, dan surat keterangan dari satu register.',
      kerja:'Pekerjaan: tata usaha mencatat register siswa, agenda surat masuk dan keluar, mutasi, lalu membuat surat keterangan dan surat tugas dengan nomor otomatis.',
-     hasil:'Dokumen: register siswa, agenda surat, surat keterangan siswa aktif, surat pindah/mutasi, dan surat tugas siap cetak.',
+     hasil:'Dokumen: register siswa, agenda surat masuk/keluar dan disposisi terpilih, rekap TU, surat keterangan aktif/lulus/berkelakuan baik/domisili/beda nama, surat pindah/mutasi, dan surat tugas siap cetak.',
      items:[it('tu-profil','Profil'),it('tu-register','Register Siswa'),it('tu-agenda','Agenda Surat'),
        it('tu-mutasi','Mutasi'),it('tu-buat-surat','Buat Surat'),it('tu-rekap','Rekap TU'),
        it('tu-cadangan','File Cadangan')]},
@@ -73,8 +73,8 @@
      berkas:'tools/dana-bos.html',kunciData:['spjbosp.demo.v1.data','spjbosp.demo.v1.profile'],
      ringkasan:'Transaksi Dana BOS dicatat atau diimpor dari BKU ARKAS satu kali. BKU, buku pembantu, dan laporan periode tersusun dari transaksi yang sama, tanpa diketik ulang.',
      kerja:'Pekerjaan: bendahara memeriksa profil sekolah dan saldo awal, mencatat transaksi atau mengimpor BKU ARKAS, lalu mencetak laporan per bulan, triwulan/tahap, semester, atau tahunan.',
-     hasil:'Dokumen: BKU, Buku Pembantu Kas/Bank/Pajak, SPTJM, K7/K7A/K7B/K7C/K8, rekapitulasi dan rincian belanja, RKAS, serta dokumen per transaksi seperti kuitansi dan berita acara siap cetak.',
-     contoh:'https://dewantoro.vvpp.cc/contoh-dokumen.html#contoh-bku',
+     hasil:'Dokumen: BKU CSV/XLSX, Buku Pembantu Kas/Bank/Pajak, SPTJM, K7/K7A/K7B/K7C/K8, rekapitulasi dan rincian belanja, RKAS dari pagu yang diisi/diimpor, bukti persiapan/pembandingan/negosiasi, surat tugas/SPPD, serta dokumen per transaksi seperti kuitansi dan berita acara siap cetak Legal.',
+     contoh:'contoh-dokumen.html#contoh-bku',
      items:[it('bos-dashboard','Dashboard'),it('bos-profil','Profil Sekolah'),
        it('bos-transaksi','Transaksi'),it('bos-impor-arkas','Import ARKAS'),
        it('bos-laporan','Report / Laporan')]},
@@ -82,7 +82,7 @@
      berkas:'tools/kepala-sekolah.html',kunciData:['kepala-sekolah.v1.data'],
      ringkasan:'RKJM/RKT, supervisi guru, daftar bukti kerja, serta rapat dan notulen kepala sekolah.',
      kerja:'Pekerjaan: kepala sekolah menyusun RKJM/RKT, melakukan supervisi, mengumpulkan daftar bukti kerja, dan mencatat rapat beserta notulennya.',
-     hasil:'Dokumen: RKJM/RKT, rekap dan hasil supervisi per guru, daftar bukti kerja, dan notulen rapat siap cetak.',
+     hasil:'Dokumen: sampul, RKJM, RKT, dan lembar pengesahan komite/dinas; rekap dan hasil supervisi per guru; daftar bukti kerja; dan notulen rapat siap cetak.',
      items:[it('kepsek-beranda','Beranda'),it('kepsek-rkjm','RKJM/RKT'),it('kepsek-supervisi','Supervisi'),
        it('kepsek-bukti-kerja','Daftar Bukti Kerja Kepala Sekolah'),it('kepsek-rapat','Rapat & Notulen'),
        it('kepsek-profil-cadangan','Profil & File Cadangan')]},
@@ -90,7 +90,7 @@
      berkas:'tools/waka-kurikulum.html',kunciData:['wakaKurikulum.v1.data','wakaKurikulum.v1.profile'],
      ringkasan:'Pembagian tugas mengajar, beban guru, dan bentrok jadwal terlihat sebelum SK diterbitkan.',
      kerja:'Pekerjaan: waka kurikulum membagi tugas mengajar per guru, mata pelajaran, dan rombel, lalu memeriksa beban dan bentrok hari, slot, serta ruang.',
-     hasil:'Dokumen: SK Pembagian Tugas Mengajar dan rekap beban guru siap cetak.',
+     hasil:'Dokumen: SK Pembagian Tugas Mengajar, rekap beban guru, dan jadwal pelajaran per rombel siap cetak. Bentrok overlap guru, rombel, dan ruang diperiksa.',
      items:[it('waka-beranda','Beranda'),it('waka-guru','Guru'),it('waka-mapel-rombel','Mata Pelajaran & Rombel'),
        it('waka-pembagian-tugas','Pembagian Tugas'),it('waka-beban-bentrok','Beban & Bentrok'),
        it('waka-sk-cetak','SK & Cetak'),it('waka-profil-cadangan','Profil & File Cadangan')]},
@@ -98,7 +98,7 @@
      berkas:'tools/perpustakaan.html',kunciData:['perpustakaan.v1.data'],
      ringkasan:'Katalog, eksemplar, anggota, serta pinjam dan kembali buku perpustakaan.',
      kerja:'Pekerjaan: petugas perpustakaan mencatat katalog dan eksemplar, anggota, lalu peminjaman dan pengembalian dengan jatuh tempo terhitung.',
-     hasil:'Dokumen: label eksemplar, kartu anggota, buku induk, katalog koleksi, dan rekap sirkulasi siap cetak.',
+     hasil:'Dokumen: label eksemplar, kartu anggota, buku induk, katalog koleksi, rekap sirkulasi termasuk denda berjalan, dan surat keterangan bebas pustaka siap cetak.',
      items:[it('perpus-beranda','Beranda'),it('perpus-katalog','Katalog Judul'),it('perpus-eksemplar','Eksemplar'),
        it('perpus-anggota','Anggota'),it('perpus-pinjam','Pinjam & Kembali'),
        it('perpus-laporan','Laporan & Cetak'),it('perpus-profil-cadangan','Profil & File Cadangan')]},
@@ -106,7 +106,7 @@
      berkas:'tools/laboratorium.html',kunciData:['laboratorium.v1.data'],
      ringkasan:'Inventaris dan kartu stok alat/bahan, peminjaman, jadwal, dan jurnal praktikum.',
      kerja:'Pekerjaan: penanggung jawab laboratorium mencatat inventaris dan kartu stok, peminjaman, jadwal praktikum, dan jurnal, dengan alarm stok minimum dan kedaluwarsa.',
-     hasil:'Dokumen: rekap stok, kartu stok tiap alat/bahan, rekap peminjaman, jadwal, dan jurnal praktikum siap cetak.',
+     hasil:'Dokumen: rekap stok, kartu stok per alat/bahan terpilih, rekap peminjaman dan keterlambatan, jadwal, serta jurnal praktikum siap cetak dan CSV.',
      items:[it('lab-beranda','Beranda'),it('lab-inventaris','Inventaris'),it('lab-kartu-stok','Kartu Stok'),
        it('lab-peminjaman','Peminjaman'),it('lab-jadwal','Jadwal Praktikum'),it('lab-jurnal','Jurnal'),
        it('lab-laporan','Laporan & Cetak'),it('lab-profil-cadangan','Profil & File Cadangan')]},
@@ -130,14 +130,14 @@
      kunciData:['akreditasi.v1.data'],
      ringkasan:'Kumpulkan bukti sambil jalan, jangan menunggu tenggat visitasi. Periksa bukti yang bisa ditarik dari Dana BOS, Kepala Sekolah, Perangkat Pembelajaran, Waka Kurikulum, dan Sarpras, atau catat bukti lain sendiri.',
      kerja:'Pekerjaan: memeriksa calon bukti dari lima tool itu sebelum dimasukkan, mencatat bukti lain (nama, tanggal, penanggung jawab, tempat simpan), dan melengkapi tanggal bukti yang belum ada.',
-     hasil:'Hasil: daftar bukti dengan asal, tanggal, dan tempat simpannya. Bukti dari tool lain belum dipanen otomatis; catat sendiri di Indeks Bukti. Hasil akreditasi keputusan asesor.',
-     contoh:'https://dewantoro.vvpp.cc/contoh-dokumen.html#contoh-bukti',
+     hasil:'Dokumen: indeks bukti cetak F4 dengan asal, tanggal, penanggung jawab, dan tempat simpan. Bukti dari tool lain belum dipanen otomatis; catat sendiri di Indeks Bukti. Hasil akreditasi keputusan asesor.',
+     contoh:'contoh-dokumen.html#contoh-bukti',
      items:[it('indeks-periksa-alat','Periksa bukti dari alat'),it('indeks-daftar-bukti','Daftar bukti'),
        it('indeks-catat-bukti','Catat bukti lain')]},
     {id:'pemetaan-bukti',nama:'Pemetaan Bukti ke 14 Butir',pemilik:'akreditasi',jenis:'akreditasi',kunciData:['akreditasi.v1.data'],
      ringkasan:'Matriks 14 butir: bukti mana menempel ke butir mana, seberapa kuat, dan siapa penanggung jawabnya.',
      kerja:'Pekerjaan: tim memetakan tiap bukti ke butir yang sesuai, menandai kekuatan tautannya, menulis klaim sekolah, penanggung jawab, dan tenggat per butir.',
-     hasil:'Dokumen: matriks pemetaan bukti ke 14 butir dan sampul map per butir.',
+     hasil:'Dokumen: matriks pemetaan bukti ke 14 butir dan sampul map 14 butir siap cetak F4.',
      items:[it('pemetaan-matriks','Matriks 14 butir'),it('pemetaan-tautan','Tautan dan kekuatan bukti'),
        it('pemetaan-klaim','Klaim, penanggung jawab, tenggat butir')]},
     {id:'penyusun-dka',nama:'Penyusun DKA',pemilik:'akreditasi',jenis:'akreditasi',kunciData:['akreditasi.v1.data'],
@@ -154,7 +154,7 @@
     {id:'persiapan-visitasi',nama:'Persiapan Visitasi',pemilik:'akreditasi',jenis:'akreditasi',kunciData:['akreditasi.v1.data'],
      ringkasan:'Agenda dua hari, responden wawancara, berkas fisik, dan cari bukti cepat saat hari visitasi.',
      kerja:'Pekerjaan: tim menyiapkan agenda visitasi dua hari, responden wawancara, berkas fisik, dan menutup celah yang masih terbuka.',
-     hasil:'Dokumen: agenda visitasi dan daftar berkas fisik siap cetak, plus pencarian bukti cepat pada hari visitasi.',
+     hasil:'Dokumen: agenda visitasi dan daftar berkas fisik siap cetak F4 dan masuk paket ekspor, plus pencarian bukti cepat pada hari visitasi.',
      items:[it('visitasi-agenda','Agenda dua hari'),it('visitasi-responden','Responden wawancara'),
        it('visitasi-berkas','Berkas fisik'),it('visitasi-celah','Celah terbuka'),
        it('visitasi-mode','Mode visitasi: cari bukti cepat')]},
@@ -167,7 +167,7 @@
     {id:'spmi',nama:'SPMI dan Tindak Lanjut',pemilik:'akreditasi',jenis:'akreditasi',kunciData:['akreditasi.v1.data'],
      ringkasan:'Siklus penjaminan mutu internal tahunan dan tindak lanjut dari celah yang ditemukan.',
      kerja:'Pekerjaan: tim menjalankan siklus SPMI tahunan, mencatat tindak lanjut, dan membaca Rapor Pendidikan sebagai bahan perbaikan.',
-     hasil:'Dokumen: catatan siklus SPMI dan tindak lanjut siap unduh dan cetak. Bukan laporan resmi SPMI.',
+     hasil:'Dokumen: catatan siklus SPMI dan tindak lanjut siap unduh dan cetak F4. Bukan laporan resmi SPMI.',
      items:[it('spmi-siklus','Siklus 6M'),it('spmi-tindak-lanjut','Tindak lanjut'),
        it('spmi-rapor','Bacaan Rapor Pendidikan')]}
   ];
@@ -199,7 +199,7 @@
       var sub=itm.sub?'<ul>'+itm.sub.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'';
       return '<li>'+esc(itm.nama)+sub+'</li>';
     }).join('');
-    var beli=terbuka?'':'<p><a class="btn secondary small" href="https://dewantoro.vvpp.cc/harga.html?paket='+tool.pemilik+'#beli">Beli</a></p>';
+    var beli=terbuka?'':'<p><a class="btn secondary small" href="harga.html?paket='+tool.pemilik+'#beli">Beli</a></p>';
     var cerita='<p class="tool-cerita">'+esc(tool.ringkasan)+'</p><p class="tool-cerita">'+esc(tool.kerja)+'</p><p class="tool-cerita"><b>'+esc(tool.hasil)+'</b></p>';
     return '<details class="tool'+(terbuka?'':' terkunci')+'"'+(terbuka?' open':'')+'><summary><span>'+esc(tool.nama)+'</span><b>'+esc(status)+'</b></summary>'+cerita+'<ul>'+items+'</ul>'+beli+'</details>';
   }
@@ -214,7 +214,7 @@
       var termasuk=p.warisan?'<p class="termasuk-paket"><a href="#'+prefix+'-panel-'+p.warisan+'" data-paket-goto="'+p.warisan+'">Termasuk '+PAKET.filter(function(x){return x.id===p.warisan;})[0].nama+'</a></p>':'';
       return '<section class="paket-panel" role="tabpanel" id="'+prefix+'-panel-'+p.id+'" aria-labelledby="'+prefix+'-tab-'+p.id+'" data-paket-panel="'+p.id+'"'+(i===0?'':' hidden')+'>'
         +'<header class="paket-kepala"><div><h3>'+p.nama+'</h3><p>'+p.siapa+'</p></div>'
-        +'<div class="paket-beli"><b>'+p.harga+'</b><a class="btn biru" href="https://dewantoro.vvpp.cc/harga.html?paket='+p.id+'#beli" aria-label="Pilih '+p.nama+'">Pilih</a></div></header>'
+        +'<div class="paket-beli"><b>'+p.harga+'</b><a class="btn biru" href="harga.html?paket='+p.id+'#beli" aria-label="Pilih '+p.nama+'">Pilih</a></div></header>'
         +'<div class="tool-list">'+termasuk+tools.map(function(t){return toolHtml(t,p.id);}).join('')+'</div>'
         +'<div class="paket-layanan"><h4>Layanan yang termasuk</h4><ul>'+p.layanan.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>'
         +'<p><b>Tidak termasuk dalam paket ini:</b> '+p.tidak+'</p></div></section>';

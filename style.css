@@ -1161,3 +1161,75 @@ button,a.btn,input,select,summary{min-height:44px}
 /* r18 bongkar tempelan: satu judul+penjelasan dari shell */
 .view-tool #tool-judul{margin:4px 0 2px;font-size:clamp(1.7rem,4.5vw,2.4rem);line-height:1.05;text-transform:uppercase}
 .view-tool #tool-lead{margin:0 0 10px;max-width:72ch}
+
+/* ===== r20 akreditasi/etalase/shell: dokumen fisik + kertas kanon =====
+   Dana BOS Legal 8,5x14 inci termasuk BKP; tool lain F4 215x330mm.
+   Area cetak akreditasi dan invoice/sertifikat terisolasi: tombol
+   mencetak dokumennya saja, bukan layar kerja. */
+.dok-lembar{border-top:2px dashed var(--garis);margin-top:18px;padding-top:16px}
+.dok-lembar:first-of-type{border-top:0;margin-top:0;padding-top:0}
+.bkp-contoh-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.bkp-contoh-fields td,.bkp-contoh-terbilang td{border:0}
+.bkp-contoh-terbilang{width:60%;margin:12px 0}
+.bkp-contoh-terbilang td{border-top:3px double var(--tinta);border-bottom:3px double var(--tinta)}
+.bkp-contoh-approve{display:flex;gap:12%;flex-wrap:wrap;margin:8px 0}
+.bkp-contoh-foot td{height:3cm;vertical-align:top}
+.dok-lisensi{border:2px solid var(--tinta);background:#fff;padding:18px;margin:14px 0}
+.dok-lisensi-kop{text-align:left}
+.dok-lisensi-judul{font-size:1.25rem;letter-spacing:.04em}
+.dok-lisensi-layanan{margin:0;padding-left:18px}
+#akr-area-cetak{display:none}
+.akr-dok{color:#111;font-size:10.5pt;line-height:1.45}
+.akr-dok-kop{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;border-bottom:2.5px solid #16265C;padding-bottom:8px}
+.akr-dok-cap{font-family:var(--mono);font-weight:800;letter-spacing:.14em;color:#8A1F1F;border:2px solid #8A1F1F;padding:3px 8px;white-space:nowrap}
+.akr-dok-judul{font-size:17pt;margin:14px 0 4px;color:#16265C}
+.akr-dok-h2{font-size:12.5pt;margin:16px 0 6px;color:#16265C}
+.akr-dok-sub{margin:0 0 8px}
+.akr-dok-meta{font-size:9pt;color:#444;margin:0 0 12px}
+.akr-dok-tabel{width:100%;border-collapse:collapse;margin:8px 0 14px}
+.akr-dok-tabel th,.akr-dok-tabel td{border:1px solid #666;padding:5px 7px;text-align:left;vertical-align:top;overflow-wrap:break-word}
+.akr-dok-tabel th{background:#E9ECF6;color:#16265C}
+.akr-dok-tabel-padat{font-size:9pt}
+.akr-dok-identitas td:first-child{width:32%;font-weight:700}
+.akr-dok-celah{border:1.5px dashed #8A1F1F;padding:8px 10px}
+.akr-dok-stempel{border:1.5px dashed #666;min-height:2.2cm;padding:8px;margin:14px 0;color:#444}
+.akr-dok-kaki{font-size:9pt;color:#333;border-top:1px solid #999;padding-top:8px}
+.akr-dok-ttd{display:flex;gap:40px;margin-top:18px}
+.akr-dok-ttd>div{flex:1}
+.akr-dok-ruang-ttd{display:block;height:2cm}
+@media print{
+ @page legal{size:8.5in 14in;margin:14mm 12mm}
+ @page f4{size:215mm 330mm;margin:14mm 12mm}
+ @page f4-land{size:330mm 215mm;margin:12mm 10mm}
+ /* contoh etalase: kertas per lembar sama keluaran tool */
+ body[data-print-contoh] main,body[data-print-contoh] section,
+ body[data-print-contoh] .wrap{margin:0!important;padding:0!important}
+ .dok-lembar[data-kertas="legal"]{page:legal}
+ .dok-lembar[data-kertas="f4"]{page:f4}
+ .dok-lembar[data-kertas="f4-land"]{page:f4-land}
+ .dok-lembar{border-top:0;margin-top:0;padding-top:0}
+ .dok-lembar-baru{break-before:page}
+ /* shell: sertifikat saja / invoice+kwitansi saja, F4 */
+ #data-lisensi{page:f4}
+ body[data-print="invoice"] #view-data{display:block!important}
+ body[data-print="invoice"] #data-lisensi{display:block!important}
+ body[data-print="invoice"] #data-lisensi>*{display:none!important}
+ body[data-print="invoice"] #invoice-lisensi{display:block!important}
+ .dok-lisensi{border:0;padding:0;margin:0}
+ /* akreditasi: area dokumen saja, F4 */
+ body[data-print-akr]>*:not(#akr-area-cetak){display:none!important}
+ body[data-print-akr] #akr-area-cetak{display:block!important;page:f4}
+ .akr-lembar-baru{break-after:page}
+ .akr-dok-tabel thead{display:table-header-group}
+ .akr-dok-tabel tr{break-inside:avoid}
+ .akr-dok-ttd,.akr-dok-stempel{break-inside:avoid}
+}
+
+/* r20 rapih visual cetak */
+.bkp-contoh-sign{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.akr-dok .akr-ruang-stempel{min-height:1.5cm}
+@media print{
+ body[data-print] .app-shell,body[data-print] .main,body[data-print] .view,
+ body[data-print] #data-lisensi{border:0!important;box-shadow:none!important;background:#fff!important}
+ .dok-lisensi{border:0;margin:0;padding:0}
+}
