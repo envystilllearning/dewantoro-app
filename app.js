@@ -866,7 +866,7 @@ const PETA_JUDUL_TOOL={
  'absensi-guru':'Absensi Guru','absensi-impor-bulanan':'Impor','absensi-jurnal':'Jurnal Kelas',
  'absensi-surat':'Surat Izin','absensi-cadangan':'File Cadangan',
  'tabungan-ringkasan':'Ringkasan','tabungan-profil':'Profil Sekolah',
- 'tabungan-data-siswa':'Data Siswa','tabungan-setor-tarik':'Catatan Setor/Tarik',
+ 'tabungan-data-siswa':'Data Siswa','tabungan-setor-tarik':'Catatan Setor',
  'tabungan-rekap':'Rekap','tabungan-cadangan':'File Cadangan'};
 function aktifkanBagianTool(item){
   const f=$('bingkai-tool');let doc;try{doc=f&&f.contentDocument;}catch(_){return;}
@@ -877,6 +877,17 @@ function aktifkanBagianTool(item){
     if(btn){btn.click();doc.defaultView.scrollTo(0,0);return;}
   }
   const judul=PETA_JUDUL_TOOL[item.id]||item.nama;
+  /* Absensi/Tabungan tidak punya tab internal: tampilkan hanya card/
+     section item terpilih, bukan semua card ditumpuk lalu scroll.
+     printArea tidak disentuh supaya cetak tetap jalan. */
+  const wadah=[...doc.querySelectorAll('body>.card,body>.noPrint>.card,main>section')]
+    .filter(x=>x.id!=='printArea');
+  const target=wadah.find(x=>x.textContent.trim().toLowerCase()
+    .startsWith(judul.toLowerCase()));
+  if(target){
+    wadah.forEach(x=>{x.hidden=x!==target;});
+    doc.defaultView.scrollTo(0,0);window.scrollTo(0,0);return;
+  }
   const el=[...doc.querySelectorAll('h1,h2,h3,section,div.card,div.panel')]
     .find(x=>x.textContent.trim().toLowerCase().startsWith(judul.toLowerCase()));
   if(el){el.scrollIntoView({block:'start'});window.scrollTo(0,0);}
