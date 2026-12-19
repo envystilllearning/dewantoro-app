@@ -391,7 +391,9 @@ function gambarAkreditasi(){
     }).join(""):'<p class="ket">Semua butir ada buktinya dan penanggung '+
       'jawabnya terisi.</p>')+'</section>';
   var kompTerakhir="";
-  html+='<section class="blok"><h3>Register 14 butir dan hasil belajar</h3>';
+  html+='<section class="blok"><h3>Register 14 butir dan hasil belajar</h3>'+
+    '<div class="aksi"><button type="button" data-akr-cetak="register">Cetak register 14 butir siap tunjuk (F4)</button></div>'+
+    '<p class="ket">Versi cetak register hanya berisi tabel register, kop sekolah, dan tanda tangan. Tombol navigasi layar tidak ikut tercetak.</p>';
   AKR_BUTIR.forEach(function(b){
     if(b.komp!==kompTerakhir){
       kompTerakhir=b.komp;
@@ -411,6 +413,7 @@ function gambarAkreditasi(){
   });
   html+='</section>';
   el.innerHTML=html;
+  akrPasangTombolCetak(el,d);
   $("akrFormTenggat").addEventListener("submit",function(e){
     e.preventDefault();
     var dd=akrData();dd.tenggat=e.target.tenggat.value||"";
@@ -1248,9 +1251,29 @@ function akrDkaEksporDraf(d,n){
     " (disebut, tidak diunggah, ditunjukkan saat visitasi):\n"+
     (lain.length?lain.map(function(x){return "- "+x}).join("\n")
       :"- belum ada yang dicatat")+
+    "\n\nDokumen utama terkait butir "+n+
+    " (diunggah terpisah oleh sekolah, tidak masuk daftar sebut di atas):\n"+
+    (akrDkaDokumenUtamaTerkait(d,n).length
+      ?akrDkaDokumenUtamaTerkait(d,n).map(function(x){return "- "+x}).join("\n")
+      :"- belum ada artefak kategori dokumen utama tertaut ke butir ini")+
     "\n\nDokumen ini alat bantu persiapan bukti DewantoroLABS, bukan produk "+
     "resmi BSANP. Isinya tidak menjamin status, peringkat, atau kenaikan "+
     "peringkat akreditasi. Keputusan mengisi dan mengirim Sispena milik sekolah.\n");
+}
+function akrDkaDokumenUtamaTerkait(d,n){
+  /* r21 AKR-07: artefak kategori dokumen utama memang bukan bukti
+     kinerja lain (diunggah terpisah ke Sispena), tetapi tidak boleh
+     hilang diam-diam dari daftar sebut. Tampilkan terpisah. */
+  var hasil=[];
+  akrArtefakButir(d,n).forEach(function(a){
+    var katId=akrDokKategoriArtefak(a);if(!katId)return;
+    var kat=AKR_DOK.filter(function(k){return k.id===katId})[0];
+    hasil.push(akrLabelBukti(d,a)+": "+a.nama+", "+akrTglTampil(a.tanggal)+
+      ", tersimpan di "+(a.lokasi||"tempat simpan belum diisi")+
+      " (kategori dokumen utama: "+(kat?kat.nama:katId)+
+      ", diunggah terpisah oleh sekolah, bukan bukti kinerja lain)");
+  });
+  return hasil;
 }
 function akrDkaBuktiLain(d,n){
   var k=akrDka(d,n),hasil=[];
@@ -1262,6 +1285,55 @@ function akrDkaBuktiLain(d,n){
   });
   k.buktiLainManual.forEach(function(x){hasil.push(x)});
   return hasil;
+}
+function akrDkaKesiapanFinal(d,n){
+  /* r21 AKR-17: gerbang kesiapan salin final. Redaksi indikator
+     belum terkunci dari Panduan Penjelasan resmi adalah penghalang
+     keras yang tidak bisa dilewati dari aplikasi ini: tidak ada
+     tombol, pilihan, atau keadaan data yang membuka salin final.
+     Checklist ini hanya menunjukkan kesiapan lain di luar itu. */
+  var k=akrDka(d,n),teks=akrDkaTeks(d,n);
+  var lain=akrDkaBuktiLain(d,n);
+  return [
+   {label:"Redaksi indikator resmi terkunci dari Panduan Penjelasan resmi",
+    ok:false,keras:true,
+    catatan:"BELUM TERKUNCI. Ini penghalang keras: salin final dan ekspor gabungan tetap terkunci dan tidak bisa dilewati dari aplikasi ini."},
+   {label:"Teks DKA tidak kosong, tidak lebih dari 1.000 karakter, tanpa rangka [..]",
+    ok:!akrDkaGateEkspor(d,n).length,
+    catatan:teks.length+" dari 1.000 karakter."},
+   {label:"Diperiksa kepala sekolah dan tercatat",
+    ok:akrDkaStatusTampil(d,n).indexOf("Diperiksa")===0,
+    catatan:akrDkaStatusTampil(d,n)+"."},
+   {label:"Bukti tertaut ke butir ini di Indeks Bukti",
+    ok:akrArtefakButir(d,n).length>0,
+    catatan:akrArtefakButir(d,n).length+" bukti tertaut, keadaan "+
+      AKR_STATUS[akrStatusButir(d,n).kod].gloss+"."},
+   {label:"Identifikasi Bukti Kinerja Lain siap disebut dan ditunjukkan saat visitasi",
+    ok:lain.length>0,
+    catatan:lain.length+" sebutan bukti lain, "+
+      akrDkaDokumenUtamaTerkait(d,n).length+
+      " dokumen utama terkait diunggah terpisah."},
+   {label:"Penghalang DKA lain bersih (celah, batas, rujukan berubah)",
+    ok:!akrDkaPenghalang(d,n).length,
+    catatan:akrDkaPenghalang(d,n).length
+      ?akrDkaPenghalang(d,n).length+" penghalang masih terbuka."
+      :"Tidak ada penghalang lain tercatat."}
+  ];
+}
+function akrDkaChecklistTeks(d,n){
+  var b=akrButir(n);
+  return akrBungkusTeks("DRAFT INTERNAL - CHECKLIST KESIAPAN SALIN FINAL DKA BUTIR "+
+    n+": "+b.nama+"\nInstrumen "+AKR_INSTRUMEN+
+    ". Checklist ini bukan teks DKA final dan bukan dokumen resmi.\n"+
+    "Salin final ke Sispena TERKUNCI selama redaksi indikator belum "+
+    "terkunci dari Panduan Penjelasan resmi. Kunci itu tidak bisa "+
+    "dilewati dari aplikasi ini.\n\n"+
+    akrDkaKesiapanFinal(d,n).map(function(x,i){
+      return (i+1)+". ["+(x.ok?"siap":"belum siap")+"] "+x.label+". "+x.catatan;
+    }).join("\n")+
+    "\n\nSesudah redaksi resmi terkunci dan checklist ini siap semua, "+
+    "sekolah menyalin teksnya sendiri ke Sispena. Aplikasi ini tidak "+
+    "mengisi atau mengirim Sispena.\n");
 }
 function gambarAkreditasiDka(){
   var el=akrEl();if(!el)return;
@@ -1350,7 +1422,9 @@ function gambarAkreditasiDka(){
   html+='<div id="akrDkaPenghalang"></div>';
   if(penghalang.length)html+='<div class="kunci"><h4>Penghalang butir '+n+"</h4><ul>"+
     penghalang.map(function(p){return "<li>"+esc(p.teks)+"</li>"}).join("")+"</ul></div>";
-  html+='<h4>Teks yang akan disalin</h4><pre id="akrDkaPratinjau" class="akr-pratinjau"></pre>'+
+  html+='<h4>Teks draf yang akan disalin kelak <span class="akr-status akr-klaim">DRAFT INTERNAL</span></h4>'+
+    '<p class="ket">Pratinjau di bawah ini draf internal tim, bukan teks final. Label DRAFT INTERNAL tidak bisa dihilangkan dari unduhan draf selama salin final terkunci.</p>'+
+    '<pre id="akrDkaPratinjau" class="akr-pratinjau"></pre>'+
     '<div class="aksi">'+
     '<button type="button" class="utama" id="akrDkaSimpanVersi">Simpan versi draf DKA butir '+n+"</button>"+
     '<button type="button" id="akrDkaMinta" '+(penghalang.length?"disabled":"")+
@@ -1359,6 +1433,14 @@ function gambarAkreditasiDka(){
     '<button type="button" disabled title="Redaksi indikator belum terkunci">Salin teks DKA butir '+n+
     " untuk Sispena (terkunci: redaksi indikator belum terkunci)</button></div>"+
     '<p class="ket">Salin final dan ekspor gabungan 14 butir terkunci selama redaksi indikator belum dikunci dari Panduan Penjelasan resmi, jadi berkas gabungan tidak ikut paket ZIP. Draf per butir untuk tim bisa diunduh berlabel DRAFT INTERNAL bila teksnya tidak kosong, tidak lebih dari 1.000 karakter, dan tidak lagi memuat rangka kosong [..].</p>';
+  html+='<section class="blok"><h3>Gerbang kesiapan salin final butir '+n+' (terkunci)</h3>'+
+    '<p class="kunci">Salin final DKA butir '+n+' ke Sispena terkunci. Penghalang kerasnya redaksi indikator belum terkunci dari Panduan Penjelasan resmi, dan kunci itu tidak bisa dilewati dari aplikasi ini. Checklist di bawah hanya menunjukkan kesiapan lain; checklist siap semua pun tidak membuka salin final.</p><ul>'+
+    akrDkaKesiapanFinal(d,n).map(function(x){
+      return "<li><b>"+(x.ok?"Siap":"Belum siap")+"</b> — "+esc(x.label)+
+        ". <span class=\"ket\">"+esc(x.catatan)+"</span></li>"}).join("")+
+    '</ul><div class="aksi"><button type="button" id="akrDkaSalinChecklist">Salin checklist kesiapan salin final butir '+n+'</button>'+
+    '<button type="button" disabled title="Redaksi indikator belum terkunci">Salin teks DKA final butir '+n+' untuk Sispena (terkunci)</button></div>'+
+    '<p class="ket">Yang disalin tombol checklist hanya daftar kesiapan berlabel DRAFT INTERNAL, bukan teks DKA. Teks DKA final tidak disalin aplikasi ini.</p></section>';
   /* pemeriksaan kepsek */
   html+='<section class="blok"><h3>Pemeriksaan kepsek butir '+n+"</h3>"+
     (k.diperiksa?'<p class="ket">Pemeriksaan tercatat atas nama '+
@@ -1392,7 +1474,14 @@ function gambarAkreditasiDka(){
     '<form id="akrDkaLainForm" class="form"><label>Sebutan manual bukti lain<input name="sebutan" required></label>'+
     '<div><button type="submit">Tambah sebutan bukti lain butir '+n+"</button></div></form>"+
     (k.buktiLainManual.length?"<ul>"+k.buktiLainManual.map(function(x){
-      return "<li>"+esc(x)+"</li>"}).join("")+"</ul>":"")+"</section>";
+      return "<li>"+esc(x)+"</li>"}).join("")+"</ul>":"")+
+    '<h4>Dokumen utama terkait butir '+n+'</h4>'+
+    '<p class="ket">Artefak kategori dokumen utama di bawah ini diunggah terpisah oleh sekolah ke Sispena, jadi tidak masuk daftar sebut bukti kinerja lain. Daftar ini ditampilkan supaya tidak hilang diam-diam.</p>'+
+    (akrDkaDokumenUtamaTerkait(d,n).length?"<ul>"+
+      akrDkaDokumenUtamaTerkait(d,n).map(function(x){
+        return "<li>"+esc(x)+"</li>"}).join("")+"</ul>"
+      :'<p class="ket">Belum ada artefak kategori dokumen utama tertaut ke butir ini.</p>')+
+    "</section>";
   /* riwayat */
   html+='<section class="blok"><h3>Riwayat versi DKA butir '+n+"</h3>"+
     (k.versi.length?k.versi.slice().reverse().map(function(v){
@@ -1516,6 +1605,14 @@ function gambarAkreditasiDka(){
       segarkan();return;}
     unduhTeks("draf-dka-butir-"+n+".txt",akrDkaEksporDraf(dd,n));
     akrDkaPesan="Draf DKA butir "+n+" terunduh berlabel DRAFT INTERNAL dan redaksi indikator belum terkunci.";
+    segarkan()});
+  var btnChecklist=$("akrDkaSalinChecklist");
+  if(btnChecklist)btnChecklist.addEventListener("click",async function(){
+    var dd=akrDkaSimpanOtomatis(n),teksCheck=akrDkaChecklistTeks(dd,n);
+    try{await navigator.clipboard.writeText(teksCheck);
+      akrDkaPesan="Checklist kesiapan salin final butir "+n+" tersalin berlabel DRAFT INTERNAL. Teks DKA final tidak ikut tersalin dan salin final tetap terkunci.";
+    }catch(e){unduhTeks("checklist-kesiapan-dka-butir-"+n+".txt",teksCheck);
+      akrDkaPesan="Browser menolak menyalin otomatis, checklist kesiapan butir "+n+" diunduh sebagai berkas teks berlabel DRAFT INTERNAL.";}
     segarkan()});
   $("akrDkaCatatPeriksa").addEventListener("click",function(){
     var nama=$("akrDkaNamaPeriksa").value.trim();
@@ -1660,6 +1757,96 @@ function akrDokRingkasan(d){
     if(akrDokStatus(d,k).kod==="EVIDENCED")ada++});
   return{ada:ada,total:6};
 }
+function akrKerangkaIsi(d,kat){
+  /* r21 AKR-21: kerangka draf KSP / kalender akademik disusun dari
+     data sekolah yang sudah tercatat (identitas, artefak terkait,
+     tenggat, tanggal visitasi, catatan kerangka). Bagian yang belum
+     ada datanya dinyatakan belum diisi, tidak dikarang. Hasilnya
+     draf kerangka belum disahkan, bukan dokumen resmi. */
+  var sek=(typeof state!=="undefined"&&state.sekolah)?state.sekolah:{};
+  var r=akrDokRecord(d,kat.id),kr=akrObj(r.kerangka);
+  var tahun=kr.tahunAjaran||"tahun ajaran belum diisi";
+  var catatan=String(kr.catatan||"").trim();
+  var modul=d.artefak.filter(function(a){return /modul ajar/i.test(a.nama||"")});
+  var terkait=AKR_DOK.filter(function(k){return k.id!==kat.id}).map(function(k){
+    var m=akrObj(akrDokRecord(d,k.id).manual);
+    return k.nama+": "+(m.nama?m.nama+", tersimpan di "+
+      (m.lokasi||"tempat simpan belum diisi"):"belum dicatat")});
+  var v=akrVisitasi(d);
+  if(kat.id==="ksp"){
+    return [
+     ["Identitas satuan pendidikan",
+      "Nama sekolah: "+(profilBersama().sekolah||sek.nama||"belum diisi")+
+      ". Alamat: "+(sek.alamat||"belum diisi")+
+      ". Kepala sekolah: "+(sek.kepsek||"belum diisi")+
+      ". Tahun ajaran: "+tahun+"."],
+     ["Bab 1 Karakteristik satuan pendidikan",
+      catatan||"Belum diisi. Tulis karakteristik peserta didik, pendidik dan tenaga kependidikan, sarana, dan konteks lingkungan sekolah dari data sekolah sendiri."],
+     ["Bab 2 Visi, misi, dan tujuan",
+      "Belum diisi dari aplikasi ini. Salin visi, misi, dan tujuan resmi sekolah yang sudah ditetapkan, jangan mengarang rumusan baru di draf ini."],
+     ["Bab 3 Pengorganisasian pembelajaran",
+      "Intrakurikuler, kokurikuler, dan ekstrakurikuler diatur sekolah mengikuti struktur kurikulum yang berlaku. Kalender akademik sekolah menjadi lampiran dan mengikuti kalender dinas pendidikan setempat. Mekanisme kenaikan kelas dan kelulusan ditulis sekolah sesuai peraturan akademiknya."],
+     ["Bab 4 Perencanaan pembelajaran",
+      modul.length?modul.length+" modul ajar tercatat di Indeks Bukti: "+
+        modul.map(function(a){return a.nama}).join("; ")+"."
+        :"Belum ada modul ajar tercatat di Indeks Bukti. Contoh perencanaan pembelajaran dicatat di kategori dokumen utama tersendiri."],
+     ["Bab 5 Evaluasi, pendampingan, dan pengembangan profesional",
+      "Evaluasi pelaksanaan kurikulum, pendampingan guru, dan pengembangan profesional dicatat sekolah dari program dan catatan supervisi yang ada. Bagian ini belum diisi otomatis."],
+     ["Lampiran dokumen terkait",terkait.join(". ")+"."],
+     ["Lembar pengesahan",
+      "Draf kerangka ini belum disahkan. Pengesahan final mengikuti tata cara sekolah dan pihak berwenang setempat; tanggal, penandatangan, dan tempat simpan berkas final dicatat di catatan kategori ini."]
+    ];
+  }
+  var bulan=["Juli","Agustus","September","Oktober","November","Desember",
+    "Januari","Februari","Maret","April","Mei","Juni"];
+  var peristiwa=[];
+  if(d.tenggat)peristiwa.push("Tenggat akreditasi "+akrTglTampil(d.tenggat));
+  if(v.tanggal1)peristiwa.push("Visitasi hari 1 "+akrTglTampil(v.tanggal1));
+  if(v.tanggal2)peristiwa.push("Visitasi hari 2 "+akrTglTampil(v.tanggal2));
+  AKR_DOK.forEach(function(k){
+    var rr=akrDokRecord(d,k.id);
+    if(rr.target)peristiwa.push("Target "+k.nama+" "+akrTglTampil(rr.target));});
+  return [
+   ["Identitas dan tahun ajaran",
+    "Sekolah: "+(profilBersama().sekolah||sek.nama||"belum diisi")+
+    ". Tahun ajaran: "+tahun+
+    ". Kalender akademik sekolah mengikuti kalender dinas pendidikan setempat; hari libur dan hari efektif tidak dikarang aplikasi ini."],
+   ["Catatan kerangka sekolah",
+    catatan||"Belum diisi. Tulis awal dan akhir semester, masa pengenalan lingkungan sekolah, dan kegiatan pokok sekolah dari kalender dinas."],
+   ["Susunan bulan tahun ajaran",
+    bulan.map(function(b){return b+": kegiatan dan hari efektif diisi sekolah"}).join("; ")+"."],
+   ["Tanggal penting yang sudah tercatat di aplikasi",
+    peristiwa.length?peristiwa.join(". ")+"."
+      :"Belum ada tenggat akreditasi, tanggal visitasi, atau target dokumen tercatat."],
+   ["Lampiran dokumen terkait",terkait.join(". ")+"."],
+   ["Lembar pengesahan",
+    "Draf kerangka ini belum disahkan. Kalender final ditetapkan sekolah mengikuti kalender dinas; tanggal pengesahan dan tempat simpan berkas final dicatat di catatan kategori ini."]
+  ];
+}
+function akrKerangkaTeks(d,kat){
+  return akrBungkusTeks("DRAFT INTERNAL - DRAF KERANGKA "+kat.nama.toUpperCase()+
+    "\nDraf kerangka belum disahkan, bukan dokumen resmi. Format final "+
+    "mengikuti contoh resmi sekolah dan pengesahan kepala sekolah.\n"+
+    "Instrumen "+AKR_INSTRUMEN+". Disusun "+akrTglTampil(akrHariIni())+
+    " dari data sekolah yang tercatat di aplikasi.\n\n"+
+    akrKerangkaIsi(d,kat).map(function(x,i){
+      return (i+1)+". "+x[0]+"\n"+x[1]}).join("\n\n")+
+    "\n\nDokumen ini alat bantu persiapan bukti DewantoroLABS, bukan "+
+    "produk resmi BSANP dan tidak menjamin hasil akreditasi. Unggah ke "+
+    "Sispena dilakukan sekolah sendiri sesudah dokumen final disahkan.\n");
+}
+function akrKerangkaCatat(d,kat){
+  /* Idempoten: hanya mengisi kolom kosong, tidak menimpa catatan,
+     pengesahan, atau unggahan yang sudah ada. */
+  d.dokumen=akrObj(d.dokumen);
+  var r=akrObj(d.dokumen[kat.id]),m=akrObj(r.manual),kr=akrObj(r.kerangka);
+  if(!String(m.nama||"").trim())
+    m.nama="Draf kerangka "+kat.nama+(kr.tahunAjaran?" "+kr.tahunAjaran:"");
+  if(!String(m.tanggal||"").trim())m.tanggal=akrHariIni();
+  if(!String(m.owner||"").trim())m.owner=r.penanggung||"";
+  r.manual=m;r.drafKerangka=true;d.dokumen[kat.id]=r;
+  return d;
+}
 function gambarAkreditasiDokumen(){
   var el=akrEl();if(!el)return;
   if(!akrTerbuka()){el.innerHTML="";return}
@@ -1726,13 +1913,21 @@ function gambarAkreditasiDokumen(){
       html+='<form class="form akr-dok-form" data-akr-dok-form="'+kat.id+'">'+
         (kat.id==="foto"?'<p class="kunci lebar">Periksa foto dan video sebelum diunggah: hindari nama siswa, papan nama kelas berisi nama, dan dokumen yang terbaca di latar. Berkasnya tidak ditelan aplikasi ini, yang dicatat hanya keterangan dan tempat simpannya.</p>':"")+
         (kat.draf?'<p class="kunci lebar">Draf kerangka '+esc(kat.nama)+
-          " dicatat manual di sini; aplikasi belum menyusun kerangkanya otomatis. Format final mengikuti contoh resmi sekolah Anda dan pengesahan kepala sekolah. Draf ini belum dokumen resmi dan statusnya paling tinggi Baru diklaim sampai pengesahan dicatat.</p>":"")+
+          " bisa disusun aplikasi dari data sekolah yang tercatat: identitas sekolah, artefak terkait, tenggat, dan catatan kerangka di bawah. Bagian yang belum ada datanya dinyatakan belum diisi. Format final mengikuti contoh resmi sekolah Anda dan pengesahan kepala sekolah. Draf ini belum dokumen resmi dan statusnya paling tinggi Baru diklaim sampai pengesahan dicatat.</p>":"")+
         '<label>Nama dokumen<input name="nama" value="'+esc(m.nama||"")+'"></label>'+
         '<label>Tanggal dokumen<input type="date" name="tanggal" value="'+esc(m.tanggal||"")+'"></label>'+
         '<label>Penanggung jawab dokumen<input name="owner" value="'+esc(m.owner||"")+'"></label>'+
         '<label>Tempat simpan berkas<input name="lokasi" value="'+esc(m.lokasi||"")+'"></label>'+
         '<label>Penanggung jawab kategori<input name="penanggung" value="'+esc(r.penanggung||"")+'"></label>'+
         '<label>Target selesai<input type="date" name="target" value="'+esc(r.target||"")+'"></label>'+
+        (kat.draf?'<label>Tahun ajaran kerangka<input name="kerangkaTahun" value="'+
+          esc(akrObj(r.kerangka).tahunAjaran||"")+'" placeholder="2026/2027"></label>'+
+          '<label class="lebar">Catatan kerangka dari data sekolah<textarea name="kerangkaCatatan" rows="3" placeholder="'+
+          (kat.id==="ksp"?"Karakteristik sekolah, konteks peserta didik, dan hal pokok lain":"Awal dan akhir semester serta kegiatan pokok dari kalender dinas")+
+          '">'+esc(akrObj(r.kerangka).catatan||"")+'</textarea></label>'+
+          '<div class="aksi lebar"><button type="button" data-akr-kerangka-unduh="'+kat.id+'">Unduh draf kerangka '+esc(kat.nama)+' (.txt)</button>'+
+          '<button type="button" data-akr-kerangka-cetak="'+kat.id+'">Cetak draf kerangka '+esc(kat.nama)+' (F4)</button></div>'+
+          '<p class="ket lebar">Unduh atau cetak kerangka mencatatnya sebagai draf kerangka pada kategori ini bila nama dokumennya masih kosong. Catatan dan pengesahan yang sudah ada tidak ditimpa. Simpan catatan kategori ini dulu bila tahun ajaran atau catatan kerangka baru diubah.</p>':"")+
         (kat.draf?'<label style="display:flex;gap:8px;align-items:center;min-height:44px">'+
           '<input type="checkbox" name="drafKerangka" style="width:auto;min-height:44px"'+
           (r.drafKerangka?" checked":"")+"> Catatan ini draf kerangka, belum disahkan</label>"+
@@ -1763,6 +1958,8 @@ function gambarAkreditasiDokumen(){
         owner:f.owner.value.trim(),lokasi:f.lokasi.value.trim()};
       r.penanggung=f.penanggung.value.trim();r.target=f.target.value||"";
       if(f.drafKerangka)r.drafKerangka=f.drafKerangka.checked;
+      if(f.kerangkaTahun)r.kerangka={tahunAjaran:f.kerangkaTahun.value.trim(),
+        catatan:f.kerangkaCatatan?f.kerangkaCatatan.value.trim():""};
       if(f.pengesahanTanggal)r.pengesahan={tanggal:f.pengesahanTanggal.value||"",
         peran:f.pengesahanPeran.value.trim(),lokasi:f.pengesahanLokasi.value.trim()};
       r.unggah={tanggal:f.unggahTanggal.value||"",oleh:f.unggahOleh.value.trim()};
@@ -1771,6 +1968,20 @@ function gambarAkreditasiDokumen(){
       akrDokPesan="Catatan "+kat.nama+" tersimpan. Statusnya sekarang "+
         AKR_STATUS[akrDokStatus(dd,kat).kod].gloss+".";
       gambarAkreditasiDokumen()})});
+  Array.prototype.forEach.call(el.querySelectorAll(
+    "[data-akr-kerangka-unduh],[data-akr-kerangka-cetak]"),
+    function(btn){btn.addEventListener("click",function(){
+      var id=btn.getAttribute("data-akr-kerangka-unduh")||
+        btn.getAttribute("data-akr-kerangka-cetak");
+      var kat=AKR_DOK.filter(function(k){return k.id===id})[0];
+      if(!kat)return;
+      var dd=akrKerangkaCatat(akrData(),kat);akrSimpan(dd);
+      if(btn.hasAttribute("data-akr-kerangka-unduh")){
+        unduhTeks("draf-kerangka-"+kat.id+".txt",akrKerangkaTeks(dd,kat));
+        akrDokPesan="Draf kerangka "+kat.nama+" terunduh berlabel DRAFT INTERNAL dan tercatat sebagai draf kerangka belum disahkan.";
+        gambarAkreditasiDokumen();
+      }else akrCetakDokumen(akrHtmlKerangka(dd,kat));
+    })});
 }
 
 /* ================= Tahap 3: Iklim 10-14 + Visitasi dan Ekspor =================
@@ -2197,6 +2408,17 @@ function akrZipBaca(buffer){
   }
   return hasil;
 }
+function akrMuridAman(nama){
+  /* r21 AKR-09: responden murid hanya kelompok/kelas. Nama pribadi
+     tidak ditampilkan di cetak/ZIP dan ditolak saat dicatat baru. */
+  return /kelompok|kelas|rombongan|grup|perwakilan|peserta didik/i
+    .test(String(nama||""));
+}
+function akrNamaResponden(grup,r){
+  if(grup==="murid"&&!akrMuridAman(r&&r.nama))
+    return "Kelompok murid (nama pribadi tidak ditampilkan, ubah catatan jadi kelompok atau kelas)";
+  return String((r&&r.nama)||"");
+}
 function akrVisitasi(d){
   var v=akrObj(d.visitasi);
   function blok(mulai,selesai,kegiatan){
@@ -2459,9 +2681,48 @@ function akrHtmlMatriks(d){
       "Celah","Penanggung jawab","Tenggat","Klaim sekolah"],baris,"akr-dok-tabel-padat")+
     akrKakiDokumen("Ketua tim akreditasi","");
 }
-function akrHtmlAgenda(d){
-  var v=akrVisitasi(d),html=akrKopDokumen("Agenda Visitasi",
-    "Susunan awal dari sekolah, ubah sesuai kesepakatan dengan asesor. Jadwal resmi dari asesor yang berlaku.");
+function akrHtmlKerangka(d,kat){
+  return akrKopDokumen("Draf Kerangka "+kat.nama,
+    "Draf kerangka belum disahkan, bukan dokumen resmi. Disusun dari data sekolah yang tercatat; bagian yang belum ada datanya dinyatakan belum diisi.")+
+    akrKerangkaIsi(d,kat).map(function(x){
+      return '<h2 class="akr-dok-h2">'+esc(x[0])+'</h2><p class="akr-dok-sub">'+
+        esc(x[1])+"</p>"}).join("")+
+    akrKakiDokumen("Penanggung jawab "+kat.nama,
+      akrDokRecord(d,kat.id).penanggung||"");
+}
+function akrHtmlRegister(d){
+  /* r21 AKR-01: register siap tunjuk, tanpa tombol navigasi layar. */
+  var k=akrKelengkapan(d);
+  var baris=AKR_BUTIR.map(function(b){
+    var st=akrStatusButir(d,b.n);
+    var jalur=b.n==="hasil"?"Data Asesmen Nasional dan Rapor Pendidikan, bukan diisi sekolah":
+      b.n<=4?"Observasi kelas, wawancara, dan bukti dokumen":
+      b.n<=9?"Wawancara dan bukti dokumen":
+      "Observasi lingkungan, wawancara, dan bukti dokumen";
+    return[esc(akrLabelButir(b.n)),esc(b.komp+" — "+b.nama),
+      esc(AKR_STATUS[st.kod].gloss+(st.catatan?" ("+st.catatan+")":"")),
+      String(st.artefak.length),
+      esc(d.penanggung[String(b.n)]||"belum diisi"),
+      esc(d.tenggatButir[String(b.n)]?akrTglTampil(d.tenggatButir[String(b.n)]):"belum diisi"),
+      esc(jalur)];});
+  return akrKopDokumen("Register 14 Butir dan Hasil Belajar",
+    k.ada+" dari 14 butir ada buktinya ("+k.persen+
+    "% kelengkapan bukti, bukan perkiraan peringkat). "+
+    d.artefak.length+" bukti sudah dipetakan. Tenggat akreditasi: "+
+    (d.tenggat?akrTglTampil(d.tenggat):"belum diisi")+".")+
+    akrTabelDokumen(["Butir","Komponen dan nama butir","Keadaan bukti",
+      "Bukti tertaut","Penanggung jawab","Tenggat butir","Cara membuktikannya"],
+      baris,"akr-dok-tabel-padat")+
+    akrKakiDokumen("Ketua tim akreditasi","");
+}
+function akrHtmlAgenda(d,bagian){
+  var v=akrVisitasi(d);
+  var judulAgenda=bagian==="responden"?"Responden Wawancara Visitasi":"Agenda Visitasi";
+  var html=akrKopDokumen(judulAgenda,
+    bagian==="responden"
+      ?"Daftar responden yang disiapkan sekolah. Murid dicatat sebagai kelompok atau kelas, tanpa nama pribadi."
+      :"Susunan awal dari sekolah, ubah sesuai kesepakatan dengan asesor. Jadwal resmi dari asesor yang berlaku.");
+  if(bagian!=="responden"){
   [["hari1","Hari 1",v.tanggal1],["hari2","Hari 2",v.tanggal2]].forEach(function(h){
     html+='<h2 class="akr-dok-h2">'+h[1]+" — "+
       esc(h[2]?akrTglTampil(h[2]):"tanggal belum diisi")+"</h2>"+
@@ -2469,7 +2730,9 @@ function akrHtmlAgenda(d){
         (v.agenda[h[0]]||[]).map(function(blok){
           return[esc((blok.mulai||"-")+"–"+(blok.selesai||"-")),
             esc(blok.kegiatan||""),esc(blok.tempat||"-"),
-            esc(blok.pendamping||"-")]}));});
+            esc(blok.pendamping||"-")]}));});}
+  if(bagian==="agenda"){
+    html+=akrKakiDokumen("Ketua tim akreditasi","");return html;}
   html+='<h2 class="akr-dok-h2">Responden yang disiapkan</h2>';
   var baris=[];
   [["kepsek","Kepala sekolah"],["guru","Guru"],["orangtua","Orang tua"],
@@ -2477,7 +2740,8 @@ function akrHtmlAgenda(d){
     var daftar=v.responden[g[0]]||[];
     if(!daftar.length)baris.push([esc(g[1]),"<i>Belum dicatat.</i>","-","-"]);
     daftar.forEach(function(r){
-      baris.push([esc(g[1]),esc(r.nama||""),esc(r.peran||"-"),
+      baris.push([esc(g[1]),esc(akrNamaResponden(g[0],r)),
+        esc(g[0]==="murid"?"Kelompok murid":(r.peran||"-")),
         esc(r.butir?"Butir "+r.butir:"-")]);});});
   html+=akrTabelDokumen(["Kelompok","Nama / kelompok","Peran","Butir terkait"],baris)+
     akrKakiDokumen("Ketua tim akreditasi","");
@@ -2566,16 +2830,32 @@ function akrPasangTombolCetak(el,d){
   Array.prototype.forEach.call(el.querySelectorAll("[data-akr-cetak]"),
    function(btn){btn.addEventListener("click",function(){
      var jenis=btn.getAttribute("data-akr-cetak"),dd=akrData();
-     if(jenis==="indeks")akrCetakDokumen(akrHtmlIndeks(dd));
+     if(jenis==="register")akrCetakDokumen(akrHtmlRegister(dd));
+     else if(jenis==="indeks")akrCetakDokumen(akrHtmlIndeks(dd));
      else if(jenis==="matriks")akrCetakDokumen(akrHtmlMatriks(dd));
      else if(jenis==="sampul-semua")akrCetakDokumen(akrHtmlSampul(dd,null));
      else if(jenis.indexOf("sampul-")===0)
        akrCetakDokumen(akrHtmlSampul(dd,jenis.slice(7)));
-     else if(jenis==="agenda")akrCetakDokumen(akrHtmlAgenda(dd));
+     else if(jenis==="agenda")akrCetakDokumen(akrHtmlAgenda(dd,"agenda"));
+     else if(jenis==="responden")akrCetakDokumen(akrHtmlAgenda(dd,"responden"));
      else if(jenis==="berkas-fisik")akrCetakDokumen(akrHtmlBerkasFisik(dd));
    })});
 }
-function akrBerkasPaket(snapshot,meta,pilihan){
+function akrPilihanNormal(pilihan){
+  /* r21 AKR-08/09/12: pilihan lama {indeks,sampul,dka,agenda} tetap
+     terbaca persis (berkas gabungan lama), pilihan baru memisahkan
+     dokumen utama, iklim, agenda, dan responden. */
+  var p=akrObj(pilihan);
+  if(typeof p.baru==="boolean")return p; /* sudah ternormalisasi */
+  var baru=("dokumen" in p)||("iklim" in p)||("responden" in p);
+  return{baru:baru,indeks:!!p.indeks,
+    dokumen:baru?!!p.dokumen:!!p.indeks,
+    iklim:baru?!!p.iklim:!!p.indeks,
+    sampul:!!p.sampul,dka:!!p.dka,agenda:!!p.agenda,
+    responden:baru?!!p.responden:!!p.agenda};
+}
+function akrBerkasPaket(snapshot,meta,pilihanMentah){
+  var pilihan=akrPilihanNormal(pilihanMentah);
   var d=akrDataDariSnapshot(snapshot),berkas=[];
   var nomor=akrNomorBukti(d);
   function bungkus(isi){return akrBungkusTeks(isi,100)}
@@ -2628,36 +2908,63 @@ function akrBerkasPaket(snapshot,meta,pilihan){
       mat+="\n";});
     berkas.push({nama:"matriks-pemetaan-14-butir.txt",
       isi:bungkus(mat+akrKakiBerkas())});
-    var dok=akrKepalaBerkas("DOKUMEN UTAMA DAN IKLIM",meta);
-    dok+="Kelompok dokumen yang diunggah ke Sispena oleh sekolah sendiri:\n";
+  }
+  /* r21 AKR-08: dokumen utama dan iklim dipilih terpisah; pilihan
+     lama tanpa kunci baru menghasilkan berkas gabungan lama persis. */
+  function isiDokumenUtama(){
+    var dok="Kelompok dokumen yang diunggah ke Sispena oleh sekolah sendiri:\n";
     AKR_DOK.forEach(function(kat){
       var s=akrDokStatus(d,kat),r=s.record,unggah=akrObj(r.unggah);
       var manual=akrObj(r.manual);
       dok+="- "+kat.nama+" ("+kat.sifat+"): "+AKR_STATUS[s.kod].gloss+
        (s.draf?", draf kerangka belum disahkan":"")+". "+
-       (manual.nama?"Berkas dicatat: "+manual.nama+
+       "Penanggung jawab kategori: "+(r.penanggung||"belum diisi")+
+       ". Target: "+(r.target?akrTglTampil(r.target):"belum diisi")+". "+
+       (manual.nama?"Berkas dicatat manual: "+manual.nama+
          (manual.tanggal?", "+akrTglTampil(manual.tanggal):"")+
          ", tersimpan di "+(manual.lokasi||"tempat simpan belum diisi")+
-         ", penanggung jawab "+(manual.owner||"belum diisi")+". "
+         ", penanggung jawab berkas "+(manual.owner||"belum diisi")+". "
          :"Nama berkas manual belum dicatat. ")+
+       (s.panen.length?"Artefak terkait di Indeks Bukti: "+
+         s.panen.map(function(a){return "Bukti "+nomor[a.id]+": "+a.nama+
+           ", "+akrTglTampil(a.tanggal)+", tersimpan di "+
+           (a.lokasi||"tempat simpan belum diisi")+", penanggung jawab "+
+           (a.owner||"belum diisi")}).join("; ")+". "
+         :"Belum ada artefak kategori ini di Indeks Bukti. ")+
        (unggah.tanggal?"Diunggah ke Sispena "+akrTglTampil(unggah.tanggal)+
          " oleh "+(unggah.oleh||"sekolah")+", dicatat manual."
          :"Belum dicatat diunggah.")+"\n";});
-    dok+="\nKelompok iklim butir 10 sampai 14, ditunjukkan dan "+
+    return dok;
+  }
+  function isiIklim(){
+    var dok="Kelompok iklim butir 10 sampai 14, ditunjukkan dan "+
      "diobservasi saat visitasi. Isi kasus TPPK dan BK tidak dicatat "+
      "di aplikasi ini.\n";
     [10,11,12,13,14].forEach(function(n){
       var st=akrStatusButir(d,n);
       dok+="Butir "+n+" "+akrButir(n).nama+": "+AKR_STATUS[st.kod].gloss+
-       (st.catatan?" ("+st.catatan+")":"")+".\n";
+       (st.catatan?" ("+st.catatan+")":"")+
+       ". Penanggung jawab butir: "+(d.penanggung[String(n)]||"belum diisi")+".\n";
       AKR_IKLIM[n].item.forEach(function(item){
         var si=akrIklimStatusItem(d,n,item);
         dok+="  - "+item.nama+": "+si.teks+
          (si.artefak?", Bukti "+nomor[si.artefak.id]+": "+si.artefak.nama+
           ", "+akrTglTampil(si.artefak.tanggal)+", tersimpan di "+
-          (si.artefak.lokasi||"tempat simpan belum diisi"):"")+".\n";});});
-    berkas.push({nama:"dokumen-utama-dan-iklim.txt",
-      isi:bungkus(dok+akrKakiBerkas())});
+          (si.artefak.lokasi||"tempat simpan belum diisi")+
+          ", penanggung jawab "+(si.artefak.owner||"belum diisi"):"")+".\n";});});
+    return dok;
+  }
+  if(!pilihan.baru){
+    if(pilihan.indeks)berkas.push({nama:"dokumen-utama-dan-iklim.txt",
+      isi:bungkus(akrKepalaBerkas("DOKUMEN UTAMA DAN IKLIM",meta)+
+        isiDokumenUtama()+"\n"+isiIklim()+akrKakiBerkas())});
+  }else{
+    if(pilihan.dokumen)berkas.push({nama:"dokumen-utama.txt",
+      isi:bungkus(akrKepalaBerkas("DOKUMEN UTAMA",meta)+
+        isiDokumenUtama()+akrKakiBerkas())});
+    if(pilihan.iklim)berkas.push({nama:"iklim-butir-10-14.txt",
+      isi:bungkus(akrKepalaBerkas("IKLIM BUTIR 10 SAMPAI 14",meta)+
+        isiIklim()+akrKakiBerkas())});
   }
   if(pilihan.sampul){
     AKR_BUTIR.slice(0,14).forEach(function(b){
@@ -2701,16 +3008,22 @@ function akrBerkasPaket(snapshot,meta,pilihan){
       lain+="Butir "+b.n+": "+b.nama+"\n";
       var daftar=akrDkaBuktiLain(d,b.n);
       lain+=(daftar.length?daftar.map(function(x){return "- "+x}).join("\n")
-        :"- belum ada yang dicatat")+"\n\n";});
+        :"- belum ada yang dicatat")+"\n"+
+        "Dokumen utama terkait butir "+b.n+" (diunggah terpisah, tidak masuk daftar sebut):\n"+
+        (akrDkaDokumenUtamaTerkait(d,b.n).length
+          ?akrDkaDokumenUtamaTerkait(d,b.n).map(function(x){return "- "+x}).join("\n")
+          :"- belum ada artefak kategori dokumen utama tertaut")+"\n\n";});
     berkas.push({nama:"dka/identifikasi-bukti-kinerja-lain.txt",
       isi:bungkus(lain+akrKakiBerkas())});
   }
-  if(pilihan.agenda){
-    var v=akrVisitasi(d);
-    var isi2=akrKepalaBerkas("AGENDA VISITASI",meta)+
-     "Susunan awal dari kami, ubah sesuai kesepakatan dengan asesor. "+
+  /* r21 AKR-09/20: agenda dan responden dipilih terpisah; murid
+     hanya kelompok/kelas. Pilihan lama menggabungkan keduanya dalam
+     agenda-visitasi.txt seperti sebelumnya. */
+  var v=akrVisitasi(d);
+  function isiAgenda(){
+    var isi2="Susunan awal dari kami, ubah sesuai kesepakatan dengan asesor. "+
      "Jadwal resmi dari asesor yang berlaku. Versi cetak F4 tersedia "+
-     "dari tombol Cetak agenda visitasi di Persiapan Visitasi.\n"+
+     "dari tombol Cetak agenda visitasi saja di Persiapan Visitasi.\n"+
      "Tanggal hari 1: "+
      (v.tanggal1?akrTglTampil(v.tanggal1):"belum diisi")+
      ". Tanggal hari 2: "+(v.tanggal2?akrTglTampil(v.tanggal2):"belum diisi")+
@@ -2724,17 +3037,36 @@ function akrBerkasPaket(snapshot,meta,pilihan){
          b.kegiatan+(b.tempat?", di "+b.tempat:"")+
          (b.pendamping?", pendamping "+b.pendamping:"")+".\n";});
       isi2+="\n";});
-    isi2+="Responden yang disiapkan:\n";
+    return isi2;
+  }
+  function isiResponden(){
+    var isi2="Responden yang disiapkan. Murid dicatat sebagai kelompok "+
+     "atau kelas, tanpa nama pribadi. Versi cetak F4 tersedia dari "+
+     "tombol Cetak daftar responden saja di Persiapan Visitasi.\n\n";
     [["kepsek","Kepala sekolah"],["guru","Guru"],["orangtua","Orang tua"],
      ["murid","Murid (kelompok atau kelas, tanpa nama)"]].forEach(function(g){
       isi2+=g[1]+":\n";
       var daftar=v.responden[g[0]]||[];
       if(!daftar.length)isi2+="- belum dicatat\n";
       daftar.forEach(function(r,i){
-        isi2+=(i+1)+". "+r.nama+(r.peran?", "+r.peran:"")+
+        isi2+=(i+1)+". "+akrNamaResponden(g[0],r)+
+         (g[0]!=="murid"&&r.peran?", "+r.peran:"")+
          (r.butir?", butir terkait "+r.butir:"")+".\n";});});
-    berkas.push({nama:"agenda-visitasi.txt",
-      isi:bungkus(isi2+akrKakiBerkas())});
+    return isi2;
+  }
+  if(!pilihan.baru){
+    if(pilihan.agenda)berkas.push({nama:"agenda-visitasi.txt",
+      isi:bungkus(akrKepalaBerkas("AGENDA VISITASI",meta)+isiAgenda()+
+        isiResponden()+akrKakiBerkas())});
+  }else{
+    if(pilihan.agenda)berkas.push({nama:"agenda-visitasi.txt",
+      isi:bungkus(akrKepalaBerkas("AGENDA VISITASI",meta)+isiAgenda()+
+        akrKakiBerkas())});
+    if(pilihan.responden)berkas.push({nama:"responden-visitasi.txt",
+      isi:bungkus(akrKepalaBerkas("RESPONDEN WAWANCARA VISITASI",meta)+
+        isiResponden()+akrKakiBerkas())});
+  }
+  if(pilihan.agenda){
     var fisik=akrDaftarBerkasFisik(d);
     var siap=fisik.filter(function(b){return b.siap}).length;
     var isi3=akrKepalaBerkas("DAFTAR BERKAS FISIK SIAP DITUNJUKKAN",meta)+
@@ -2750,7 +3082,26 @@ function akrBerkasPaket(snapshot,meta,pilihan){
   }
   return berkas;
 }
-function akrManifestPaket(snapshot,meta,pilihan){
+function akrRingkasanCelah(celah){
+  var r={total:celah.length,butir:0,dka:0,dokumenUtama:0,
+    berkasFisik:0,iklim:0,lainnya:0};
+  celah.forEach(function(c){
+    if(/^DKA butir/.test(c))r.dka++;
+    else if(/^Butir \d/.test(c))r.butir++;
+    else if(/^Dokumen utama/.test(c))r.dokumenUtama++;
+    else if(/^Berkas fisik/.test(c))r.berkasFisik++;
+    else if(/^Item iklim/.test(c))r.iklim++;
+    else r.lainnya++;});
+  return r;
+}
+var AKR_PILIHAN_LABEL={indeks:"Indeks bukti dan matriks pemetaan 14 butir",
+  dokumen:"Dokumen utama (nama berkas, lokasi, penanggung jawab)",
+  iklim:"Iklim butir 10 sampai 14",sampul:"Sampul map butir 01 sampai 14",
+  dka:"Teks DKA per butir yang lolos gerbang dan Identifikasi Bukti Kinerja Lain",
+  agenda:"Agenda visitasi dan daftar berkas fisik",
+  responden:"Daftar responden wawancara (murid kelompok/kelas)"};
+function akrManifestPaket(snapshot,meta,pilihanMentah){
+  var pilihan=akrPilihanNormal(pilihanMentah);
   var d=akrDataDariSnapshot(snapshot);
   var berkas=akrBerkasPaket(snapshot,meta,pilihan);
   var daftar=berkas.map(function(b){
@@ -2765,8 +3116,12 @@ function akrManifestPaket(snapshot,meta,pilihan){
     sekolah:meta.sekolah||"",instrumen:AKR_INSTRUMEN,
     redaksiIndikator:"belum terkunci dari Panduan Penjelasan resmi",
     label:"DRAFT INTERNAL",
-    pilihanEkspor:{indeks:!!pilihan.indeks,sampul:!!pilihan.sampul,
-      dka:!!pilihan.dka,agenda:!!pilihan.agenda},
+    pilihanEkspor:{indeks:pilihan.indeks,dokumen:pilihan.dokumen,
+      iklim:pilihan.iklim,sampul:pilihan.sampul,dka:pilihan.dka,
+      agenda:pilihan.agenda,responden:pilihan.responden},
+    ringkasanCelah:akrRingkasanCelah(celah),
+    checksumMencakup:daftar.map(function(x){return x.nama}),
+    checksumTidakMencakup:["MANIFEST.txt","manifest.json"],
     dkaGabungan:"tidak ikut paket: salin final dan ekspor gabungan "+
       "terkunci selama redaksi indikator belum dikunci",
     hitungan:{artefak:d.artefak.length,
@@ -2788,7 +3143,22 @@ function akrManifestPaket(snapshot,meta,pilihan){
    ".\nSekolah: "+(meta.sekolah||"nama sekolah belum diisi")+
    "\nArtefak: "+manifest.hitungan.artefak+". Tautan: "+
    manifest.hitungan.tautan+". Berkas isi: "+daftar.length+
-   ".\nChecksum gabungan SHA-256: "+gabungan+"\n\nDaftar berkas:\n"+
+   ".\nChecksum gabungan SHA-256: "+gabungan+
+   "\nChecksum gabungan mencakup "+daftar.length+
+   " berkas isi di bawah. MANIFEST.txt dan manifest.json tidak masuk "+
+   "checksum gabungan karena daftar checksum ada di dalam keduanya; "+
+   "itu dinyatakan apa adanya, bukan berarti manifest terverifikasi."+
+   "\n\nPilihan ekspor yang dipilih eksplisit saat membekukan:\n"+
+   Object.keys(AKR_PILIHAN_LABEL).map(function(k){
+     return "- "+AKR_PILIHAN_LABEL[k]+": "+
+       (pilihan[k]?"ikut paket":"tidak ikut paket")}).join("\n")+
+   "\n\nRingkasan celah terbuka: "+celah.length+" catatan (butir "+
+   manifest.ringkasanCelah.butir+", DKA "+manifest.ringkasanCelah.dka+
+   ", dokumen utama "+manifest.ringkasanCelah.dokumenUtama+
+   ", berkas fisik "+manifest.ringkasanCelah.berkasFisik+
+   ", iklim "+manifest.ringkasanCelah.iklim+", lainnya "+
+   manifest.ringkasanCelah.lainnya+"). Rincian lengkapnya di bawah."+
+   "\n\nDaftar berkas:\n"+
    daftar.map(function(x){return "- "+x.nama+" ("+x.ukuran+
      " byte) SHA-256 "+x.sha256}).join("\n")+
    "\n\nCelah terbuka saat paket dibekukan ("+celah.length+"):\n"+
@@ -2820,7 +3190,8 @@ function akrUnduhPaket(ekspor){
 }
 var akrVisFase="persiapan",akrVisPesan="",akrVisUndo=null;
 var akrCariKata="",akrCariStatus="",akrCariButir="",akrCariRiwayat=[];
-var akrEksporPilihan={indeks:true,sampul:true,dka:true,agenda:true};
+var akrEksporPilihan={indeks:true,dokumen:true,iklim:true,sampul:true,
+  dka:true,agenda:true,responden:true};
 var akrPeriksaHasil="";
 function akrDurasiHari(blok){
   var total=0;
@@ -2905,7 +3276,9 @@ function gambarAkreditasiVisitasi(alat){
      ' <button type="button" id="akrVisBtnUndo">Urungkan penghapusan kegiatan</button></div>':"");
   if(akrVisFase==="persiapan"){
     html+='<section class="blok"><h3>Agenda dua hari visitasi</h3>'+
-     '<div class="aksi"><button type="button" data-akr-cetak="agenda">Cetak agenda visitasi dan responden (F4)</button></div>'+
+     '<div class="aksi"><button type="button" data-akr-cetak="agenda">Cetak agenda visitasi saja (F4)</button>'+
+     '<button type="button" data-akr-cetak="responden">Cetak daftar responden saja (F4)</button></div>'+
+     '<p class="ket">Agenda dan responden dicetak terpisah. Responden murid tampil sebagai kelompok atau kelas, tanpa nama pribadi.</p>'+
      '<p class="ket">Susunan awal dari kami, ubah sesuai kesepakatan '+
      'dengan asesor. Jadwal resmi dari asesor yang berlaku. Visitasi '+
      'berlangsung dua hari, minimal lima jam per hari.</p>'+
@@ -2951,7 +3324,10 @@ function gambarAkreditasiVisitasi(alat){
     html+='<section class="blok"><h3>Responden wawancara</h3>'+
      '<p class="ket">Wawancara dilakukan acak dan dicocokkan antar '+
      'responden. Siapkan orang yang bisa menjawab sesuai bukti dan DKA. '+
-     'Nomor telepon tidak dicatat di aplikasi ini.</p>';
+     'Nomor telepon tidak dicatat di aplikasi ini. Responden murid '+
+     'hanya dicatat sebagai kelompok atau kelas, tanpa nama pribadi; '+
+     'catatan nama pribadi ditolak dan tidak ditampilkan di cetak '+
+     'maupun paket.</p>';
     [["kepsek","Kepala sekolah","Nama responden"],
      ["guru","Guru","Nama responden"],
      ["orangtua","Orang tua","Nama responden"],
@@ -2961,12 +3337,14 @@ function gambarAkreditasiVisitasi(alat){
       if(!daftar.length)html+='<p class="ket">Belum ada responden '+
        g[1].toLowerCase()+" dicatat.</p>";
       daftar.forEach(function(r,i){
-        html+='<div class="akr-vis-baris"><p><b>'+esc(r.nama)+"</b>"+
-         (r.peran?", "+esc(r.peran):"")+
+        html+='<div class="akr-vis-baris"><p><b>'+esc(akrNamaResponden(g[0],r))+"</b>"+
+         (g[0]!=="murid"&&r.peran?", "+esc(r.peran):"")+
+         (g[0]==="murid"&&!akrMuridAman(r.nama)
+           ?' <span class="ket">Catatan lama ini tidak ditampilkan sebagai nama pribadi di cetak dan paket. Hapus lalu catat ulang sebagai kelompok atau kelas.</span>':"")+
          (r.butir?", butir terkait "+esc(r.butir):"")+
          (r.butir?' <button type="button" data-akr-buka-tool="penyusun-dka" data-akr-butir="'+esc(r.butir)+'">Lihat DKA butir '+esc(r.butir)+'</button>':"")+
          '</p><button type="button" data-akr-vis-responden-hapus="'+
-         g[0]+":"+i+'">Hapus responden '+esc(r.nama)+"</button></div>"});
+         g[0]+":"+i+'">Hapus responden '+esc(akrNamaResponden(g[0],r))+"</button></div>"});
       html+='<form class="form" data-akr-vis-responden="'+g[0]+'">'+
        '<label>'+g[2]+'<input name="nama" required></label>'+
        '<label>Peran<input name="peran"></label>'+
@@ -3027,10 +3405,13 @@ function gambarAkreditasiVisitasi(alat){
        terakhir.versi+' dibekukan. Ekspor ulang sebelum mencetak supaya '+
        'cetakan sama dengan data yang Anda lihat.</p>':"")+
      '<h4>Isi paket yang akan dibekukan</h4>'+
-     [["indeks","Indeks bukti, matriks pemetaan 14 butir, dan dokumen utama iklim"],
+     [["indeks","Indeks bukti dan matriks pemetaan 14 butir"],
+      ["dokumen","Dokumen utama: nama berkas, lokasi, dan penanggung jawab tiap kategori"],
+      ["iklim","Iklim butir 10 sampai 14"],
       ["sampul","Sampul map butir 01 sampai 14"],
       ["dka","Teks DKA per butir yang lolos gerbang dan Identifikasi Bukti Kinerja Lain"],
-      ["agenda","Agenda visitasi, responden, dan daftar berkas fisik"]].map(function(p){
+      ["agenda","Agenda visitasi dan daftar berkas fisik"],
+      ["responden","Daftar responden wawancara, murid sebagai kelompok atau kelas"]].map(function(p){
         return '<label style="display:flex;gap:8px;align-items:center;'+
          'min-height:44px"><input type="checkbox" data-akr-ekspor-pilihan="'+
          p[0]+'" style="width:auto;min-height:44px"'+
@@ -3224,6 +3605,9 @@ function akrVisitasiPasang(el){
    function(form){form.addEventListener("submit",function(e){
      e.preventDefault();
      var grup=form.getAttribute("data-akr-vis-responden");
+     if(grup==="murid"&&!akrMuridAman(e.target.nama.value)){
+       akrVisPesan="Responden murid tidak disimpan sebagai nama pribadi. Catat sebagai kelompok atau kelas, misalnya Kelompok murid kelas 5.";
+       gambarAkreditasiVisitasi(akrVisAlat);return;}
      akrVisitasiSimpanUbah(function(dd,v){
        v.responden[grup]=v.responden[grup]||[];
        v.responden[grup].push({nama:e.target.nama.value.trim(),
@@ -3448,8 +3832,11 @@ function akrSpmiBuktiTeks(d,t){
 }
 function akrSpmiEksporTeks(d,siklus){
   var r=akrSpmiRingkasan(d,siklus),baris=[];
-  baris.push("CATATAN TINDAK LANJUT SPMI TAHUN AJARAN "+siklus.tahun);
+  baris.push("DRAFT INTERNAL - CATATAN TINDAK LANJUT SPMI TAHUN AJARAN "+siklus.tahun);
   baris.push("Catatan tindak lanjut sekolah, bukan laporan resmi SPMI.");
+  baris.push("Diunduh "+akrTglTampil(akrHariIni())+
+    ". Berkas teks ini dibungkus per baris supaya terbaca saat dicetak; "+
+    "versi cetak F4 tersedia dari tombol Cetak catatan siklus SPMI.");
   baris.push("Instrumen "+AKR_INSTRUMEN+
     " untuk nama butir yang disebut di catatan ini.");
   baris.push("Sekolah: "+(profilBersama().sekolah||
@@ -3466,17 +3853,18 @@ function akrSpmiEksporTeks(d,siklus){
   AKR_SPMI_TAHAP.forEach(function(th){
     var t=akrSpmiTahap(siklus,th[0]);
     baris.push("");
+    baris.push("------------------------------------------------------------");
     baris.push("TAHAP "+th[1].toUpperCase()+" - "+th[2]);
     if(!t.catatan.length&&!t.tindak.length)
       baris.push("Belum dicatat."+(siklus.ditutup&&siklus.ditutup.celah&&
         siklus.ditutup.celah[th[0]]
         ?" Pernyataan celah saat siklus ditutup: "+
           siklus.ditutup.celah[th[0]]:""));
-    t.catatan.forEach(function(c){
-      baris.push("Catatan "+akrTglTampil(c.tanggal)+" oleh "+c.oleh+
-        ": "+c.teks)});
-    t.tindak.forEach(function(x){
-      baris.push("Tindak lanjut: "+x.teks+". Penanggung jawab: "+
+    t.catatan.forEach(function(c,i){
+      baris.push("  Catatan "+(i+1)+" ("+akrTglTampil(c.tanggal)+
+        ", oleh "+c.oleh+"): "+c.teks)});
+    t.tindak.forEach(function(x,i){
+      baris.push("  Tindak lanjut "+(i+1)+": "+x.teks+". Penanggung jawab: "+
         (x.pj||"belum diisi")+". Target: "+
         (akrTanggalValid(x.tenggat)?akrTglTampil(x.tenggat):"belum diisi")+
         ". Status: "+akrSpmiStatusTampil(d,x)+

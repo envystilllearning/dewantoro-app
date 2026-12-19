@@ -1233,3 +1233,26 @@ button,a.btn,input,select,summary{min-height:44px}
  body[data-print] #data-lisensi{border:0!important;box-shadow:none!important;background:#fff!important}
  .dok-lisensi{border:0;margin:0;padding:0}
 }
+
+/* r21 etalase: ringkasan harga arsip cetak F4 + TTD tidak orphan */
+.ringkasan-arsip{border:2px solid var(--tinta);background:#fff;padding:18px;margin:16px 0}
+.ringkasan-arsip table{width:100%;border-collapse:collapse;margin:12px 0}
+.ringkasan-arsip th,.ringkasan-arsip td{border:1px solid #666;padding:6px 8px;text-align:left;vertical-align:top}
+.ringkasan-arsip-ttd{display:flex;gap:40px;margin-top:18px}
+.ringkasan-arsip-ttd>div{flex:1}
+@media print{
+ body[data-print-harga]>*:not(.page){display:none!important}
+ body[data-print-harga] .page>*:not(main){display:none!important}
+ body[data-print-harga] main>*:not(section:has(#ringkasan-arsip)){display:none!important}
+ body[data-print-harga] section:has(#ringkasan-arsip) .wrap>*:not(.lembar-kop){display:none!important}
+ body[data-print-harga] .lembar-kop>*:not(#ringkasan-arsip){display:none!important}
+ body[data-print-harga] #ringkasan-arsip{display:block!important;page:f4;border:0;margin:0;padding:0}
+ .ringkasan-arsip-ttd,.ringkasan-arsip tr{break-inside:avoid}
+ .ringkasan-arsip thead{display:table-header-group}
+ .dok-lembar .ttd,.contoh-dok .ttd{break-inside:avoid}
+ .dok-lembar tr{break-inside:avoid}
+}
+.ringkasan-arsip{min-width:0;overflow-wrap:break-word}
+.ringkasan-arsip table{table-layout:fixed}
+.ringkasan-arsip th,.ringkasan-arsip td{overflow-wrap:break-word}
+@media(max-width:560px){.ringkasan-arsip{padding:12px}.ringkasan-arsip-ttd{gap:18px}}
