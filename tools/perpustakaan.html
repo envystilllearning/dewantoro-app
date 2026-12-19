@@ -1,8 +1,8 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Administrasi Perpustakaan Sekolah</title><style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#172033;font:14px Arial,Helvetica,sans-serif}.top{background:#0b4d82;color:#fff;padding:18px max(16px,calc((100% - 1240px)/2))}.top h1{font-size:23px;margin:0 0 5px}.top p{margin:0;opacity:.92}.app{max-width:1240px;margin:auto;padding:16px}.card{background:#fff;border:1px solid #d7e0ea;border-radius:9px;padding:15px;margin:13px 0;box-shadow:0 1px 2px #1231}.card h2{font-size:17px;color:#0b4d82;margin:0 0 10px}.card h3{font-size:14px;color:#0b4d82;margin:14px 0 7px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}.wide{grid-column:1/-1}label{font-size:12px;color:#475569;display:block;margin:3px 0}input,select,textarea{width:100%;padding:8px;border:1px solid #b8c7d8;border-radius:5px;background:#fff;font:inherit}button{padding:8px 11px;margin:4px 5px 4px 0;border:1px solid #8aa7c1;border-radius:5px;background:#fff;color:#17324c;font:inherit;cursor:pointer}button.primary{background:#0b4d82;border-color:#0b4d82;color:#fff}button.danger{color:#9b1c1c;border-color:#dca5a5}.tabs{display:flex;overflow:auto;gap:3px;background:#dce8f3;padding:6px;border-radius:7px}.tabs button{margin:0;white-space:nowrap;border:0;background:transparent}.tabs button.active{background:#0b4d82;color:#fff}.panel{display:none}.panel.active{display:block}.notice,.example{padding:10px 12px;border-radius:7px;margin:12px 0;font-size:13px;line-height:1.55}.notice{background:#fff8df;border:1px solid #e9c65b}.example{background:#fff0ee;border:1px solid #d65a4a}.wrap{overflow:auto;border:1px solid #d4dce5;border-radius:5px;max-width:100%}table{width:100%;border-collapse:collapse;background:#fff;font-size:12.5px}th,td{border:1px solid #aebdcc;padding:6px;vertical-align:top}th{background:#e5eef6;text-align:center;color:#17324c}td.num{text-align:right;font-variant-numeric:tabular-nums}td.ctr{text-align:center}.small{font-size:12px;color:#526476}.pill{display:inline-block;border-radius:999px;background:#dcebf9;color:#0b4d82;padding:2px 7px;font-size:11px;white-space:nowrap}.bad{background:#fee2e2;color:#9b1c1c}.low{background:#fff2cc}.ok{background:#d9ead3}.summary{display:flex;gap:10px;flex-wrap:wrap}.summary div{border-left:4px solid #0b4d82;background:#eef5fb;padding:9px 12px;min-width:140px}.summary b{font-size:18px;display:block}.summary .alert{border-left-color:#b91c1c;background:#fef2f2}.actions{white-space:nowrap}.print{display:none}
 @media(max-width:560px){.app{padding:10px}.top{padding:14px}.grid{grid-template-columns:1fr}.card{padding:11px}.tabs{position:sticky;top:0;z-index:2;border-radius:0}.summary div{min-width:calc(50% - 5px)}}
-@media print{body{background:#fff;color:#000;font-size:10.5pt}.top,.no-print{display:none!important}.app{padding:0;max-width:none}.print{display:block}@page land{size:330mm 215mm;margin:10mm}@page port{size:215mm 330mm;margin:13mm}.land{page:land}.port{page:port}table{font-size:8.5pt}th,td{padding:2.5px 4px;word-break:break-word}thead{display:table-header-group}tr{break-inside:avoid}.kop{text-align:center;border-bottom:3px double #000;padding-bottom:5px;margin-bottom:8px}.kop b{display:block;font-size:15pt}.kop .sub{font-size:10pt}.judul{text-align:center;font-size:13pt;font-weight:bold;margin:8px 0 2px;text-transform:uppercase}.meta{text-align:center;margin:2px 0 8px}.label-example{text-align:center;border:1px solid #000;font-weight:bold;padding:2px;margin-bottom:6px}.ttd{display:flex;justify-content:space-between;margin-top:10px;break-inside:avoid}.ttd .box{min-width:220px}.space{height:44px}.foot{font-size:8.5pt;margin-top:8px;line-height:1.5}.labels{display:grid;grid-template-columns:repeat(4,1fr);gap:6mm}.label{border:1px solid #000;padding:4mm;text-align:center;break-inside:avoid}.label b{font-size:12pt;display:block}.kartu{border:1.5px solid #000;padding:5mm;break-inside:avoid}.kartu b{font-size:12pt}}
-</style><style id="desain-sistem">:root{--aksen-alat:#7a2e35}@media screen and (prefers-color-scheme:dark){:root{--aksen-alat:#e2a0a8}}
+@media print{body{background:#fff;color:#000;font-size:10.5pt}.top,.no-print{display:none!important}.app{padding:0;max-width:none}.print{display:block}@page land{size:330mm 215mm;margin:10mm}@page port{size:215mm 330mm;margin:13mm}.land{page:land}.port{page:port}table{font-size:8.5pt}th,td{padding:2.5px 4px;word-break:break-word}thead{display:table-header-group}tr{break-inside:avoid}.kop{text-align:center;border-bottom:3px double #000;padding-bottom:5px;margin-bottom:8px}.kop b{display:block;font-size:15pt}.kop .sub{font-size:10pt}.judul{text-align:center;font-size:13pt;font-weight:bold;margin:8px 0 2px;text-transform:uppercase}.meta{text-align:center;margin:2px 0 8px}.label-example{text-align:center;border:1px solid #000;font-weight:bold;padding:2px;margin-bottom:6px}.ttd{display:flex;justify-content:space-between;margin-top:10px;break-inside:avoid}.ttd .box{min-width:220px}.space{height:44px}.foot{font-size:8.5pt;margin-top:8px;line-height:1.5}.labels{display:grid;grid-template-columns:repeat(6,1fr);gap:3mm}.label{border:1px solid #000;padding:2mm;text-align:center;break-inside:avoid;font-size:7.5pt;line-height:1.25}.label b{font-size:9pt;display:block}.kartus{display:flex;flex-wrap:wrap;gap:4mm}.kartu{width:85.6mm;height:54mm;border:1.5px solid #000;padding:4mm;break-inside:avoid;font-size:9pt;overflow:hidden}.kartu b{font-size:11pt}.foto{float:right;width:20mm;height:26mm;border:1px solid #000;text-align:center;font-size:7pt;padding-top:9mm}}
+</style><style id="r20-print">@media print{body>*:not(main){display:none!important}@page{size:215mm 330mm;margin:13mm}html,body{margin:0!important;padding:0!important}.app,main{margin:0!important;padding:0!important;max-width:none!important}.sheet,.land,.port{break-after:page}.sheet:last-child,.land:last-child,.port:last-child{break-after:auto}thead{display:table-header-group}tr{break-inside:avoid}.ttd,.sig,.keep{break-inside:avoid;page-break-inside:avoid}}</style><style id="desain-sistem">:root{--aksen-alat:#7a2e35}@media screen and (prefers-color-scheme:dark){:root{--aksen-alat:#e2a0a8}}
 /* ===== Sistem visual Tools Sekolah: buku register =====
    Kertas hangat, tinta pekat, judul serif dokumen, aksen tinta stempel per alat.
    Hanya layar (@media screen). Cetak F4 tidak disentuh blok ini. */
@@ -104,7 +104,7 @@ a{color:var(--aksen)}
 <div><label for="jTahun">Tahun</label><input id="jTahun" type="number" min="0" max="9999"></div>
 <div><label for="jIsbn">ISBN (opsional)</label><input id="jIsbn"></div>
 <div><label for="jDdc">Kategori / nomor klasifikasi DDC</label><input id="jDdc" placeholder="mis. 500 / 813"></div>
-<div><label for="jRak">Rak</label><input id="jRak"></div>
+<div><label for="jRak">Rak</label><input id="jRak"></div><div><label for="jEdisi">Edisi / cetakan</label><input id="jEdisi" placeholder="mis. Cet. 2"></div><div><label for="jKota">Kota terbit</label><input id="jKota"></div>
 </div>
 <button class="primary" id="saveJudul">Simpan Judul</button><button id="resetJudul">Batal mengubah</button>
 <h3>Pencarian katalog</h3>
@@ -119,7 +119,7 @@ a{color:var(--aksen)}
 <div><label for="eKode">Kode eksemplar *</label><input id="eKode" placeholder="mis. INV-001"></div>
 <div class="wide"><label for="eJudul">Judul *</label><select id="eJudul"></select></div>
 <div><label for="eKondisi">Kondisi</label><select id="eKondisi"><option>Baik</option><option>Rusak ringan</option><option>Rusak berat</option></select></div>
-<div><label for="eStatus">Keadaan buku</label><select id="eStatus"><option value="tersedia">Tersedia</option><option value="rusak">Rusak</option><option value="hilang">Hilang</option></select></div>
+<div><label for="eTanggalMasuk">Tanggal masuk</label><input id="eTanggalMasuk" type="date"></div><div><label for="eAsal">Asal / sumber perolehan</label><input id="eAsal" placeholder="mis. Pembelian BOS / hibah"></div><div><label for="eHarga">Harga (Rp)</label><input id="eHarga" type="number" min="0" step="1"></div><div><label for="eStatus">Keadaan buku</label><select id="eStatus"><option value="tersedia">Tersedia</option><option value="rusak">Rusak</option><option value="hilang">Hilang</option></select></div>
 </div>
 <button class="primary" id="saveEks">Simpan Eksemplar</button><button id="resetEks">Batal mengubah</button>
 <button id="printLabel">Cetak Label Eksemplar</button>
@@ -131,7 +131,7 @@ a{color:var(--aksen)}
 <div><label for="aNomor">Nomor anggota *</label><input id="aNomor"></div>
 <div><label for="aNama">Nama *</label><input id="aNama"></div>
 <div><label for="aKelas">Kelas / Jabatan</label><input id="aKelas" placeholder="mis. 8A / Guru"></div>
-<div><label for="aStatus">Status anggota</label><select id="aStatus"><option value="aktif">Aktif</option><option value="nonaktif">Nonaktif (tidak bisa pinjam)</option></select></div>
+<div><label for="aBerlaku">Kartu berlaku sampai</label><input id="aBerlaku" type="date"></div><div><label for="aStatus">Status anggota</label><select id="aStatus"><option value="aktif">Aktif</option><option value="nonaktif">Nonaktif (tidak bisa pinjam)</option></select></div>
 </div>
 <button class="primary" id="saveAnggota">Simpan Anggota</button><button id="resetAnggota">Batal mengubah</button>
 <button id="printKartu">Cetak Kartu Anggota</button>
@@ -157,9 +157,12 @@ a{color:var(--aksen)}
 
 <section class="panel" id="laporan"><div class="card"><h2>Laporan &amp; Cetak</h2>
 <button class="primary" id="printRekap">Cetak rekap pinjam kembali, buku terlaris, dan keterlambatan (F4 mendatar)</button>
-<button id="printKatalog">Cetak buku induk dan katalog (F4 mendatar)</button>
+<button id="printInduk">Cetak buku induk saja (F4 mendatar)</button><button id="printKatalogSaja">Cetak katalog saja (F4 mendatar)</button><button id="printKatalog">Cetak buku induk dan katalog (F4 mendatar)</button>
+<div class="grid"><div><label for="labelRak">Label: rak (kosong = semua)</label><input id="labelRak" placeholder="mis. A1"></div><div><label for="labelDari">Label: dari urutan ke-</label><input id="labelDari" type="number" min="1"></div><div><label for="labelSampai">Label: sampai urutan ke-</label><input id="labelSampai" type="number" min="1"></div></div>
 <button id="printLabel2">Cetak Label Eksemplar</button>
 <button id="printKartu2">Cetak Kartu Anggota</button>
+<div class="grid"><div><label for="bebasAnggota">Surat keterangan bebas pustaka untuk anggota</label><select id="bebasAnggota"></select></div></div>
+<button class="primary" id="printBebas">Cetak surat keterangan bebas pustaka (F4 tegak)</button>
 <h3>Buku terlaris</h3><div id="terlaris"></div>
 <h3>Terlambat saat ini</h3><div id="terlambat"></div>
 </div></section>
@@ -370,7 +373,7 @@ function durasiTransaksi(x,fallback){return x&&Number.isSafeInteger(x.snapshotDu
 function anggotaAktif(a){return!!a&&a.status!=="nonaktif"}
 function validasiPerpanjang(x,maksPerpanjang){if(!x)return{ok:false,error:"Catatan pinjaman tidak ditemukan."};if(x.kembali)return{ok:false,error:"Transaksi sudah selesai (sudah kembali); tidak bisa diperpanjang."};var maks=Number.isSafeInteger(maksPerpanjang)&&maksPerpanjang>0?maksPerpanjang:0;if(maks>0&&(x.perpanjang||0)>=maks)return{ok:false,error:"Sudah mencapai batas perpanjang "+maks+" kali."};return{ok:true}}
 function validasiKembali(x){if(!x)return{ok:false,error:"Catatan pinjaman tidak ditemukan."};if(x.kembali)return{ok:false,error:"Transaksi sudah selesai (sudah kembali "+x.kembali+"); pengembalian ditolak."};return{ok:true}}
-function normalisasiData(d){if(!objBiasa(d))return d;if(objBiasa(d.config)&&!Number.isSafeInteger(d.config.maksPerpanjang))d.config.maksPerpanjang=0;(d.anggota||[]).forEach(function(a){if(a&&a.status!=="nonaktif")a.status="aktif"});(d.sirkulasi||[]).forEach(function(x){if(!x)return;if(!Number.isSafeInteger(x.snapshotDurasiHari)||x.snapshotDurasiHari<1)x.snapshotDurasiHari=objBiasa(d.config)?d.config.durasiHari:7;if(!Number.isSafeInteger(x.snapshotDendaPerHari)||x.snapshotDendaPerHari<0)x.snapshotDendaPerHari=objBiasa(d.config)?d.config.dendaPerHari:0;if(!Number.isSafeInteger(x.perpanjang)||x.perpanjang<0)x.perpanjang=0;if(!Array.isArray(x.riwayatPerpanjang))x.riwayatPerpanjang=[]});return d}
+function normalisasiData(d){if(!objBiasa(d))return d;if(objBiasa(d.config)&&!Number.isSafeInteger(d.config.maksPerpanjang))d.config.maksPerpanjang=0;(d.anggota||[]).forEach(function(a){if(a&&a.status!=="nonaktif")a.status="aktif";if(a&&!a.berlaku&&d.example)a.berlaku="2027-06-30"});(d.sirkulasi||[]).forEach(function(x){if(!x)return;if(!Number.isSafeInteger(x.snapshotDurasiHari)||x.snapshotDurasiHari<1)x.snapshotDurasiHari=objBiasa(d.config)?d.config.durasiHari:7;if(!Number.isSafeInteger(x.snapshotDendaPerHari)||x.snapshotDendaPerHari<0)x.snapshotDendaPerHari=objBiasa(d.config)?d.config.dendaPerHari:0;if(!Number.isSafeInteger(x.perpanjang)||x.perpanjang<0)x.perpanjang=0;if(!Array.isArray(x.riwayatPerpanjang))x.riwayatPerpanjang=[]});return d}
 function statusPinjaman(x,hariIni,dendaPerHari){var tarif=tarifDendaTransaksi(x,dendaPerHari);if(x.kembali){var h=hitungDenda(x.jatuhTempo,x.kembali,tarif);return{status:h.hariTerlambat>0?"kembali terlambat":"kembali",hariTerlambat:h.hariTerlambat,denda:(typeof x.denda==="number"?x.denda:h.denda)}}var a=hitungDenda(x.jatuhTempo,hariIni,tarif);return{status:a.hariTerlambat>0?"terlambat":"dipinjam",hariTerlambat:a.hariTerlambat,denda:a.denda}}
 function bukuTerlaris(judul,eksemplar,sirkulasi){var judulDariEks={};(eksemplar||[]).forEach(function(e){judulDariEks[e.id]=e.judulId});var hitung={};(sirkulasi||[]).forEach(function(x){var j=judulDariEks[x.eksemplarId];if(j)hitung[j]=(hitung[j]||0)+1});return (judul||[]).map(function(j){return{judulId:j.id,judul:j.judul,jumlah:hitung[j.id]||0}}).filter(function(x){return x.jumlah>0}).sort(function(a,b){return b.jumlah-a.jumlah||String(a.judul).localeCompare(String(b.judul))})}
 function csvCell(v){var s=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'}
@@ -547,9 +550,10 @@ function pillStatus(s){var cls=s==="tersedia"||s==="kembali"||s==="aktif"?"ok":(
 function renderAll(){
  $("example").innerHTML=state.example?'<div class="example"><b>DATA CONTOH.</b> Ganti dengan data perpustakaan sekolah Anda, atau mulai dari kosong di bagian Profil &amp; File Cadangan.</div>':"";
  var aktif=state.sirkulasi.filter(function(x){return!x.kembali});
+ var bp=$("bebasAnggota");if(bp){var oldB=bp.value;bp.innerHTML=state.anggota.map(function(a){return'<option value="'+esc(a.id)+'">'+esc(a.nomor)+" — "+esc(a.nama)+"</option>"}).join("");if(oldB)bp.value=oldB}
  var terlambat=aktif.filter(function(x){return statusPinjaman(x,iso(),state.config.dendaPerHari).hariTerlambat>0});
  var tersedia=state.eksemplar.filter(function(e){return statusEksemplar(e,state.sirkulasi)==="tersedia"}).length;
- var dendaBelum=state.sirkulasi.filter(function(x){return x.kembali&&x.denda>0&&!x.lunas}).reduce(function(s,x){return s+x.denda},0);
+ var dendaBelum=state.sirkulasi.filter(function(x){return x.kembali&&x.denda>0&&!x.lunas}).reduce(function(s,x){return s+x.denda},0)+aktif.reduce(function(s,x){return s+statusPinjaman(x,iso(),state.config.dendaPerHari).denda},0);
  $("summary").innerHTML=[[state.judul.length,"Judul"],[state.eksemplar.length,"Eksemplar"],[tersedia,"Tersedia"],[state.anggota.length,"Anggota"],[aktif.length,"Sedang dipinjam"],[terlambat.length,"Terlambat"],[rp(dendaBelum),"Denda belum lunas"]].map(function(x,i){return'<div'+(i===5&&x[0]>0?' class="alert"':"")+'><b>'+esc(x[0])+"</b>"+esc(x[1])+"</div>"}).join("");
  var warn=[];
  terlambat.forEach(function(x){var a=anggotaById(x.anggotaId),e=eksById(x.eksemplarId);warn.push("Terlambat: "+(a?a.nama:"?")+" — "+(e?e.kode:"?")+" jatuh tempo "+tglIndo(x.jatuhTempo))});
@@ -605,18 +609,18 @@ document.querySelectorAll("#tabs button").forEach(function(b){b.onclick=function
 document.querySelector('#tabs button[data-tab="beranda"]').click();
 $("cari").oninput=renderAll;
 $("saveJudul").onclick=function(){var judul=$("jJudul").value.trim();if(!judul)return alert("Judul wajib diisi.");var tahun=$("jTahun").value===""?"":Number($("jTahun").value);if(tahun!==""&&(!Number.isSafeInteger(tahun)||tahun<0||tahun>9999))return alert("Tahun belum benar. Periksa lagi.");
- var data={judul:judul,pengarang:$("jPengarang").value.trim(),penerbit:$("jPenerbit").value.trim(),tahun:tahun,isbn:$("jIsbn").value.trim(),ddc:$("jDdc").value.trim(),rak:$("jRak").value.trim()};
+ var data={judul:judul,pengarang:$("jPengarang").value.trim(),penerbit:$("jPenerbit").value.trim(),tahun:tahun,isbn:$("jIsbn").value.trim(),ddc:$("jDdc").value.trim(),rak:$("jRak").value.trim(),edisi:$("jEdisi").value.trim(),kotaTerbit:$("jKota").value.trim()};
  commit(function(){if(editJudul){Object.assign(judulById(editJudul),data)}else{data.id=uid("j");state.judul.push(data)}});editJudul=null;$("jJudul").value=""};
 $("resetJudul").onclick=function(){editJudul=null;["jJudul","jPengarang","jPenerbit","jTahun","jIsbn","jDdc","jRak"].forEach(function(id){$(id).value=""})};
 $("saveEks").onclick=function(){var kode=$("eKode").value.trim();if(!kode)return alert("Kode eksemplar wajib diisi.");if(!$("eJudul").value)return alert("Pilih judul dulu.");
  if(state.eksemplar.some(function(e){return e.kode.toLowerCase()===kode.toLowerCase()&&e.id!==editEks}))return alert("Kode eksemplar sudah dipakai.");
  if(editEks&&pinjamanAktif(state.sirkulasi,editEks)&&$("eStatus").value!=="tersedia")return alert("Eksemplar ini sedang dipinjam, jadi keadaannya tidak bisa diubah. Catat pengembaliannya dulu.");
- var data={kode:kode,judulId:$("eJudul").value,kondisi:$("eKondisi").value,status:$("eStatus").value};
+ var data={kode:kode,judulId:$("eJudul").value,kondisi:$("eKondisi").value,status:$("eStatus").value,tanggalMasuk:$("eTanggalMasuk").value,asal:$("eAsal").value.trim(),harga:$("eHarga").value===""?"":Number($("eHarga").value)};
  commit(function(){if(editEks)Object.assign(eksById(editEks),data);else{data.id=uid("e");state.eksemplar.push(data)}});editEks=null;$("eKode").value=""};
 $("resetEks").onclick=function(){editEks=null;$("eKode").value=""};
 $("saveAnggota").onclick=function(){var nomor=$("aNomor").value.trim(),nama=$("aNama").value.trim();if(!nomor||!nama)return alert("Nomor dan nama wajib diisi.");
  if(state.anggota.some(function(a){return a.nomor.toLowerCase()===nomor.toLowerCase()&&a.id!==editAnggota}))return alert("Nomor anggota sudah dipakai.");
- var data={nomor:nomor,nama:nama,kelas:$("aKelas").value.trim(),status:$("aStatus").value==="nonaktif"?"nonaktif":"aktif"};
+ var data={nomor:nomor,nama:nama,kelas:$("aKelas").value.trim(),berlaku:$("aBerlaku").value,status:$("aStatus").value==="nonaktif"?"nonaktif":"aktif"};
  commit(function(){if(editAnggota)Object.assign(anggotaById(editAnggota),data);else{data.id=uid("a");state.anggota.push(data)}});editAnggota=null;$("aNomor").value="";$("aNama").value=""};
 $("resetAnggota").onclick=function(){editAnggota=null;$("aNomor").value="";$("aNama").value="";$("aKelas").value="";$("aStatus").value="aktif"};
 $("pinjam").onclick=function(){var anggotaId=$("sAnggota").value,eksId=$("sEks").value,tgl=$("sTanggal").value;
@@ -668,18 +672,31 @@ $("kosongkan").onclick=function(){if(!confirm("Hapus semua data dan mulai dari k
 function kop(){var p=state.profil;return'<div class="kop"><b>'+esc(p.perpustakaan||p.sekolah||"Perpustakaan Sekolah")+'</b><span class="sub">'+esc([p.sekolah,p.alamat].filter(Boolean).join(" · "))+(p.npsn?" · NPSN "+esc(p.npsn):"")+"</span></div>"+(state.example?'<div class="label-example">DATA CONTOH — ganti dengan data sekolah Anda</div>':"")}
 function ttd(){var p=state.profil;return'<div class="ttd"><div class="box">Mengetahui,<br>Kepala Sekolah<div class="space"></div>(…………………………)</div><div class="box">'+esc(p.kota||"………………")+", "+tglIndo(iso())+"<br>Kepala Perpustakaan<div class=\"space\"></div><b>"+esc(p.kepala||"…………………………")+"</b>"+(p.nip?"<br>NIP. "+esc(p.nip):"")+"</div></div>"}
 function cetak(html){$("printArea").innerHTML=html;window.print()}
-function cetakLabel(){if(!state.eksemplar.length)return alert("Belum ada eksemplar. Tambah judul dulu, lalu catat tiap buku fisik di formulir di atas.");cetak('<div class="port">'+kop()+'<div class="judul">Label Eksemplar</div><div class="labels">'+state.eksemplar.map(function(e){var j=judulById(e.judulId)||{};var punggung=[j.ddc||"-",String(j.pengarang||"").replace(/[^A-Za-z]/g,"").slice(0,3).toUpperCase(),String(j.judul||"").replace(/[^A-Za-z]/g,"").slice(0,1).toLowerCase()].filter(Boolean).join(" ");return'<div class="label"><b>'+esc(e.kode)+"</b>"+esc(punggung)+"<br>"+esc(j.judul||"")+(j.pengarang?"<br>"+esc(j.pengarang):"")+"<br>Rak "+esc(j.rak||"-")+"</div>"}).join("")+"</div></div>")}
-function cetakKartu(){if(!state.anggota.length)return alert("Belum ada anggota. Isi nomor dan nama di atas lalu tekan Simpan Anggota, atau impor dari file.");cetak('<div class="port">'+kop()+'<div class="judul">Kartu Anggota Perpustakaan</div><div class="labels" style="grid-template-columns:repeat(2,1fr)">'+state.anggota.map(function(a){return'<div class="kartu"><b>'+esc(state.profil.perpustakaan||"Perpustakaan Sekolah")+"</b><div style=\"font-family:monospace;font-size:16pt;font-weight:bold;letter-spacing:2px;margin:4px 0\">"+esc(a.nomor)+"</div>Nomor anggota/NIS: "+esc(a.nomor)+"<br>Nama: <b>"+esc(a.nama)+"</b><br>Kelas/Jabatan: "+esc(a.kelas||"-")+(anggotaAktif(a)?"":"<br><b>NONAKTIF</b>")+"</div>"}).join("")+"</div></div>")}
+function cetakLabel(){
+ var rak=($("labelRak")?$("labelRak").value:"").trim().toLowerCase();
+ var dari=Math.max(1,Number($("labelDari")&&$("labelDari").value)||1);
+ var sampai=Number($("labelSampai")&&$("labelSampai").value)||Infinity;
+ var list=state.eksemplar.filter(function(e){var j=judulById(e.judulId)||{};return !rak||String(j.rak||"").toLowerCase()===rak}).slice(dari-1,sampai);
+ if(!list.length)return alert("Tidak ada eksemplar pada rak/rentang label terpilih. Periksa rak dan rentang urutannya.");
+ cetak('<div class="port">'+kop()+'<div class="judul">Label Eksemplar / Label Punggung</div><div class="meta">'+list.length+' label'+(rak?' · rak '+esc(rak):"")+' · urutan '+dari+'–'+(dari+list.length-1)+'</div><div class="labels">'+list.map(function(e){var j=judulById(e.judulId)||{};var punggung=[j.ddc||"-",String(j.pengarang||"").replace(/[^A-Za-z]/g,"").slice(0,3).toUpperCase(),String(j.judul||"").replace(/[^A-Za-z]/g,"").slice(0,1).toLowerCase()].filter(Boolean).join(" ");return'<div class="label"><b>'+esc(e.kode)+"</b>"+esc(punggung)+"<br>"+esc(j.judul||"")+(j.pengarang?"<br>"+esc(j.pengarang):"")+"<br>Rak "+esc(j.rak||"-")+"</div>"}).join("")+"</div></div>")}
+function cetakKartu(){if(!state.anggota.length)return alert("Belum ada anggota. Isi nomor dan nama di atas lalu tekan Simpan Anggota, atau impor dari file.");
+ cetak('<div class="port">'+kop()+'<div class="judul">Kartu Anggota Perpustakaan</div><div class="kartus">'+state.anggota.map(function(a){
+  return'<div class="kartu"><div class="foto">Foto<br>2×3</div><b>'+esc(state.profil.perpustakaan||"Perpustakaan Sekolah")+'</b>'
+  +'<div style="font-family:monospace;font-size:15pt;font-weight:bold;letter-spacing:2px;margin:3px 0">'+esc(a.nomor)+"</div>"
+  +"NPP/Nomor anggota: "+esc(a.nomor)+"<br>Nama: <b>"+esc(a.nama)+"</b><br>Kelas/Jabatan: "+esc(a.kelas||"-")
+  +"<br>Berlaku sampai: "+(a.berlaku?tglIndo(a.berlaku):"………………")
+  +(anggotaAktif(a)?"":"<br><b>NONAKTIF</b>")+"</div>"}).join("")+"</div>"
+  +'<p class="foot">Ukuran tiap kartu 85,6 × 54 mm. Gunting mengikuti garis kartu; foto ditempel pada kotak foto.</p></div>')}
 $("printLabel").onclick=cetakLabel;$("printLabel2").onclick=cetakLabel;$("printKartu").onclick=cetakKartu;$("printKartu2").onclick=cetakKartu;
-$("printKatalog").onclick=function(){
+function cetakIndukKatalog(mode){
  var titik='…………';
  var urut=state.eksemplar.slice().sort(function(a,b){
   return String(a.kode).localeCompare(String(b.kode),undefined,{numeric:true})});
  var induk=urut.map(function(e,i){var j=judulById(e.judulId)||{};
-  return "<tr><td class='ctr'>"+(i+1)+"</td><td>"+titik+"</td><td>"+esc(e.kode)+"</td><td>"+
-   esc(j.pengarang)+"</td><td>"+esc(j.judul)+"</td><td>"+titik+"</td><td>"+titik+"</td><td>"+
-   esc(j.penerbit)+"</td><td class='ctr'>"+esc(j.tahun||"")+"</td><td>"+titik+"</td><td>"+
-   titik+"</td><td class='ctr'>"+esc(j.ddc)+"</td><td>"+esc(e.kondisi||"")+
+  return "<tr><td class='ctr'>"+(i+1)+"</td><td>"+esc(e.tanggalMasuk?tglIndo(e.tanggalMasuk):titik)+"</td><td>"+esc(e.kode)+"</td><td>"+
+   esc(j.pengarang)+"</td><td>"+esc(j.judul)+"</td><td>"+esc(j.edisi||titik)+"</td><td>"+esc(j.kotaTerbit||titik)+"</td><td>"+
+   esc(j.penerbit)+"</td><td class='ctr'>"+esc(j.tahun||"")+"</td><td>"+esc(e.asal||titik)+"</td><td class='num'>"+
+   (e.harga===""||e.harga==null?titik:rp(e.harga))+"</td><td class='ctr'>"+esc(j.ddc)+"</td><td>"+esc(e.kondisi||"")+
    (e.kondisi?" · ":"")+esc(statusEksemplar(e,state.sirkulasi))+"</td></tr>"}).join("");
  var katalog=urut.map(function(e,i){var j=judulById(e.judulId)||{};
   return "<tr><td class='ctr'>"+(i+1)+"</td><td>"+esc(e.kode)+"</td><td>"+esc(j.judul)+
@@ -688,24 +705,45 @@ $("printKatalog").onclick=function(){
    esc(j.rak)+"</td><td>"+esc(e.kondisi)+"</td><td>"+esc(statusEksemplar(e,state.sirkulasi))+"</td></tr>"}).join("");
  var meta='<div class="meta">Per '+tglIndo(iso())+" · "+state.judul.length+" judul · "+
   state.eksemplar.length+' eksemplar</div>';
- cetak('<div class="land">'+kop()+'<div class="judul">Buku Induk Perpustakaan</div>'+meta+
+ var indukHtml='<div class="land">'+kop()+'<div class="judul">Buku Induk Perpustakaan</div>'+meta+
   '<table><thead><tr><th>No. Urut</th><th>Tanggal Masuk</th><th>No. Induk</th><th>Pengarang</th><th>Judul</th><th>Edisi / Cetakan</th><th>Kota Terbit</th><th>Penerbit</th><th>Tahun Terbit</th><th>Asal / Sumber</th><th>Harga</th><th>No. Klasifikasi (DDC)</th><th>Keterangan</th></tr></thead><tbody>'+
   (induk||'<tr><td colspan="13">Belum ada eksemplar. Tambah judul dulu, lalu catat tiap buku fisik di formulir di atas.</td></tr>')+"</tbody></table>"+ttd()+
-  '<p class="foot">Kolom bertitik-titik (tanggal masuk, edisi/cetakan, kota terbit, asal/sumber, harga) belum tercatat di aplikasi dan diisi tulis tangan. No. induk unik per eksemplar dan tidak dipakai ulang untuk eksemplar lain, termasuk setelah eksemplar dihapus dari koleksi.</p></div>'+
-  '<div class="land" style="page-break-before:always">'+kop()+'<div class="judul">Katalog Koleksi Perpustakaan</div>'+meta+
+  '<p class="foot">Kolom bertitik-titik belum diisi pada data judul/eksemplar (tanggal masuk, edisi/cetakan, kota terbit, asal/sumber, harga) dan dapat dilengkapi di formulir atau tulis tangan. No. induk unik per eksemplar dan tidak dipakai ulang untuk eksemplar lain, termasuk setelah eksemplar dihapus dari koleksi.</p></div>';
+ var katalogHtml='<div class="land">'+kop()+'<div class="judul">Katalog Koleksi Perpustakaan</div>'+meta+
   '<table><thead><tr><th>No</th><th>Kode</th><th>Judul</th><th>Pengarang</th><th>Penerbit/Tahun</th><th>ISBN</th><th>DDC</th><th>Rak</th><th>Kondisi</th><th>Status</th></tr></thead><tbody>'+
-  (katalog||'<tr><td colspan="10">Belum ada eksemplar. Tambah judul dulu, lalu catat tiap buku fisik di formulir di atas.</td></tr>')+"</tbody></table>"+ttd()+'</div>')};
+  (katalog||'<tr><td colspan="10">Belum ada eksemplar. Tambah judul dulu, lalu catat tiap buku fisik di formulir di atas.</td></tr>')+"</tbody></table>"+ttd()+'</div>';
+ cetak(mode==="induk"?indukHtml:mode==="katalog"?katalogHtml:indukHtml+katalogHtml)}
+$("printKatalog").onclick=function(){cetakIndukKatalog("semua")};
+$("printInduk").onclick=function(){cetakIndukKatalog("induk")};
+$("printKatalogSaja").onclick=function(){cetakIndukKatalog("katalog")};
 $("printRekap").onclick=function(){var aktif=state.sirkulasi.filter(function(x){return!x.kembali});
  var terlambat=aktif.filter(function(x){return statusPinjaman(x,iso(),state.config.dendaPerHari).hariTerlambat>0});
  var top=bukuTerlaris(state.judul,state.eksemplar,state.sirkulasi).slice(0,10);
- var totalDenda=state.sirkulasi.reduce(function(s,x){return s+(x.denda||0)},0);
- var belum=state.sirkulasi.filter(function(x){return x.denda>0&&!x.lunas}).reduce(function(s,x){return s+x.denda},0);
+ var dendaTercatat=state.sirkulasi.reduce(function(s,x){return s+(x.denda||0)},0);
+ var dendaBerjalan=aktif.reduce(function(s,x){return s+statusPinjaman(x,iso(),state.config.dendaPerHari).denda},0);
+ var totalDenda=dendaTercatat+dendaBerjalan;
+ var belum=state.sirkulasi.filter(function(x){return x.denda>0&&!x.lunas}).reduce(function(s,x){return s+x.denda},0)+dendaBerjalan;
  function tabelSirk(list){return list.map(function(x,i){var a=anggotaById(x.anggotaId)||{},e=eksById(x.eksemplarId)||{},j=e.judulId?judulById(e.judulId)||{}:{};var st=statusPinjaman(x,iso(),state.config.dendaPerHari);return"<tr><td class='ctr'>"+(i+1)+"</td><td>"+esc(a.nomor)+" — "+esc(a.nama)+"</td><td>"+esc(e.kode)+"</td><td>"+esc(j.judul)+"</td><td>"+tglIndo(x.pinjam)+"</td><td>"+tglIndo(x.jatuhTempo)+"</td><td>"+(x.kembali?tglIndo(x.kembali):"-")+"</td><td>"+esc(st.status)+"</td><td class='ctr'>"+st.hariTerlambat+"</td><td class='num'>"+rp(x.kembali?x.denda:st.denda)+"</td></tr>"}).join("")||"<tr><td colspan='10'>Tidak ada data.</td></tr>"}
  cetak('<div class="land">'+kop()+'<div class="judul">Rekap Sirkulasi Perpustakaan</div><div class="meta">Per '+tglIndo(iso())+" · durasi "+state.config.durasiHari+" hari · denda "+rp(state.config.dendaPerHari)+"/hari</div>"
- +"<p>Total peminjaman tercatat: <b>"+state.sirkulasi.length+"</b> · sedang dipinjam: <b>"+aktif.length+"</b> · terlambat: <b>"+terlambat.length+"</b> · total denda tercatat: <b>"+rp(totalDenda)+"</b> · belum lunas: <b>"+rp(belum)+"</b></p>"
+ +"<p>Total peminjaman tercatat: <b>"+state.sirkulasi.length+"</b> · sedang dipinjam: <b>"+aktif.length+"</b> · terlambat: <b>"+terlambat.length+"</b> · total denda: <b>"+rp(totalDenda)+"</b> (tercatat "+rp(dendaTercatat)+" + denda berjalan buku belum kembali "+rp(dendaBerjalan)+") · belum lunas termasuk denda berjalan: <b>"+rp(belum)+"</b></p>"
  +"<h3>Seluruh sirkulasi</h3><table><thead><tr><th>No</th><th>Anggota</th><th>Kode</th><th>Judul</th><th>Tanggal pinjam</th><th>Jatuh tempo</th><th>Tanggal kembali</th><th>Status</th><th>Terlambat (hari)</th><th>Denda</th></tr></thead><tbody>"+tabelSirk(state.sirkulasi)+"</tbody></table>"
  +"<h3>Buku terlaris</h3><table><thead><tr><th>No</th><th>Judul</th><th>Kali dipinjam</th></tr></thead><tbody>"+(top.map(function(t,i){return"<tr><td class='ctr'>"+(i+1)+"</td><td>"+esc(t.judul)+"</td><td class='ctr'>"+t.jumlah+"</td></tr>"}).join("")||"<tr><td colspan='3'>Belum ada.</td></tr>")+"</tbody></table>"
  +"<h3>Terlambat saat ini</h3><table><thead><tr><th>No</th><th>Anggota</th><th>Kode</th><th>Judul</th><th>Tanggal pinjam</th><th>Jatuh tempo</th><th>Tanggal kembali</th><th>Status</th><th>Terlambat (hari)</th><th>Denda berjalan</th></tr></thead><tbody>"+tabelSirk(terlambat)+"</tbody></table>"
- +ttd()+'<p class="foot">Format GENERIK-WAJAR praktik umum; durasi/denda mengikuti pengaturan sekolah, bukan aturan resmi yang di-hardcode. Pendamping sederhana, bukan pengganti SLiMS.</p></div>')};
+ +ttd()+'<p class="foot">Format praktik umum; durasi/denda mengikuti pengaturan sekolah, bukan aturan resmi yang di-hardcode. Pendamping sederhana, bukan pengganti SLiMS.</p></div>')};
+$("printBebas").onclick=function(){
+  var a=anggotaById($("bebasAnggota").value);
+  if(!a){$("printArea").innerHTML="";return alert("Pilih anggota dulu. Bila belum ada anggota, tambah anggota di bagian Anggota.");}
+  var aktifA=state.sirkulasi.filter(function(x){return x.anggotaId===a.id&&!x.kembali});
+  var dendaA=state.sirkulasi.filter(function(x){return x.anggotaId===a.id}).reduce(function(s,x){
+    return s+(x.kembali?(x.lunas?0:(x.denda||0)):statusPinjaman(x,iso(),state.config.dendaPerHari).denda)},0);
+  var bebas=!aktifA.length&&dendaA<=0;
+  var rincian=aktifA.map(function(x){var e=eksById(x.eksemplarId)||{},j=e.judulId?judulById(e.judulId)||{}:{};
+    return "<li>"+esc(e.kode)+" — "+esc(j.judul)+" (pinjam "+tglIndo(x.pinjam)+", jatuh tempo "+tglIndo(x.jatuhTempo)+")</li>"}).join("");
+  cetak('<div class="port">'+kop()+'<div class="judul">Surat Keterangan Bebas Pustaka</div>'
+   +'<div class="isi"><p>Yang bertanda tangan di bawah ini menerangkan bahwa:</p>'
+   +'<p>Nama: <b>'+esc(a.nama)+'</b><br>NPP/Nomor anggota: '+esc(a.nomor)+'<br>Kelas/Jabatan: '+esc(a.kelas||"—")+'</p>'
+   +(bebas?'<p><b>telah bebas dari kewajiban perpustakaan</b> '+esc(state.profil.perpustakaan||"sekolah")+': tidak ada buku yang masih dipinjam dan tidak ada denda yang belum lunas per '+tglIndo(iso())+'.</p>'
+          :'<p><b>belum bebas dari kewajiban perpustakaan</b> per '+tglIndo(iso())+': masih meminjam '+aktifA.length+' buku'+(dendaA>0?' dan denda belum lunas sebesar '+rp(dendaA):"")+'.</p>'+(rincian?'<ul>'+rincian+'</ul>':""))
+   +'<p>Surat keterangan ini dibuat untuk dipergunakan sebagaimana mestinya.</p></div>'+ttd()+'</div>')};
 load();renderAll();
 </script></body></html>
