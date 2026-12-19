@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="id"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <title>Absensi: Daftar Hadir, Jurnal Kelas, Surat Izin</title>
 <style>
 *{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;margin:16px;color:#111;background:#f6f6f6}
@@ -147,21 +147,21 @@ a{color:var(--aksen)}
 <p class="small">Kolom yang kosong dicetak sebagai “…”, tidak diisi karangan. Profil ini dipakai di semua kop dan tanda tangan cetakan.</p></div>
 
 <div class="card"><h2>Periode</h2><div class="grid">
-<div><label>Bulan</label><select id="bulan"></select></div>
-<div><label>Tahun</label><input id="tahun" type="number"></div>
-<div><label>Tanggal untuk tombol Semua Hadir</label><input id="tglBulk" type="number" min="1" max="31" value="1"></div>
-<div><label>Peringatan bila alpa siswa mencapai (hari per bulan)</label><input id="ambangAlpa" type="number" min="1" max="31"></div>
+<div><label for="bulan">Bulan</label><select id="bulan"></select></div>
+<div><label for="tahun">Tahun</label><input id="tahun" type="number"></div>
+<div><label for="tglBulk">Tanggal untuk tombol Semua Hadir</label><input id="tglBulk" type="number" min="1" max="31" value="1"></div>
+<div><label for="ambangAlpa">Peringatan bila alpa siswa mencapai (hari per bulan)</label><input id="ambangAlpa" type="number" min="1" max="31"></div>
 </div>
 <p class="small">Klik kotak tanggal untuk mengganti kode hadir: kosong, H, S, I, A, lalu kosong lagi. Kolom abu-abu adalah hari Minggu. Rekap dan persen hadir dihitung dari hari efektif berjalan (hari bukan Minggu sampai hari ini; bulan lampau satu bulan penuh). Hari yang belum diisi menurunkan persen.</p></div>
 
 <div class="card" id="siswa"><h2>Absensi Siswa</h2>
-<div class="grid"><div><label>Nama siswa baru</label><input id="namaBaru"></div>
-<div><label>NIS (opsional)</label><input id="nisBaru"></div></div>
+<div class="grid"><div><label for="namaBaru">Nama siswa baru</label><input id="namaBaru"></div>
+<div><label for="nisBaru">NIS (opsional)</label><input id="nisBaru"></div></div>
 <button id="btnTambahSiswa">Tambah Siswa</button>
-<label>Impor siswa dari file CSV (file teks yang bisa dibuat dari Excel), satu siswa per baris: <code>Nama;NIS</code> atau <code>Nama,NIS</code> (baris judul dilewati; nama bergelar pakai pemisah <code>;</code>)</label>
+<label for="csvSiswa">Impor siswa dari file CSV (file teks yang bisa dibuat dari Excel), satu siswa per baris: <code>Nama;NIS</code> atau <code>Nama,NIS</code> (baris judul dilewati; nama bergelar pakai pemisah <code>;</code>)</label>
 <textarea id="csvSiswa" rows="3" placeholder="Alya Prameswari;1001&#10;Bima Aditya;1002"></textarea>
 <button id="btnImportSiswa">Impor siswa dari CSV (mengganti daftar)</button>
-<label>Atau impor file Daftar PD (daftar siswa) dari Dapodik (.xlsx/.csv). Kolom dikenali dari judulnya: Nama, NIPD menjadi NIS, NISN, Rombel Saat Ini menjadi kelas, JK. Siswa ditambahkan ke daftar; NISN/NIS yang sudah ada dilewati. NIK dan data orang tua tidak disimpan.</label>
+<label for="fileSiswa">Atau impor file Daftar PD (daftar siswa) dari Dapodik (.xlsx/.csv). Kolom dikenali dari judulnya: Nama, NIPD menjadi NIS, NISN, Rombel Saat Ini menjadi kelas, JK. Siswa ditambahkan ke daftar; NISN/NIS yang sudah ada dilewati. NIK dan data orang tua tidak disimpan.</label>
 <input id="fileSiswa" type="file" accept=".xlsx,.csv,.tsv,.txt">
 <span class="small" id="infoSiswa"></span>
 <div>
@@ -175,14 +175,14 @@ a{color:var(--aksen)}
 
 <div class="card" id="guru"><h2>Absensi Guru &amp; Pegawai</h2>
 <p class="small">Kode: H hadir, S sakit, I izin, A alpa, DL dinas luar. Klik kotak tanggal untuk mengganti kode: kosong, H, S, I, A, DL, lalu kosong lagi.</p>
-<div class="grid"><div><label>Nama guru/pegawai baru</label><input id="namaGuruBaru"></div>
-<div><label>NIP (opsional)</label><input id="nipGuruBaru"></div>
-<div><label>Jabatan (opsional)</label><input id="jabatanGuruBaru" placeholder="Guru Kelas / Guru Mapel / TU"></div></div>
+<div class="grid"><div><label for="namaGuruBaru">Nama guru/pegawai baru</label><input id="namaGuruBaru"></div>
+<div><label for="nipGuruBaru">NIP (opsional)</label><input id="nipGuruBaru"></div>
+<div><label for="jabatanGuruBaru">Jabatan (opsional)</label><input id="jabatanGuruBaru" placeholder="Guru Kelas / Guru Mapel / TU"></div></div>
 <button id="btnTambahGuru">Tambah Guru/Pegawai</button>
-<label>Impor guru dari file CSV, satu orang per baris: <code>Nama;NIP;Jabatan</code> (pemisah <code>;</code> disarankan agar gelar berkoma aman; baris judul dilewati)</label>
+<label for="csvGuru">Impor guru dari file CSV, satu orang per baris: <code>Nama;NIP;Jabatan</code> (pemisah <code>;</code> disarankan agar gelar berkoma aman; baris judul dilewati)</label>
 <textarea id="csvGuru" rows="3" placeholder="Siti Rahayu, S.Pd.;198001012005012001;Wali Kelas 5A&#10;Agus Wijaya, S.Pd.;198505052010011002;Guru Matematika"></textarea>
 <button id="btnImportGuru">Impor guru dari CSV (mengganti daftar)</button>
-<label>Atau impor file Daftar GTK (guru dan tenaga kependidikan) dari Dapodik (.xlsx/.csv): Nama, NUPTK, NIP, Jenis PTK menjadi jabatan. Nama ditambahkan ke daftar; NIP/NUPTK yang sudah ada dilewati. Kolom lain tidak disimpan.</label>
+<label for="fileGuru">Atau impor file Daftar GTK (guru dan tenaga kependidikan) dari Dapodik (.xlsx/.csv): Nama, NUPTK, NIP, Jenis PTK menjadi jabatan. Nama ditambahkan ke daftar; NIP/NUPTK yang sudah ada dilewati. Kolom lain tidak disimpan.</label>
 <input id="fileGuru" type="file" accept=".xlsx,.csv,.tsv,.txt">
 <span class="small" id="infoGuru"></span>
 <div>
@@ -196,23 +196,23 @@ a{color:var(--aksen)}
 <div class="card" id="importGrid"><h2>Impor tabel absensi bulanan dari Excel lama</h2>
 <p class="small">File daftar hadir bulanan dengan kolom nama/NIS/NISN dan kolom tanggal 1-31 berisi kode H/S/I/A/D. Kode D (dispensasi) menjadi I untuk siswa dan DL untuk guru. Hanya mengisi absensi orang yang <b>sudah ada</b> di daftar, dicocokkan dari NISN, lalu NIS/NIP, lalu nama. Baris yang tidak cocok dilewati dan tidak dibuatkan data baru.</p>
 <div class="grid">
-<div><label>Untuk</label><select id="gridTarget"><option value="siswa">Siswa</option><option value="guru">Guru/Pegawai</option></select></div>
-<div><label>Bulan pada tabel (1-12)</label><input id="gridBulan" type="number" min="1" max="12"></div>
-<div><label>Tahun pada tabel</label><input id="gridTahun" type="number"></div>
-<div><label>File tabel absensi (.xlsx/.csv)</label><input id="fileGrid" type="file" accept=".xlsx,.csv,.tsv,.txt"></div>
+<div><label for="gridTarget">Untuk</label><select id="gridTarget"><option value="siswa">Siswa</option><option value="guru">Guru/Pegawai</option></select></div>
+<div><label for="gridBulan">Bulan pada tabel (1-12)</label><input id="gridBulan" type="number" min="1" max="12"></div>
+<div><label for="gridTahun">Tahun pada tabel</label><input id="gridTahun" type="number"></div>
+<div><label for="fileGrid">File tabel absensi (.xlsx/.csv)</label><input id="fileGrid" type="file" accept=".xlsx,.csv,.tsv,.txt"></div>
 </div><span class="small" id="infoGrid"></span></div>
 
 <div class="card" id="jurnal"><h2>Jurnal Kelas</h2>
 <div class="grid">
-<div><label>Tanggal</label><input id="jTanggal" type="date"></div>
-<div><label>Kelas</label><input id="jKelas"></div>
-<div><label>Jam ke-</label><input id="jJam" placeholder="1-2"></div>
-<div><label>Mata Pelajaran</label><input id="jMapel"></div>
-<div><label>Guru</label><input id="jGuru" list="daftarGuru"><datalist id="daftarGuru"></datalist></div>
-<div><label>Siswa tidak hadir (kosongkan bila ingin diisi otomatis dari absensi tanggal itu)</label><input id="jTidakHadir"></div>
+<div><label for="jTanggal">Tanggal</label><input id="jTanggal" type="date"></div>
+<div><label for="jKelas">Kelas</label><input id="jKelas"></div>
+<div><label for="jJam">Jam ke-</label><input id="jJam" placeholder="1-2"></div>
+<div><label for="jMapel">Mata Pelajaran</label><input id="jMapel"></div>
+<div><label for="jGuru">Guru</label><input id="jGuru" list="daftarGuru"><datalist id="daftarGuru"></datalist></div>
+<div><label for="jTidakHadir">Siswa tidak hadir (kosongkan bila ingin diisi otomatis dari absensi tanggal itu)</label><input id="jTidakHadir"></div>
 </div>
-<label>Uraian kegiatan / materi</label><textarea id="jUraian" rows="2"></textarea>
-<label>Catatan</label><textarea id="jCatatan" rows="2"></textarea>
+<label for="jUraian">Uraian kegiatan / materi</label><textarea id="jUraian" rows="2"></textarea>
+<label for="jCatatan">Catatan</label><textarea id="jCatatan" rows="2"></textarea>
 <button class="utama" id="btnTambahJurnal">Tambah catatan jurnal</button>
 <button id="btnCetakJurnal">Cetak jurnal bulanan (F4 mendatar)</button>
 <span class="small" id="infoJurnal"></span>
@@ -220,26 +220,26 @@ a{color:var(--aksen)}
 
 <div class="card" id="surat"><h2>Surat Izin / Keterangan Sakit Siswa</h2>
 <div class="grid">
-<div><label>Jenis surat</label><select id="sJenis">
+<div><label for="sJenis">Jenis surat</label><select id="sJenis">
 <option value="izin">Surat Izin Tidak Masuk Sekolah</option>
 <option value="sakit">Surat Keterangan Sakit</option></select></div>
-<div><label>Siswa</label><select id="sSiswa"></select></div>
-<div><label>Tanggal mulai tidak masuk</label><input id="sMulai" type="date"></div>
-<div><label>Tanggal selesai (sama bila 1 hari)</label><input id="sSelesai" type="date"></div>
-<div><label>Nama orang tua/wali</label><input id="sOrtu"></div>
-<div><label>Hubungan (ayah/ibu/wali)</label><input id="sHubungan" value="orang tua"></div>
-<div><label>Tanggal surat</label><input id="sTanggalSurat" type="date"></div>
+<div><label for="sSiswa">Siswa</label><select id="sSiswa"></select></div>
+<div><label for="sMulai">Tanggal mulai tidak masuk</label><input id="sMulai" type="date"></div>
+<div><label for="sSelesai">Tanggal selesai (sama bila 1 hari)</label><input id="sSelesai" type="date"></div>
+<div><label for="sOrtu">Nama orang tua/wali</label><input id="sOrtu"></div>
+<div><label for="sHubungan">Hubungan (ayah/ibu/wali)</label><input id="sHubungan" value="orang tua"></div>
+<div><label for="sTanggalSurat">Tanggal surat</label><input id="sTanggalSurat" type="date"></div>
 </div>
-<label>Alasan / keterangan sakit</label><textarea id="sAlasan" rows="2" placeholder="mis. demam dan flu; atau: keperluan keluarga di luar kota"></textarea>
+<label for="sAlasan">Alasan / keterangan sakit</label><textarea id="sAlasan" rows="2" placeholder="mis. demam dan flu; atau: keperluan keluarga di luar kota"></textarea>
 <div class="small" id="infoSurat"></div>
 <button class="utama" id="btnCetakSurat">Cetak surat (F4 tegak)</button></div>
 
 <div class="card" id="backup"><h2>File Cadangan &amp; Pulihkan</h2>
 <p class="small">File cadangan memuat seluruh data: profil, siswa, guru, absensi semua bulan, dan jurnal. Memulihkan dari file cadangan akan mengganti seluruh data saat ini.</p>
 <button class="utama" id="btnBackup">Unduh file cadangan</button>
-<label>Pulihkan dari file cadangan</label>
+<label for="fileRestore">Pulihkan dari file cadangan</label>
 <input id="fileRestore" type="file" accept=".json,application/json">
-<label>Atau tempel isi file cadangan di sini</label>
+<label for="jsonRestore">Atau tempel isi file cadangan di sini</label>
 <textarea id="jsonRestore" rows="3"></textarea>
 <button id="btnRestoreTeks">Pulihkan dari teks tempelan</button>
 <span class="small" id="infoBackup"></span>
@@ -697,8 +697,8 @@ function unduh(nama,isi,tipe){var a=document.createElement("a");
 /* ---------- profil & periode ---------- */
 var pf=$("profilForm");
 PROFIL.forEach(function(f){var d=document.createElement("div");
- d.innerHTML="<label>"+f[1]+"</label>";
- var inp=document.createElement("input");inp.value=state.profil[f[0]]||"";
+ d.innerHTML="<label for=\"profil-"+f[0]+"\">"+f[1]+"</label>";
+ var inp=document.createElement("input");inp.id="profil-"+f[0];inp.value=state.profil[f[0]]||"";
  inp.oninput=function(){state.profil[f[0]]=inp.value;save();};
  d.appendChild(inp);pf.appendChild(d);});
 var selB=$("bulan");BULAN.forEach(function(b,i){var o=document.createElement("option");
@@ -1190,7 +1190,7 @@ R.$('btnCetakSiswa').onclick=function(){if(!state.siswa.length)return R.empty('B
  PRINT(R.sheet(1,KOP()+'<div class="judul">Daftar Hadir Siswa</div>'+metaBulan()+grid(state.siswa,state.absensiSiswa,['H','S','I','A'],cols)+'<p class="foot">Keterangan: H hadir, S sakit, I izin, A alpa. Kolom L/P dan NISN kosong bila belum diisi pada data siswa.</p>'+ttdWali())
  +R.sheet(1,KOP()+'<div class="judul">Rekap Kehadiran Siswa</div>'+metaBulan()+rekap(state.siswa,state.absensiSiswa,['H','S','I','A'],cols,false)+ttdWali()))};
 /* AB-03/04 guru: jam/paraf dari data + bulanan */
-R.card('btnCetakGuru','r21JamCard','Jam datang / pulang guru (untuk daftar hadir harian)','<div class="r21row"><div><label>Guru/pegawai</label><select id="r21JamGuru"></select></div><div><label>Tanggal</label><input id="r21JamTgl" type="date"></div><div><label>Jam datang</label><input id="r21JamDatang" type="time"></div><div><label>Jam pulang</label><input id="r21JamPulang" type="time"></div><div><label>Paraf (nama/inisial penanda)</label><input id="r21JamParaf"></div></div><button type="button" id="r21JamSave">Simpan jam guru</button> <span class="small">Kosongkan paraf bila akan ditandatangani tulis tangan.</span>');
+R.card('btnCetakGuru','r21JamCard','Jam datang / pulang guru (untuk daftar hadir harian)','<div class="r21row"><div><label for="r21JamGuru">Guru/pegawai</label><select id="r21JamGuru"></select></div><div><label for="r21JamTgl">Tanggal</label><input id="r21JamTgl" type="date"></div><div><label for="r21JamDatang">Jam datang</label><input id="r21JamDatang" type="time"></div><div><label for="r21JamPulang">Jam pulang</label><input id="r21JamPulang" type="time"></div><div><label for="r21JamParaf">Paraf (nama/inisial penanda)</label><input id="r21JamParaf"></div></div><button type="button" id="r21JamSave">Simpan jam guru</button> <span class="small">Kosongkan paraf bila akan ditandatangani tulis tangan.</span>');
 function isiGuru(){var s=R.$('r21JamGuru');if(s)s.innerHTML=state.guru.map(function(g){return '<option value="'+R.esc(g.id)+'">'+R.esc(g.nama)+'</option>'}).join('');if(R.$('r21JamTgl')&&!R.$('r21JamTgl').value)R.$('r21JamTgl').value=today}
 isiGuru();
 if(R.$('r21JamSave'))R.$('r21JamSave').onclick=function(){var tgl=R.$('r21JamTgl').value||today,gid=R.$('r21JamGuru').value;if(!gid)return alert('Tambah guru dulu.');
@@ -1235,7 +1235,7 @@ R.$('btnCetakSurat').onclick=function(){var s=state.siswa.find(function(x){retur
   +'<p>Demikian surat ini kami sampaikan. Atas perhatian Bapak/Ibu, kami ucapkan terima kasih.</p>'
   +R.ttd(R.sig('Mengetahui,<br>Wali Kelas',state.profil.wali,state.profil.nipWali),R.sig('Hormat kami,<br>Orang tua/wali siswa',ortu))))};
 /* AB-09 rekap semester S/I/A bahan rapor */
-R.card('btnCsvSiswa','r21SemCard','Rekap kehadiran satu semester (bahan rapor)','<div class="r21row"><div><label>Semester</label><select id="r21Sem"><option value="1">1 (Juli–Desember)</option><option value="2">2 (Januari–Juni)</option></select></div><div><label>Tahun awal semester</label><input id="r21SemTahun" type="number"></div></div><button type="button" id="r21SemPrint">Cetak rekap semester S/I/A (F4 mendatar)</button> <button type="button" id="r21SemCsv">Unduh rekap semester (CSV)</button>');
+R.card('btnCsvSiswa','r21SemCard','Rekap kehadiran satu semester (bahan rapor)','<div class="r21row"><div><label for="r21Sem">Semester</label><select id="r21Sem"><option value="1">1 (Juli–Desember)</option><option value="2">2 (Januari–Juni)</option></select></div><div><label for="r21SemTahun">Tahun awal semester</label><input id="r21SemTahun" type="number"></div></div><button type="button" id="r21SemPrint">Cetak rekap semester S/I/A (F4 mendatar)</button> <button type="button" id="r21SemCsv">Unduh rekap semester (CSV)</button>');
 if(R.$('r21SemTahun'))R.$('r21SemTahun').value=cur.m>=7?cur.y:cur.y-1;
 function semRows(){var sem=+R.$('r21Sem').value,y=+R.$('r21SemTahun').value||cur.y;
  var months=sem===1?[7,8,9,10,11,12].map(function(m){return y+'-'+String(m).padStart(2,'0')}):[1,2,3,4,5,6].map(function(m){return (y+1)+'-'+String(m).padStart(2,'0')});

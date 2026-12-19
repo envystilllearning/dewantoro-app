@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="id"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <title>Tabungan Siswa</title>
 <style>
 *{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#f4f6f8;color:#17202a}
@@ -19,7 +19,7 @@ th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#e8
 #students,#txs,#rekap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 #students table,#txs table,#rekap table{min-width:620px}
 @media print{body{background:#fff}header,main{display:none!important}#printArea{display:block;font-family:Arial,sans-serif;color:#000}
-#printArea.land{page:land}.doc h1{font-size:16pt;text-align:center;margin:2px}.doc h2{font-size:13pt;text-align:center;margin:2px}
+#printArea.land{page:land}.doc h2.kop-sekolah{font-size:16pt;text-align:center;margin:2px}.doc h2{font-size:13pt;text-align:center;margin:2px}
 .doc .kop{text-align:center;border-bottom:3px double #000;padding-bottom:8px}.doc table{font-size:10.5pt}.doc th{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .doc thead{display:table-header-group}.doc tr{break-inside:avoid}
 .total-sign,.total-sign td{break-inside:avoid;page-break-inside:avoid}
@@ -117,8 +117,8 @@ a{color:var(--aksen)}
 
 <section><h2>Data Siswa</h2>
 <div class="grid">
-<label>NIS<input id="sNis"></label><label>Nama siswa<input id="sNama"></label>
-<label>Kelas<input id="sKelas" placeholder="3A"></label><label>Wali kelas<input id="sWali"></label>
+<label for="sNis">NIS<input id="sNis"></label><label for="sNama">Nama siswa<input id="sNama"></label>
+<label for="sKelas">Kelas<input id="sKelas" placeholder="3A"></label><label for="sWali">Wali kelas<input id="sWali"></label>
 </div><button onclick="addStudent()">Tambah Siswa</button>
 <p class="hint">Impor siswa dari file Daftar PD (daftar siswa) Dapodik (.xlsx/.csv) atau tempel tabel yang punya judul kolom. Hanya nama, NIPD/NIS, NISN, dan rombel (menjadi kelas) yang diambil. NIK dan kolom lain tidak disimpan. Siswa yang sudah ada dilewati. Format lama <code>nis,nama,kelas,wali_kelas</code> tetap diterima.</p>
 <input type="file" id="csvFile" accept=".xlsx,.csv,.tsv,.txt"><textarea id="csvText" rows="3" placeholder="nis,nama,kelas,wali_kelas&#10;1009,Intan,3A,Bu Sari"></textarea>
@@ -126,23 +126,23 @@ a{color:var(--aksen)}
 <div id="students"></div></section>
 
 <section><h2>Catatan Setor / Tarik</h2><div class="grid">
-<label>Siswa<select id="tSiswa"></select></label><label>Tanggal<input type="date" id="tTanggal"></label>
-<label>Jenis<select id="tJenis"><option value="setor">Setor</option><option value="tarik">Tarik</option></select></label>
-<label>Jumlah uang (Rp)<input type="number" id="tNominal" min="1" step="1" placeholder="10000"></label>
-<label>Keterangan<input id="tKet" placeholder="Setoran mingguan"></label></div>
+<label for="tSiswa">Siswa<select id="tSiswa"></select></label><label for="tTanggal">Tanggal<input type="date" id="tTanggal"></label>
+<label for="tJenis">Jenis<select id="tJenis"><option value="setor">Setor</option><option value="tarik">Tarik</option></select></label>
+<label for="tNominal">Jumlah uang (Rp)<input type="number" id="tNominal" min="1" step="1" placeholder="10000"></label>
+<label for="tKet">Keterangan<input id="tKet" placeholder="Setoran mingguan"></label></div>
 <button onclick="addTx()">Simpan catatan setor/tarik</button><p class="msg" id="msg"></p>
 <h3>Impor catatan setor tarik dan saldo awal</h3>
 <p class="hint">Pilih file .xlsx/.csv atau tempel tabel yang punya judul kolom: tanggal, penanda siswa (NIS/NISN/nama/nomor rekening), jenis setor/tarik dan jumlah, atau kolom masuk/keluar (masuk berarti setor, keluar berarti tarik), serta keterangan. Kolom saldo awal menjadi catatan pembuka yang ditandai jelas. Penarikan yang melebihi saldo pada tanggalnya ditolak. Catatan yang sama persis dilewati. Semuanya dilaporkan dan bisa diperiksa sebelum disimpan.</p>
 <input type="file" id="jurnalFile" accept=".xlsx,.csv,.tsv,.txt">
-<label>Tanggal saldo awal (bila baris saldo awal tanpa tanggal)<input type="date" id="tglSaldoAwal"></label>
+<label for="tglSaldoAwal">Tanggal saldo awal (bila baris saldo awal tanpa tanggal)<input type="date" id="tglSaldoAwal"></label>
 <textarea id="jurnalText" rows="3" placeholder="Tanggal&#9;NIS&#9;Jenis&#9;Jumlah&#9;Keterangan"></textarea>
 <button class="alt" onclick="importJurnal()">Impor catatan setor tarik</button>
-<label>Saring kelas<select id="fKelas" onchange="render()"><option value="">Semua kelas</option></select></label>
+<label for="fKelas">Saring kelas<select id="fKelas" onchange="render()"><option value="">Semua kelas</option></select></label>
 <div id="txs"></div></section>
 
 <section><h2>Rekap per Kelas &amp; Cetak</h2><div id="bannerContoh"></div><div id="rekap"></div>
-<div class="grid"><label>Siswa untuk kartu/buku<select id="pSiswa"></select></label>
-<label>Kelas untuk rekap dan berita acara<select id="pKelas"></select></label></div>
+<div class="grid"><label for="pSiswa">Siswa untuk kartu/buku<select id="pSiswa"></select></label>
+<label for="pKelas">Kelas untuk rekap dan berita acara<select id="pKelas"></select></label></div>
 <button onclick="printKartu()">Cetak kartu/buku tabungan siswa terpilih (F4)</button><button onclick="printKartuKelas()">Cetak kartu semua siswa kelas terpilih (F4)</button>
 <button onclick="printRekap()">Cetak rekap kelas (F4 mendatar)</button>
 <button onclick="printRekapBulanan()">Cetak rekap bulanan antar-kelas (F4 mendatar)</button>
@@ -150,7 +150,7 @@ a{color:var(--aksen)}
 
 <section><h2>File Cadangan</h2>
 <button class="alt" onclick="exportJson()">Unduh file cadangan</button>
-<label>Pulihkan dari file cadangan<input type="file" id="jsonFile" accept=".json,application/json"></label>
+<label for="jsonFile">Pulihkan dari file cadangan<input type="file" id="jsonFile" accept=".json,application/json"></label>
 <button class="warn" onclick="resetDemo()">Muat ulang data contoh</button>
 <p class="hint">Data hanya tersimpan di perangkat ini. Unduh file cadangan secara berkala. Menghapus data browser dapat ikut menghapus data tabungan.</p></section>
 </main><div id="printArea"></div>
@@ -566,7 +566,7 @@ function save(){
 }
 function msg(t,ok){$('msg').textContent=t;$('msg').className='msg '+(ok?'ok':'err');}
 var PF=[['sekolah','Nama sekolah'],['npsn','NPSN'],['alamat','Alamat'],['tahunAjaran','Tahun pelajaran'],['kepsek','Kepala sekolah'],['nipKepsek','NIP kepsek'],['bendahara','Bendahara tabungan'],['kota','Kota tanda tangan']];
-function renderProfile(){$('profileForm').innerHTML=PF.map(function(f){return '<label>'+f[1]+'<input id="pf_'+f[0]+'" value="'+esc(state.profile[f[0]])+'"></label>';}).join('');}
+function renderProfile(){$('profileForm').innerHTML=PF.map(function(f){return '<label for="pf_">'+f[1]+'<input id="pf_'+f[0]+'" value="'+esc(state.profile[f[0]])+'"></label>';}).join('');}
 window.saveProfile=function(){tandaiAsli();PF.forEach(function(f){state.profile[f[0]]=$('pf_'+f[0]).value.trim();});save();render();msg('Profil tersimpan.',true);};
 window.addStudent=function(){tandaiAsli();var nama=$('sNama').value.trim(),kelas=$('sKelas').value.trim();
  if(!nama||!kelas)return msg('Nama dan kelas wajib diisi.',false);
@@ -657,7 +657,7 @@ window.render=function(){var t=totals(state);
  $('rekap').innerHTML='<table><tr><th>Kelas</th><th class="num">Siswa</th><th class="num">Setoran</th><th class="num">Penarikan</th><th class="num">Saldo</th></tr>'+
   rekapKelas(state).map(function(r){return '<tr><td>'+esc(r.kelas)+'</td><td class="num">'+r.siswa+'</td><td class="num">'+rp(r.setor)+'</td><td class="num">'+rp(r.tarik)+'</td><td class="num"><b>'+rp(r.saldo)+'</b></td></tr>';}).join('')+
   '<tr class="total"><td>Total sekolah</td><td class="num">'+t.siswa+'</td><td class="num">'+rp(t.setor)+'</td><td class="num">'+rp(t.tarik)+'</td><td class="num">'+rp(t.saldo)+'</td></tr></table>';};
-function kop(){var p=state.profile;return (state.catatanContoh?'<p style="text-align:center;font-weight:bold;border:1px solid #000;padding:2px">DATA CONTOH — ganti dengan data sekolah Anda</p>':'')+'<div class="kop"><h1>'+esc(p.sekolah)+'</h1><div>'+esc(p.alamat)+' · NPSN '+esc(p.npsn)+'</div></div>';}
+function kop(){var p=state.profile;return (state.catatanContoh?'<p style="text-align:center;font-weight:bold;border:1px solid #000;padding:2px">DATA CONTOH — ganti dengan data sekolah Anda</p>':'')+'<div class="kop"><h2 class="kop-sekolah">'+esc(p.sekolah)+'</h2><div>'+esc(p.alamat)+' · NPSN '+esc(p.npsn)+'</div></div>';}
 function sig(wali){var p=state.profile,d=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
  return '<div class="sig"><div>Mengetahui,<br>Kepala Sekolah<div class="space"></div><b><u>'+esc(p.kepsek)+'</u></b><br>NIP. '+esc(p.nipKepsek)+'</div>'+
  '<div>'+esc(p.kota)+', '+d+'<br>Wali Kelas<div class="space"></div><b><u>'+esc(wali||'……………………')+'</u></b></div></div>';}
@@ -773,7 +773,7 @@ R.late=function(rencana,kembali){var end=kembali||R.today();if(!rencana||!end)re
 
 <script>
 (function(){var R=window.R21;if(!window.state||!state.students)return;
-function KOP(){var pr=state.profile;return (state.catatanContoh?'<p style="text-align:center;font-weight:bold;border:1px solid #000;padding:2px">DATA CONTOH — ganti dengan data sekolah Anda</p>':'')+'<div class="kop"><h1>'+R.esc(pr.sekolah||'')+'</h1><div>'+R.esc(pr.alamat||'')+' · NPSN '+R.esc(pr.npsn||'')+'</div></div>'}
+function KOP(){var pr=state.profile;return (state.catatanContoh?'<p style="text-align:center;font-weight:bold;border:1px solid #000;padding:2px">DATA CONTOH — ganti dengan data sekolah Anda</p>':'')+'<div class="kop"><h2 class="kop-sekolah">'+R.esc(pr.sekolah||'')+'</h2><div>'+R.esc(pr.alamat||'')+' · NPSN '+R.esc(pr.npsn||'')+'</div></div>'}
 function PRINT(h){var a=R.$('printArea');a.className='';a.innerHTML='<div class="doc">'+h+'</div>';window.print()}
 function KARTU(s){var run=0;var rows=state.txs.filter(function(t){return t.siswaId===s.id}).sort(function(a,b){return a.tanggal.localeCompare(b.tanggal)}).map(function(t,i){run+=t.jenis==='setor'?t.nominal:-t.nominal;return '<tr><td>'+(i+1)+'</td><td>'+R.tgl(t.tanggal)+'</td><td>'+R.esc(t.ket||(t.jenis==='setor'?'Setoran':'Penarikan'))+'</td><td class="num">'+(t.jenis==='setor'?R.rp(t.nominal):'')+'</td><td class="num">'+(t.jenis==='tarik'?R.rp(t.nominal):'')+'</td><td class="num">'+R.rp(run)+'</td><td></td></tr>'}).join('');
  var pr=state.profile;return KOP()+'<div class="judul">Kartu / Buku Tabungan Siswa</div><div class="meta">Nama: <b>'+R.esc(s.nama)+'</b> · NIS: '+R.esc(s.nis||'')+' · Kelas: '+R.esc(s.kelas)+' · Wali kelas: '+R.esc(s.wali||'')+'</div><table><thead><tr><th>No</th><th>Tanggal</th><th>Uraian</th><th>Setoran</th><th>Penarikan</th><th>Saldo</th><th>Paraf</th></tr></thead><tbody>'+rows+'<tr><th colspan="5">Saldo akhir</th><th class="num">'+R.rp(run)+'</th><th></th></tr></tbody></table><p class="foot">Tabungan siswa adalah titipan siswa, bukan dana BOS.</p>'+R.ttd(R.sig('Mengetahui,<br>Kepala Sekolah',pr.kepsek,pr.nipKepsek),R.sig(R.dot(pr.kota)+', '+R.tgl(R.today())+'<br>Wali Kelas',s.wali))}
@@ -781,7 +781,7 @@ function kelasList(){return Array.from(new Set(state.students.map(function(s){re
 /* TB-03 bulan eksplisit + TTD wali dari data */
 var anchor=document.querySelector("button[onclick='printRekapBulanan()']");
 if(anchor){var d=document.createElement('div');d.className='r21card';d.id='r21BulanCard';
- d.innerHTML='<h3>Rekap bulanan antar-kelas</h3><label>Bulan rekap</label><input id="r21Bulan" type="month"> <button type="button" id="r21PrintBulanan">Cetak rekap bulan terpilih (F4 mendatar)</button>';
+ d.innerHTML='<h3>Rekap bulanan antar-kelas</h3><label for="r21Bulan">Bulan rekap</label><input id="r21Bulan" type="month"> <button type="button" id="r21PrintBulanan">Cetak rekap bulan terpilih (F4 mendatar)</button>';
  anchor.parentNode.insertBefore(d,anchor);
  var last=state.txs.map(function(t){return String(t.tanggal).slice(0,7)}).sort().pop()||R.today().slice(0,7);
  R.$('r21Bulan').value=last;

@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <title>DewantoroLABS — Dana BOS (SPJ Dana BOSP)</title>
 <style>
 :root{--blue:#0284c7;--blue-d:#075985;--blue-l:#e0f2fe;--ink:#0f172a;--mut:#64748b;--line:#dbe2ea;--bg:#f1f5f9;--ok:#15803d;--warn:#b45309;--radius:10px;--shadow:0 1px 3px rgba(15,23,42,.08)}
@@ -1812,27 +1812,27 @@ function renderTransaksi(){
   <div class="panel no-print"><b>${edit ? "Ubah transaksi" : "Catat transaksi manual"}</b>
     <span class="note">Tersimpan hanya di perangkat ini. Mengubah data contoh menjadikannya catatan Anda.</span>
     <div class="form-grid">
-      <label>Tanggal<input type="date" id="txf-date" value="${esc(f.date)}"></label>
-      <label>Jenis<select id="txf-jenis" ${editMutasi?"disabled":""}>
+      <label for="txf-date">Tanggal<input type="date" id="txf-date" value="${esc(f.date)}"></label>
+      <label for="txf-jenis">Jenis<select id="txf-jenis" ${editMutasi?"disabled":""}>
         <option value="OUT" ${jenis==="OUT"?"selected":""}>Pengeluaran</option>
         <option value="IN" ${jenis==="IN"?"selected":""}>Penerimaan</option>
         <option value="MUTASI" ${jenis==="MUTASI"?"selected":""}>Mutasi bank ke tunai</option></select></label>
-      <label>Kas<select id="txf-channel">
+      <label for="txf-channel">Kas<select id="txf-channel">
         <option value="CASH" ${f.channel==="CASH"?"selected":""}>Tunai</option>
         <option value="BANK" ${f.channel==="BANK"?"selected":""}>Bank</option></select></label>
-      <label>No. Bukti<input type="text" id="txf-voucher" value="${esc(f.voucher||"")}"></label>
-      <label>Kode Rekening<input type="text" id="txf-code" value="${esc(editMutasi?"MUTASI":(f.code||""))}" ${editMutasi?"disabled":""}></label>
-      <label>Kode Kegiatan<input type="text" id="txf-kegiatan" value="${esc(f.kegiatan||"")}"></label>
-      <label>Uraian<input type="text" id="txf-desc" value="${esc(f.desc||"")}"></label>
-      <label>Penerima / Penyedia<input type="text" id="txf-recipient" value="${esc(f.recipient||"")}"></label>
-      <label>Nominal (Rp)<input type="text" id="txf-amount" value="${f.amount?esc(fmt(f.amount).replace(",00","")):""}"></label>
+      <label for="txf-voucher">No. Bukti<input type="text" id="txf-voucher" value="${esc(f.voucher||"")}"></label>
+      <label for="txf-code">Kode Rekening<input type="text" id="txf-code" value="${esc(editMutasi?"MUTASI":(f.code||""))}" ${editMutasi?"disabled":""}></label>
+      <label for="txf-kegiatan">Kode Kegiatan<input type="text" id="txf-kegiatan" value="${esc(f.kegiatan||"")}"></label>
+      <label for="txf-desc">Uraian<input type="text" id="txf-desc" value="${esc(f.desc||"")}"></label>
+      <label for="txf-recipient">Penerima / Penyedia<input type="text" id="txf-recipient" value="${esc(f.recipient||"")}"></label>
+      <label for="txf-amount">Nominal (Rp)<input type="text" id="txf-amount" value="${f.amount?esc(fmt(f.amount).replace(",00","")):""}"></label>
     </div>
     <p><button class="btn" onclick="simpanTx()">${edit?"Simpan perubahan":"Tambah transaksi"}</button>
     ${edit?`<button class="btn ghost" onclick="batalUbahTx()">Batal ubah</button>`:""}
     <button class="btn ghost" onclick="mulaiKosong()">Mulai dari data kosong</button></p>
     <div id="tx-form-note"></div></div>
   <div id="bukti-slot"></div>
-  <div class="panel no-print"><label>Filter bulan: </label>
+  <div class="panel no-print"><label for="tx-filter">Filter bulan: </label>
     <select id="tx-filter"><option value="0">Semua bulan</option>${[1,2,3,4,5,6,7,8,9,10,11,12].map(m=>`<option value="${m}" ${txMonthFilter===m?"selected":""}>${BULAN[m]}</option>`).join("")}</select>
     <span class="note">Menampilkan ${list.length} dari ${TX.length} transaksi. Cetak dokumen memakai kertas Legal 8,5 x 14 inci, termasuk BKP.</span></div>
   <table><thead><tr><th>Tanggal</th><th>Kode Rekening</th><th>Kode Kegiatan</th><th>No. Bukti</th><th>Uraian</th><th>Penerima</th><th>Kas</th><th class="num">Masuk</th><th class="num">Keluar</th><th class="no-print">Aksi / Dokumen</th></tr></thead><tbody>${rows || `<tr><td colspan="10">Belum ada transaksi. Catat manual di atas atau impor BKU ARKAS.</td></tr>`}</tbody></table>
@@ -1919,11 +1919,11 @@ function renderBuktiEditor(){
   const t = txById(buktiTxId); if(!t) return;
   const r = t.r20, pen = [0,1,2].map(i=>r.penawaran[i]||{});
   const inp = (id,label,val,type) =>
-    `<label>${label}<input type="${type||"text"}" id="bk-${id}" value="${esc(val==null?"":val)}"></label>`;
+    `<label for="bk-${id}">${label}<input type="${type||"text"}" id="bk-${id}" value="${esc(val==null?"":val)}"></label>`;
   const itemsTxt = (r.items||[]).map(x=>[x.uraian,x.volume,x.satuan,x.harga].join(" | ")).join("\n");
   const aspek = ASPEK_PERIKSA.map(a=>{
     const v = (r.periksa||{})[a[0]] || "";
-    return `<label>${a[1]}<select id="bk-periksa-${a[0]}">
+    return `<label for="bk-periksa-${a[0]}">${a[1]}<select id="bk-periksa-${a[0]}">
       <option value="" ${!v?"selected":""}>Belum diperiksa</option>
       ${a[2].map(o=>`<option value="${esc(o)}" ${v===o?"selected":""}>${esc(o)}</option>`).join("")}
       </select></label>`; }).join("");
@@ -1966,7 +1966,7 @@ function renderBuktiEditor(){
     ${inp("pph","PPh dipungut (Rp, bila ada)",r.pph)}
     ${inp("pph_jenis","Jenis PPh (mis. PPh 23)",r.pph_jenis)}
   </div>
-  <label style="font-size:12.5px;color:var(--mut)">Rincian item, satu baris: uraian | volume | satuan | harga satuan
+  <label style="font-size:12.5px;color:var(--mut)" for="bk-items">Rincian item, satu baris: uraian | volume | satuan | harga satuan
   <textarea id="bk-items" rows="3" style="width:100%">${esc(itemsTxt)}</textarea></label>
   <b style="display:block;margin-top:10px">Pemeriksaan barang/jasa</b>
   <div class="form-grid">${inp("pemeriksa","Nama ketua pemeriksa",r.pemeriksa)}${aspek}</div>
@@ -1998,16 +1998,16 @@ function renderBuktiEditor(){
   <div class="form-grid">
     ${inp("alamat_penerima","Alamat penerima/penyedia",r.alamat_penerima)}
     ${inp("jabatan_penerima","Jabatan/nama terang penandatangan penerima",r.jabatan_penerima)}
-    <label>Meterai kuitansi/SPK<select id="bk-meterai_mode">
+    <label for="bk-meterai_mode">Meterai kuitansi/SPK<select id="bk-meterai_mode">
       <option value="" ${!r.meterai_mode?"selected":""}>Otomatis (kuitansi &gt; Rp5.000.000; SPK sebagai perjanjian)</option>
       <option value="ya" ${r.meterai_mode==="ya"?"selected":""}>Bermeterai Rp10.000</option>
       <option value="tidak" ${r.meterai_mode==="tidak"?"selected":""}>Tanpa meterai</option></select></label>
   </div>
-  <label style="font-size:12.5px;color:var(--mut)">Kesimpulan serah terima (kosongkan bila mengikuti hasil pemeriksaan di atas)
+  <label style="font-size:12.5px;color:var(--mut)" for="bk-kesimpulan_serah">Kesimpulan serah terima (kosongkan bila mengikuti hasil pemeriksaan di atas)
   <textarea id="bk-kesimpulan_serah" rows="2" style="width:100%">${esc(r.kesimpulan_serah||"")}</textarea></label>
   <b style="display:block;margin-top:10px">Barang Milik Daerah (bila belanja modal)</b>
   <div class="form-grid">
-    <label>Klasifikasi belanja modal<select id="bk-bmd-klasifikasi">
+    <label for="bk-bmd-klasifikasi">Klasifikasi belanja modal<select id="bk-bmd-klasifikasi">
       <option value="" ${!r.bmd.klasifikasi?"selected":""}>Otomatis dari kode rekening (5.2.3 = modal)</option>
       <option value="modal" ${r.bmd.klasifikasi==="modal"?"selected":""}>Belanja modal / BMD</option>
       <option value="bukan-modal" ${r.bmd.klasifikasi==="bukan-modal"?"selected":""}>Bukan belanja modal</option></select></label>
@@ -2015,7 +2015,7 @@ function renderBuktiEditor(){
     ${inp("bmd-no_register","Nomor register",r.bmd.no_register)}
     ${inp("bmd-merk_tipe","Merk / tipe",r.bmd.merk_tipe)}
     ${inp("bmd-tahun_perolehan","Tahun perolehan",r.bmd.tahun_perolehan)}
-    <label>Kondisi barang<select id="bk-bmd-kondisi">
+    <label for="bk-bmd-kondisi">Kondisi barang<select id="bk-bmd-kondisi">
       <option value="" ${!r.bmd.kondisi?"selected":""}>Belum dicatat</option>
       ${["Baik","Rusak ringan","Rusak berat"].map(o=>`<option value="${o}" ${r.bmd.kondisi===o?"selected":""}>${o}</option>`).join("")}
       </select></label>
@@ -2183,8 +2183,8 @@ function renderImport(){
     <p><b>File Cadangan &amp; Pulihkan</b></p>
     <p class="note">File cadangan memuat profil, saldo awal, RKAS, semua transaksi, dan bukti per transaksi. Memulihkan mengganti data saat ini setelah diperiksa. Cadangan lama berbentuk {source, tx} juga diterima.</p>
     <p><button class="btn ghost no-print" onclick="unduhCadanganBos()">Unduh file cadangan</button>
-    <label>Pulihkan dari file: <input type="file" id="backup-file" accept=".json,application/json"></label></p>
-    <label style="font-size:12.5px;color:var(--mut)">atau tempel isi file cadangan
+    <label for="backup-file">Pulihkan dari file: <input type="file" id="backup-file" accept=".json,application/json"></label></p>
+    <label style="font-size:12.5px;color:var(--mut)" for="backup-text">atau tempel isi file cadangan
     <textarea id="backup-text" rows="3" style="width:100%"></textarea></label>
     <p><button class="btn ghost no-print" id="backup-restore-text">Pulihkan dari teks tempelan</button></p>
     <div id="backup-note"></div>
@@ -2290,22 +2290,22 @@ function renderRkas(){
   Pagu <b>tidak</b> diturunkan dari pengeluaran. Bila kosong, Dokumen Perencanaan dan sisa anggaran
   dinyatakan belum diisi.${rk.sumber ? " Sumber terakhir: <b>"+esc(rk.sumber)+"</b>." : ""}</p>
   <div class="form-grid">
-    <label>Kode Rekening<input type="text" id="rk-code" value="${esc(f.code)}"></label>
-    <label>Kode Kegiatan<input type="text" id="rk-kegiatan" value="${esc(f.kegiatan)}"></label>
-    <label>Program/Kegiatan SNP<input type="text" id="rk-program" value="${esc(f.program)}"></label>
-    <label>Uraian<input type="text" id="rk-uraian" value="${esc(f.uraian)}"></label>
-    <label>Volume<input type="text" id="rk-volume" value="${esc(f.volume)}"></label>
-    <label>Satuan<input type="text" id="rk-satuan" value="${esc(f.satuan)}"></label>
-    <label>Harga Satuan (Rp)<input type="text" id="rk-harga" value="${f.harga===""?"":esc(fmt(f.harga).replace(",00",""))}"></label>
-    <label>Jumlah/Pagu (Rp, kosong = volume x harga)<input type="text" id="rk-jumlah" value="${f.jumlah===""?"":esc(fmt(f.jumlah).replace(",00",""))}"></label>
-    <label>Tahap I (Rp)<input type="text" id="rk-tahap1" value="${f.tahap1===""?"":esc(fmt(f.tahap1).replace(",00",""))}"></label>
-    <label>Tahap II (Rp)<input type="text" id="rk-tahap2" value="${f.tahap2===""?"":esc(fmt(f.tahap2).replace(",00",""))}"></label>
+    <label for="rk-code">Kode Rekening<input type="text" id="rk-code" value="${esc(f.code)}"></label>
+    <label for="rk-kegiatan">Kode Kegiatan<input type="text" id="rk-kegiatan" value="${esc(f.kegiatan)}"></label>
+    <label for="rk-program">Program/Kegiatan SNP<input type="text" id="rk-program" value="${esc(f.program)}"></label>
+    <label for="rk-uraian">Uraian<input type="text" id="rk-uraian" value="${esc(f.uraian)}"></label>
+    <label for="rk-volume">Volume<input type="text" id="rk-volume" value="${esc(f.volume)}"></label>
+    <label for="rk-satuan">Satuan<input type="text" id="rk-satuan" value="${esc(f.satuan)}"></label>
+    <label for="rk-harga">Harga Satuan (Rp)<input type="text" id="rk-harga" value="${f.harga===""?"":esc(fmt(f.harga).replace(",00",""))}"></label>
+    <label for="rk-jumlah">Jumlah/Pagu (Rp, kosong = volume x harga)<input type="text" id="rk-jumlah" value="${f.jumlah===""?"":esc(fmt(f.jumlah).replace(",00",""))}"></label>
+    <label for="rk-tahap1">Tahap I (Rp)<input type="text" id="rk-tahap1" value="${f.tahap1===""?"":esc(fmt(f.tahap1).replace(",00",""))}"></label>
+    <label for="rk-tahap2">Tahap II (Rp)<input type="text" id="rk-tahap2" value="${f.tahap2===""?"":esc(fmt(f.tahap2).replace(",00",""))}"></label>
   </div>
   <p><button class="btn" onclick="simpanRkas()">${edit?"Simpan perubahan RKAS":"Tambah baris RKAS"}</button>
   ${edit?`<button class="btn ghost" onclick="rkasEditId=null;renderRkas()">Batal ubah</button>`:""}</p>
   <div id="rkas-note"></div>
   <hr>
-  <p><label>Impor RKAS (.xlsx/.csv): <input type="file" id="rkas-file" accept=".xlsx,.csv"></label>
+  <p><label for="rkas-file">Impor RKAS (.xlsx/.csv): <input type="file" id="rkas-file" accept=".xlsx,.csv"></label>
   <span class="note">Kolom yang dikenali: Kode Rekening, Kode Kegiatan, Program/Kegiatan, Uraian, Volume, Satuan, Harga Satuan, Jumlah, Tahap I, Tahap II.</span></p>
   <div id="rkas-import-slot">${pendingRkasImport ? rkasImportPreview() : ""}</div></div>
   <table><thead><tr><th>No</th><th>Kode Rekening</th><th>Kode Kegiatan</th><th>Uraian</th><th class="num">Volume</th><th>Satuan</th><th class="num">Harga Satuan</th><th class="num">Jumlah/Pagu</th><th class="num">Tahap I</th><th class="num">Tahap II</th><th class="no-print">Aksi</th></tr></thead>
@@ -2523,12 +2523,12 @@ function renderLaporan(){
   const g = GROUPS[curGroup];
   let selector = "";
   if(curGroup==="bulanan"){
-    selector = `<label>Bulan: </label><select id="per-val">${BULAN.slice(1).map((b,i)=>`<option value="${i+1}" ${curPeriod.value===i+1?"selected":""}>${b}</option>`).join("")}</select>`;
+    selector = `<label for="per-val">Bulan: </label><select id="per-val">${BULAN.slice(1).map((b,i)=>`<option value="${i+1}" ${curPeriod.value===i+1?"selected":""}>${b}</option>`).join("")}</select>`;
   } else if(curGroup==="triwulan"){
-    selector = `<label>Jenis periode: </label><select id="per-mode"><option value="QUARTERLY" ${curPeriod.type==="QUARTERLY"?"selected":""}>Triwulan</option><option value="STAGE" ${curPeriod.type==="STAGE"?"selected":""}>Tahap</option></select>
-    <label> Periode: </label><select id="per-val">${(curPeriod.type==="STAGE"?[1,2]:[1,2,3,4]).map(v=>`<option value="${v}" ${curPeriod.value===v?"selected":""}>${curPeriod.type==="STAGE"?"Tahap ":"Triwulan "}${v}</option>`).join("")}</select>`;
+    selector = `<label for="per-mode">Jenis periode: </label><select id="per-mode"><option value="QUARTERLY" ${curPeriod.type==="QUARTERLY"?"selected":""}>Triwulan</option><option value="STAGE" ${curPeriod.type==="STAGE"?"selected":""}>Tahap</option></select>
+    <label for="per-val"> Periode: </label><select id="per-val">${(curPeriod.type==="STAGE"?[1,2]:[1,2,3,4]).map(v=>`<option value="${v}" ${curPeriod.value===v?"selected":""}>${curPeriod.type==="STAGE"?"Tahap ":"Triwulan "}${v}</option>`).join("")}</select>`;
   } else if(curGroup==="semester"){
-    selector = `<label>Semester: </label><select id="per-val">${[1,2].map(v=>`<option value="${v}" ${curPeriod.value===v?"selected":""}>Semester ${v}</option>`).join("")}</select>`;
+    selector = `<label for="per-val">Semester: </label><select id="per-val">${[1,2].map(v=>`<option value="${v}" ${curPeriod.value===v?"selected":""}>Semester ${v}</option>`).join("")}</select>`;
   } else {
     selector = `<span class="note">Periode: Tahun Anggaran ${PROFILE.fiscal_year}</span>`;
   }
@@ -2536,7 +2536,7 @@ function renderLaporan(){
   <h2>Report / Laporan <span class="tag">${dataTag()}</span></h2>
   <div class="group-tabs no-print">${Object.keys(GROUPS).map(k=>`<button data-group="${k}" class="${k===curGroup?"active":""}">${GROUPS[k].label}</button>`).join("")}</div>
   <div class="panel no-print">${selector}
-    <span style="margin-left:18px"><label>Tanggal Pengesahan: </label><input type="date" id="sign-date" value="${curSignISO}"></span>
+    <span style="margin-left:18px"><label for="sign-date">Tanggal Pengesahan: </label><input type="date" id="sign-date" value="${curSignISO}"></span>
     <div class="pill-grid">${g.buttons.map(b=>`<button class="pill" onclick="openReport('${b[0]}')"><span class="ic">▤</span>${b[1]}</button>`).join("")}</div>
     <p><button class="btn ghost no-print" onclick="unduhBkuXlsx()">Unduh Excel BKU (.xlsx)</button>
     <button class="btn ghost no-print" onclick="unduhBkuCsv()">Unduh CSV BKU</button>
@@ -2666,7 +2666,7 @@ function opnameCalc(month){
 function editorOpnameHTML(month){
   const rec = opnameRecord(month);
   const inp = (id,label,val,type) =>
-    `<label>${label}<input type="${type||"text"}" id="op-${id}" value="${esc(val==null?"":val)}"></label>`;
+    `<label for="op-${id}">${label}<input type="${type||"text"}" id="op-${id}" value="${esc(val==null?"":val)}"></label>`;
   const pec = (denoms, wadah, prefix, satuan) => denoms.map(n=>
     inp(prefix+n, satuan+" Rp"+rp0(n)+" (jumlah lembar/keping)",
         (wadah||{})[n])).join("");
@@ -2712,7 +2712,7 @@ function simpanOpname(month){
 }
 function editorBudHTML(){
   const inp = (id,label,val,type) =>
-    `<label>${label}<input type="${type||"text"}" id="bud-${id}" value="${esc(val==null?"":val)}"></label>`;
+    `<label for="bud-${id}">${label}<input type="${type||"text"}" id="bud-${id}" value="${esc(val==null?"":val)}"></label>`;
   return `<div class="editor-doc no-print"><b>Data pemerintah daerah / BUD (tidak ikut tercetak)</b>
   <p class="note">Dokumen ini diterbitkan dinas/BUD, bukan sekolah. Isi identitas pemda/dinas/BUD dari dokumen resmi dinas; kosong dicetak titik-titik.</p>
   <div class="form-grid">
@@ -2741,10 +2741,10 @@ function simpanBud(){
 function editorPengesahanHTML(){
   const pg = r21Data().pengesahan;
   const inp = (id,label,val) =>
-    `<label>${label}<input type="text" id="pg-${id}" value="${esc(val==null?"":val)}"></label>`;
+    `<label for="pg-${id}">${label}<input type="text" id="pg-${id}" value="${esc(val==null?"":val)}"></label>`;
   return `<div class="editor-doc no-print"><b>Data lembar pengesahan internal (tidak ikut tercetak)</b>
   <div class="form-grid">
-    <label>Dokumen yang disahkan<select id="pg-jenis">
+    <label for="pg-jenis">Dokumen yang disahkan<select id="pg-jenis">
       ${["RKAS","Laporan SPJ Dana BOSP","RKAS Perubahan","Lainnya"].map(o=>
         `<option value="${o}" ${pg.jenis===o?"selected":""}>${o}</option>`).join("")}
       </select></label>
