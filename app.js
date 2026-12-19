@@ -548,7 +548,7 @@ function bukaPanelTerkunci(kunci,pemicu){
   $('terkunci-judul').textContent=tool.nama+' belum termasuk '+asal.nama;
   $('terkunci-kerja').textContent=tool.kerja;
   $('terkunci-hasil').textContent=tool.hasil;
-  $('terkunci-harga').textContent='Menu ini terbuka pada '+tuj.nama+' '+tuj.hargaTeks+'. Naik paket dari '+asal.nama+' membayar selisih '+rpTeks(tuj.harga-asal.harga)+'. Harga selisih termasuk '+tuj.onboarding+', dukungan dan update 12 bulan pertama, garansi teknis 7 hari sejak aktivasi.';
+  $('terkunci-harga').textContent='Menu ini terbuka pada '+tuj.nama+' '+tuj.hargaTeks+'. Naik paket dari '+asal.nama+' membayar selisih '+rpTeks(tuj.harga-asal.harga)+'. Harga selisih termasuk '+tuj.onboarding+', dukungan, garansi, dan update 12 bulan, refund 14 hari sesuai syarat.';
   $('terkunci-contoh').href=tool.contoh||'contoh-dokumen.html';
   $('terkunci-contoh').textContent='Contoh';
   $('terkunci-form').href='harga.html?paket='+tujuan+'&asal='+paketAktif+'#beli';
@@ -1336,7 +1336,7 @@ function renderDokumenLisensi(s,paket){
     baris('Jumlah dibayar','<strong>'+esc(rp(jumlah))+'</strong> ('+esc(terbilangRupiah(jumlah))+')')+
     (cfg.sumberDana?baris('Sumber dana dinyatakan',esc(cfg.sumberDana)):'')+
     baris('Layanan termasuk','<ul class="dok-lisensi-layanan">'+layanan+'</ul>')+
-    baris('Garansi teknis','7 hari sejak aktivasi')+
+    baris('Garansi','12 bulan sejak aktivasi')+
     baris('Dukungan dan update','12 bulan pertama sejak pembelian')+
     (cfg.syarat?baris('Versi syarat',esc(cfg.syarat)):'')+
     (cfg.pajak?baris('Pajak',esc(cfg.pajak)):'')+
@@ -1375,7 +1375,7 @@ function renderDokumenLisensi(s,paket){
     baris('Perangkat',esc((s.perangkatKe?'perangkat ke-'+s.perangkatKe:'-')+
       (s.maksPerangkat?' dari jatah '+s.maksPerangkat:'')))+
     baris('Kode diterbitkan',esc(s.terbit?tglDokumen(s.terbit):'-'))+
-    baris('Garansi teknis','7 hari sejak aktivasi')+
+    baris('Garansi','12 bulan sejak aktivasi')+
     baris('Dukungan dan update','12 bulan pertama sejak pembelian')+
     baris('Layanan termasuk','<ul class="dok-lisensi-layanan">'+layanan+'</ul>')+
     (cfg.syarat?baris('Versi syarat',esc(cfg.syarat)):'')+
@@ -1525,12 +1525,12 @@ function kepalaAplikasi(s){
     renderDokumenLisensi(s,paket);
     const up=$('upgrade-info');
     if(up){
-      if(paket==='akreditasi')up.innerHTML='<p>Paket Anda sudah yang tertinggi. Perangkat tambahan Rp149.000 per perangkat untuk sekolah pemakai yang sama.</p>';
+      if(paket==='akreditasi')up.innerHTML='<p>Paket Anda sudah yang tertinggi. </p>';
       else{
         const jalur=paket==='guru'
           ?'Naik ke Paket Sekolah +Rp500.000 membuka Administrasi TU, Laporan Dana BOS, Kepala Sekolah, Waka Kurikulum, Perpustakaan, Laboratorium, dan Sarpras. Upgrade langsung ke Paket Akreditasi +Rp1.000.000 membuka ketujuh tool itu dan delapan tool akreditasi.'
           :'Naik ke Paket Akreditasi +Rp500.000 membuka delapan tool akreditasi: Kesiapan Akreditasi, Indeks Bukti, Pemetaan Bukti ke 14 Butir, Penyusun DKA, Dokumen Utama dan Iklim, Persiapan Visitasi, Ekspor Paket Akreditasi, serta SPMI dan Tindak Lanjut.';
-        up.innerHTML='<p>'+jalur+' Perangkat tambahan Rp149.000 per perangkat.</p>';
+        up.innerHTML='<p>'+jalur+' </p>';
       }
     }
   }else{
@@ -1586,6 +1586,6 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
     }catch(_){}
     location.reload();
   });
-  navigator.serviceWorker.register('sw.js?v=20261219-r21',{updateViaCache:'none'})
+  navigator.serviceWorker.register('sw.js?v=20261219-r21b',{updateViaCache:'none'})
     .then(reg=>reg.update()).catch(()=>{});
 }

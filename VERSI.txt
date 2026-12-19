@@ -1,4 +1,4 @@
-DewantoroLABS 2026.12.19-r21 (web)
+DewantoroLABS 2026.12.19-r21b (web)
 Beranda: index.html (Contoh, tab Paket Guru 4 tool / Paket Sekolah total 11 tool / Paket Akreditasi total 19 tool)
 Cara kerja: cara-kerja.html
 Harga: harga.html (tab paket, ringkasan kepsek/komite/yayasan, formulir pilihan sumber dana)

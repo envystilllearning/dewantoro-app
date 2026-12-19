@@ -175,17 +175,17 @@
     {id:'guru',nama:'Paket Guru',harga:'Rp499.000',hargaAngka:499000,warisan:null,
      onboarding:'aktivasi terbimbing lewat WhatsApp sampai menu terbuka dan salinan cadangan pertama terunduh',
      siapa:'Untuk guru. Masalahnya pekerjaan kelas tersebar di buku dan berkas terpisah. Paket ini berisi 4 tool: Perangkat Pembelajaran, Absensi Guru dan Siswa, Wali Kelas, dan Tabungan, ditambah Data dan perangkat sebagai pendukung. Pekerjaan kelas dicatat di tool-nya, dokumennya siap cetak.',
-     layanan:['Pendampingan aktivasi lewat WhatsApp sampai menu terbuka dan salinan cadangan pertama terunduh','Dukungan dan update 12 bulan pertama','Garansi teknis 7 hari sejak aktivasi','Invoice dan sertifikat lisensi'],
+     layanan:['Pendampingan aktivasi lewat WhatsApp sampai menu terbuka dan salinan cadangan pertama terunduh','Dukungan dan update 12 bulan pertama','Garansi dan update 12 bulan, refund 14 hari sesuai syarat','Invoice dan sertifikat lisensi'],
      tidak:'tool Paket Sekolah dan Paket Akreditasi. Di aplikasi, tool itu terlihat terkunci dan tidak bisa dibuka.'},
     {id:'sekolah',nama:'Paket Sekolah',harga:'Rp999.000',hargaAngka:999000,warisan:'guru',
      onboarding:'sesi pendampingan terjadwal 30 menit',
      siapa:'Untuk bendahara dan tata usaha. Masalahnya pekerjaan sekolah dicatat berulang di banyak buku. Paket ini termasuk Paket Guru, ditambah 7 tool: Administrasi TU, Laporan Dana BOS, Kepala Sekolah, Waka Kurikulum, Perpustakaan, Laboratorium, dan Sarpras. Total 11 tool utama terbuka. Tiap pekerjaan dicatat satu kali di tool-nya, laporannya tersusun dari catatan itu.',
-     layanan:['Sesi pendampingan 30 menit','Dukungan dan update 12 bulan pertama','Garansi teknis 7 hari sejak aktivasi','Invoice, sertifikat lisensi, ringkasan kepsek/komite/yayasan'],
+     layanan:['Sesi pendampingan 30 menit','Dukungan dan update 12 bulan pertama','Garansi dan update 12 bulan, refund 14 hari sesuai syarat','Invoice, sertifikat lisensi, ringkasan kepsek/komite/yayasan'],
      tidak:'tool Paket Akreditasi. Di aplikasi, tool itu terlihat terkunci dan tidak bisa dibuka.'},
     {id:'akreditasi',nama:'Paket Akreditasi',harga:'Rp1.499.000',hargaAngka:1499000,warisan:'sekolah',
      onboarding:'sesi tim terjadwal 60 menit',
      siapa:'Untuk sekolah yang akan visitasi. Masalahnya bukti tersebar dan baru dikumpulkan menjelang tenggat. Paket ini termasuk Paket Sekolah, ditambah delapan tool akreditasi (total 19 tool): Kesiapan Akreditasi, Indeks Bukti, Pemetaan Bukti ke 14 Butir, Penyusun DKA, Dokumen Utama dan Iklim, Persiapan Visitasi, Ekspor Paket Akreditasi, serta SPMI dan Tindak Lanjut. Bukti bisa ditarik dari Dana BOS, Kepala Sekolah, Perangkat Pembelajaran, Waka Kurikulum, dan Sarpras; bukti dari tool lain dicatat sendiri. DKA berstatus draf dan salin finalnya terkunci menunggu redaksi indikator resmi; paket ekspor berlabel DRAFT INTERNAL. Bukan janji lolos, hasil visitasi ditentukan asesor, dan aplikasi tidak mengisi Sispena.',
-     layanan:['Sesi tim 60 menit','Dukungan dan update 12 bulan pertama','Garansi teknis 7 hari sejak aktivasi','Invoice, sertifikat lisensi, ringkasan kepsek/komite/yayasan'],
+     layanan:['Sesi tim 60 menit','Dukungan dan update 12 bulan pertama','Garansi dan update 12 bulan, refund 14 hari sesuai syarat','Invoice, sertifikat lisensi, ringkasan kepsek/komite/yayasan'],
      tidak:'jaminan lolos atau peringkat, pengisian Sispena, dan salin final DKA. Isi berkas bukti tidak disimpan aplikasi; yang dicatat nama, tanggal, penanggung jawab, dan tempat simpannya.'}
   ];
   var RANK={guru:0,sekolah:1,akreditasi:2};
