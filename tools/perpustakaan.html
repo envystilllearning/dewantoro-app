@@ -746,4 +746,84 @@ $("printBebas").onclick=function(){
           :'<p><b>belum bebas dari kewajiban perpustakaan</b> per '+tglIndo(iso())+': masih meminjam '+aktifA.length+' buku'+(dendaA>0?' dan denda belum lunas sebesar '+rp(dendaA):"")+'.</p>'+(rincian?'<ul>'+rincian+'</ul>':""))
    +'<p>Surat keterangan ini dibuat untuk dipergunakan sebagaimana mestinya.</p></div>'+ttd()+'</div>')};
 load();renderAll();
-</script></body></html>
+</script><!--R21-START-->
+<style>
+@page land{size:330mm 215mm;margin:8mm;@bottom-center{content:"Halaman " counter(page) " dari " counter(pages);font-size:8pt;color:#444}}
+@page port{size:215mm 330mm;margin:13mm;@bottom-center{content:"Halaman " counter(page) " dari " counter(pages);font-size:8pt;color:#444}}
+@page{size:215mm 330mm;margin:13mm;@bottom-center{content:"Halaman " counter(page) " dari " counter(pages);font-size:8pt;color:#444}}
+.r21land{page:land}.r21port{page:port}
+.r21sheet{font-family:Arial,Helvetica,sans-serif;color:#000;break-after:page}.r21sheet:last-child{break-after:auto}
+.r21sheet table{width:100%;border-collapse:collapse;font-size:8.5pt}
+.r21sheet th,.r21sheet td{border:1px solid #333;padding:2px 4px;vertical-align:top;overflow-wrap:break-word}
+.r21sheet thead{display:table-header-group}.r21sheet tr{break-inside:avoid}
+.r21sheet .num{text-align:right;white-space:nowrap}.r21sheet .ctr{text-align:center}
+.r21sheet .judul{font-size:14pt;font-weight:bold;text-align:center;margin:8px 0 2px;text-transform:uppercase}
+.r21sheet .meta{text-align:center;font-size:9.5pt;margin-bottom:8px}
+.r21sheet .ttd{display:flex;justify-content:space-between;gap:24px;margin-top:10px;break-inside:avoid;font-size:10pt}
+.r21sheet .ttd>div{flex:1}.r21sheet .space{height:30px}
+.r21sheet .keep{break-inside:avoid}.r21sheet .foot{font-size:8.5pt;margin-top:8px}
+.r21sheet .grup td{background:#e8e8e8;font-weight:bold}
+.r21labels{display:grid;grid-template-columns:repeat(3,1fr);gap:6mm}
+.r21label{border:1px dashed #666;padding:4mm;break-inside:avoid;font-size:9pt;min-height:26mm}
+.r21label b{font-size:11pt}
+.r21card{border:1px solid #bbb;border-radius:8px;padding:10px;margin:10px 0}
+.r21card h3{margin:2px 0 6px}.r21card label{display:block;font-size:12px;margin:6px 0 2px}
+.r21card input,.r21card select,.r21card textarea{max-width:100%;box-sizing:border-box}
+.r21row{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.r21row>div{flex:1 1 160px}
+@media print{.r21card{display:none}}
+</style>
+<script>
+(function(){'use strict';if(window.__r21)return;window.__r21=1;
+var R=window.R21={};
+R.$=function(id){return document.getElementById(id)};
+R.esc=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+R.dot=function(x){return x?R.esc(x):'……………………'};
+R.BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+R.tgl=function(s){if(!s)return'……………………';var p=String(s).slice(0,10).split('-');if(p.length!==3)return R.esc(s);return (+p[2])+' '+R.BULAN[+p[1]-1]+' '+p[0]};
+R.today=function(){var d=new Date(),p=function(n){return String(n).padStart(2,'0')};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
+R.rp=function(n){return 'Rp'+Math.round(Number(n)||0).toLocaleString('id-ID')};
+R.num=function(n){return (Number(n)||0).toLocaleString('id-ID')};
+R.csv=function(name,rows){var txt='\ufeff'+rows.map(function(r){return r.map(function(v){var s=String(v==null?'':v);if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}).join(';')}).join('\r\n');
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},400)};
+R.btn=function(afterId,id,label,fn){if(R.$(id))return;var ref=R.$(afterId);if(!ref)return;var b=document.createElement('button');b.id=id;b.type='button';b.textContent=label;b.onclick=fn;ref.parentNode.insertBefore(b,ref.nextSibling);return b};
+R.card=function(afterId,id,title,inner){if(R.$(id))return R.$(id);var ref=R.$(afterId);if(!ref)return null;var d=document.createElement('div');d.className='r21card';d.id=id;d.innerHTML='<h3>'+title+'</h3>'+inner;ref.parentNode.insertBefore(d,ref.nextSibling);return d};
+R.empty=function(msg){var pa=R.$('printArea');if(pa)pa.innerHTML='';alert(msg)};
+R.sheet=function(land,inner){return '<div class="r21sheet '+(land?'r21land':'r21port')+'">'+inner+'</div>'};
+R.ttd=function(left,right){return '<div class="ttd"><div>'+left+'</div><div>'+right+'</div></div>'};
+R.sig=function(atas,nama,nip){return atas+'<div class="space"></div><b><u>'+R.dot(nama)+'</u></b>'+(nip!==undefined?'<br>NIP. '+R.dot(nip):'')};
+R.late=function(rencana,kembali){var end=kembali||R.today();if(!rencana||!end)return 0;var d=(new Date(end)-new Date(rencana))/86400000;return d>0?Math.round(d):0};
+})();
+</script>
+
+<script>
+(function(){var R=window.R21;if(!window.state||!state.anggota)return;
+/* PB-06 daftar anggota cetak + CSV header pengguna */
+R.btn('csvAnggota','r21PrintAnggota','Cetak daftar anggota perpustakaan (F4 mendatar)',function(){
+ if(!state.anggota.length)return R.empty('Belum ada anggota. Tambah anggota dulu, lalu cetak daftar anggota.');
+ var rows=state.anggota.map(function(a,i){var aktif=state.sirkulasi.filter(function(x){return x.anggotaId===a.id&&!x.kembali}).length;
+  return '<tr><td class="ctr">'+(i+1)+'</td><td>'+R.esc(a.nomor)+'</td><td><b>'+R.esc(a.nama)+'</b></td><td>'+R.esc(a.kelas||'')+'</td><td>'+(a.berlaku?R.tgl(a.berlaku):'')+'</td><td>'+(typeof anggotaAktif==='function'?(anggotaAktif(a)?'Aktif':'Nonaktif'):R.esc(a.status||'aktif'))+'</td><td class="num">'+aktif+'</td></tr>'}).join('');
+ cetak(R.sheet(1,kop()+'<div class="judul">Daftar Anggota Perpustakaan</div><div class="meta">'+state.anggota.length+' anggota</div><table style="font-size:7pt"><thead><tr><th>No</th><th>Nomor anggota</th><th>Nama</th><th>Kelas / jabatan</th><th>Berlaku sampai</th><th>Status</th><th>Buku sedang dipinjam</th></tr></thead><tbody>'+rows+'</tbody></table>'+ttd()))});
+R.$('csvAnggota').onclick=function(){if(!state.anggota.length)return R.empty('Belum ada anggota untuk diunduh.');
+ R.csv('daftar-anggota-perpustakaan.csv',[['Nomor anggota','Nama','Kelas atau jabatan','Berlaku sampai','Status']].concat(state.anggota.map(function(a){return[a.nomor,a.nama,a.kelas||'',a.berlaku||'',(typeof anggotaAktif==='function'?(anggotaAktif(a)?'Aktif':'Nonaktif'):(a.status||'aktif'))]})))};
+/* PB-08 slip tanggal kembali / kartu buku */
+R.btn('printKartu','r21PrintSlip','Cetak slip tanggal kembali / kartu buku (F4 tegak)',function(){
+ var aktif=state.sirkulasi.filter(function(x){return !x.kembali});
+ var sumber=aktif.length?aktif:state.sirkulasi.slice(-24);
+ if(!sumber.length)return R.empty('Belum ada peminjaman. Catat pinjaman dulu, lalu cetak slip tanggal kembali.');
+ var cards=sumber.map(function(x){var a=anggotaById(x.anggotaId)||{},e=eksById(x.eksemplarId)||{},j=judulById(e.judulId)||{};
+  var telat=R.late(x.jatuhTempo,x.kembali);
+  return '<div class="r21label"><b>SLIP TANGGAL KEMBALI</b><br>'+R.esc(state.profil.perpustakaan||'Perpustakaan Sekolah')
+  +'<br>Judul: <b>'+R.esc(j.judul||'')+'</b><br>Kode eksemplar: '+R.esc(e.kode||'')+(j.ddc?' · DDC '+R.esc(j.ddc):'')+(j.rak?' · Rak '+R.esc(j.rak):'')
+  +'<br>Peminjam: '+R.esc(a.nama||'')+' ('+R.esc(a.nomor||'')+')<br>Tanggal pinjam: '+R.tgl(x.pinjam)
+  +'<br><b>Jatuh tempo kembali: '+R.tgl(x.jatuhTempo)+'</b>'+(x.kembali?'<br>Kembali: '+R.tgl(x.kembali):'')+(telat?'<br><b>Terlambat '+telat+' hari</b>':'')
+  +'<br>Paraf petugas: ………………</div>'}).join('');
+ cetak(R.sheet(0,kop()+'<div class="judul">Slip Tanggal Kembali / Kartu Buku</div><p class="foot">'+(aktif.length?'Untuk '+aktif.length+' buku yang sedang dipinjam.':'Belum ada buku dipinjam; menampilkan peminjaman terakhir.')+' Gunting mengikuti garis putus-putus dan selipkan pada buku.</p><div class="r21labels">'+cards+'</div>'))});
+/* CSV sirkulasi header pengguna */
+var oldCsvSirk=R.$('csvSirkulasi').onclick;
+R.$('csvSirkulasi').onclick=function(){if(!state.sirkulasi.length)return R.empty('Belum ada sirkulasi untuk diunduh.');
+ R.csv('pinjam-kembali-perpustakaan.csv',[['Nomor anggota','Nama anggota','Kode eksemplar','Judul buku','Tanggal pinjam','Jatuh tempo','Tanggal kembali','Denda (Rp)','Lunas','Perpanjang (kali)']].concat(state.sirkulasi.map(function(x){
+  var a=anggotaById(x.anggotaId)||{},e=eksById(x.eksemplarId)||{},j=judulById(e.judulId)||{};
+  return[a.nomor||'',a.nama||'',e.kode||'',j.judul||'',x.pinjam||'',x.jatuhTempo||'',x.kembali||'',x.denda||0,x.lunas?'Ya':'Belum',x.perpanjang||0]})))};
+})();
+</script>
+<!--R21-END--></body></html>

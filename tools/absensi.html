@@ -1104,4 +1104,148 @@ $("fileGrid").onchange=function(){var f=this.files[0];this.value="";if(!f)return
  }).catch(function(e){alert("File tidak bisa dibaca. Periksa file-nya, lalu coba lagi. Rincian: "+e.message);});};
 save();render();
 }
-</script></body></html>
+</script><!--R21-START-->
+<style>
+@page land{size:330mm 215mm;margin:8mm;@bottom-center{content:"Halaman " counter(page) " dari " counter(pages);font-size:8pt;color:#444}}
+@page port{size:215mm 330mm;margin:13mm;@bottom-center{content:"Halaman " counter(page) " dari " counter(pages);font-size:8pt;color:#444}}
+@page{size:215mm 330mm;margin:13mm;@bottom-center{content:"Halaman " counter(page) " dari " counter(pages);font-size:8pt;color:#444}}
+.r21land{page:land}.r21port{page:port}
+.r21sheet{font-family:Arial,Helvetica,sans-serif;color:#000;break-after:page}.r21sheet:last-child{break-after:auto}
+.r21sheet table{width:100%;border-collapse:collapse;font-size:8.5pt}
+.r21sheet th,.r21sheet td{border:1px solid #333;padding:2px 4px;vertical-align:top;overflow-wrap:break-word}
+.r21sheet thead{display:table-header-group}.r21sheet tr{break-inside:avoid}
+.r21sheet .num{text-align:right;white-space:nowrap}.r21sheet .ctr{text-align:center}
+.r21sheet .judul{font-size:14pt;font-weight:bold;text-align:center;margin:8px 0 2px;text-transform:uppercase}
+.r21sheet .meta{text-align:center;font-size:9.5pt;margin-bottom:8px}
+.r21sheet .ttd{display:flex;justify-content:space-between;gap:24px;margin-top:10px;break-inside:avoid;font-size:10pt}
+.r21sheet .ttd>div{flex:1}.r21sheet .space{height:30px}
+.r21sheet .keep{break-inside:avoid}.r21sheet .foot{font-size:8.5pt;margin-top:8px}
+.r21sheet .grup td{background:#e8e8e8;font-weight:bold}
+.r21labels{display:grid;grid-template-columns:repeat(3,1fr);gap:6mm}
+.r21label{border:1px dashed #666;padding:4mm;break-inside:avoid;font-size:9pt;min-height:26mm}
+.r21label b{font-size:11pt}
+.r21card{border:1px solid #bbb;border-radius:8px;padding:10px;margin:10px 0}
+.r21card h3{margin:2px 0 6px}.r21card label{display:block;font-size:12px;margin:6px 0 2px}
+.r21card input,.r21card select,.r21card textarea{max-width:100%;box-sizing:border-box}
+.r21row{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.r21row>div{flex:1 1 160px}
+@media print{.r21card{display:none}}
+</style>
+<script>
+(function(){'use strict';if(window.__r21)return;window.__r21=1;
+var R=window.R21={};
+R.$=function(id){return document.getElementById(id)};
+R.esc=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+R.dot=function(x){return x?R.esc(x):'……………………'};
+R.BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+R.tgl=function(s){if(!s)return'……………………';var p=String(s).slice(0,10).split('-');if(p.length!==3)return R.esc(s);return (+p[2])+' '+R.BULAN[+p[1]-1]+' '+p[0]};
+R.today=function(){var d=new Date(),p=function(n){return String(n).padStart(2,'0')};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
+R.rp=function(n){return 'Rp'+Math.round(Number(n)||0).toLocaleString('id-ID')};
+R.num=function(n){return (Number(n)||0).toLocaleString('id-ID')};
+R.csv=function(name,rows){var txt='\ufeff'+rows.map(function(r){return r.map(function(v){var s=String(v==null?'':v);if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}).join(';')}).join('\r\n');
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},400)};
+R.btn=function(afterId,id,label,fn){if(R.$(id))return;var ref=R.$(afterId);if(!ref)return;var b=document.createElement('button');b.id=id;b.type='button';b.textContent=label;b.onclick=fn;ref.parentNode.insertBefore(b,ref.nextSibling);return b};
+R.card=function(afterId,id,title,inner){if(R.$(id))return R.$(id);var ref=R.$(afterId);if(!ref)return null;var d=document.createElement('div');d.className='r21card';d.id=id;d.innerHTML='<h3>'+title+'</h3>'+inner;ref.parentNode.insertBefore(d,ref.nextSibling);return d};
+R.empty=function(msg){var pa=R.$('printArea');if(pa)pa.innerHTML='';alert(msg)};
+R.sheet=function(land,inner){return '<div class="r21sheet '+(land?'r21land':'r21port')+'">'+inner+'</div>'};
+R.ttd=function(left,right){return '<div class="ttd"><div>'+left+'</div><div>'+right+'</div></div>'};
+R.sig=function(atas,nama,nip){return atas+'<div class="space"></div><b><u>'+R.dot(nama)+'</u></b>'+(nip!==undefined?'<br>NIP. '+R.dot(nip):'')};
+R.late=function(rencana,kembali){var end=kembali||R.today();if(!rencana||!end)return 0;var d=(new Date(end)-new Date(rencana))/86400000;return d>0?Math.round(d):0};
+})();
+</script>
+
+<script>
+(function(){var R=window.R21;if(!window.state||!state.siswa)return;
+/* migrasi: contoh tidak boleh bertanda masa depan; field L/P NISN jam */
+var today=R.today();
+if(state.contoh){[state.absensiSiswa,state.absensiGuru].forEach(function(store){Object.keys(store||{}).forEach(function(mk){Object.keys(store[mk]||{}).forEach(function(pid){Object.keys(store[mk][pid]||{}).forEach(function(d){var iso=mk+'-'+String(d).padStart(2,'0');if(iso>today)delete store[mk][pid][d]})})})})}
+state.siswa.forEach(function(s){if(s.jk==null)s.jk='';if(s.nisn==null)s.nisn=''});
+if(!state.r21JamGuru)state.r21JamGuru={};
+function SAVE(){try{localStorage.setItem('absensi.v2.data',JSON.stringify(state))}catch(e){}}
+function KOP(){var pr=state.profil;return (state.contoh?'<div class="labelContoh">DATA CONTOH — ganti dengan data sekolah Anda</div>':'')+'<div class="kop"><div class="sek">'+R.dot(pr.sekolah)+'</div><div class="sub">'+R.dot([pr.alamat,pr.kecamatan?'Kec. '+pr.kecamatan:'',pr.kabupaten,pr.provinsi].filter(Boolean).join(', '))+(pr.npsn?' | NPSN: '+R.esc(pr.npsn):'')+'</div></div>'}
+function PRINT(h){R.$('printArea').innerHTML=h;window.print()}
+SAVE()
+function mk(){return cur.y+'-'+String(cur.m).padStart(2,'0')}
+function days(){return new Date(cur.y,cur.m,0).getDate()}
+function mark(store,pid,d){var iso=mk()+'-'+String(d).padStart(2,'0');if(iso>today)return '';return ((store[mk()]||{})[pid]||{})[d]||''}
+function counts(store,pid,codes){var c={};codes.forEach(function(x){c[x]=0});for(var d=1;d<=days();d++){var v=mark(store,pid,d);if(c[v]!=null)c[v]++}return c}
+function grid(people,store,codes,cols){var head='<tr><th>No</th><th>Nama</th>'+cols.map(function(c){return '<th>'+c[0]+'</th>'}).join('');
+ for(var d=1;d<=days();d++)head+='<th class="ctr">'+d+'</th>';head+=codes.map(function(c){return '<th class="ctr">'+c+'</th>'}).join('')+'</tr>';
+ var tot={};for(var d2=1;d2<=days();d2++)tot[d2]=0;
+ var rows=people.map(function(p,i){var c=counts(store,p.id,codes);var cells='';
+  for(var d=1;d<=days();d++){var v=mark(store,p.id,d);if(v==='H')tot[d]++;cells+='<td class="ctr">'+R.esc(v)+'</td>'}
+  return '<tr><td class="ctr">'+(i+1)+'</td><td>'+R.esc(p.nama)+'</td>'+cols.map(function(col){return '<td>'+R.esc(p[col[1]]||'')+'</td>'}).join('')+cells+codes.map(function(x){return '<td class="ctr">'+c[x]+'</td>'}).join('')+'</tr>'}).join('');
+ var foot='<tr><th colspan="'+(2+cols.length)+'">Hadir per tanggal</th>';for(var d3=1;d3<=days();d3++)foot+='<th class="ctr">'+tot[d3]+'</th>';foot+='<th colspan="'+codes.length+'"></th></tr>';
+ var cg='<colgroup><col style="width:3%"><col style="width:15%">'+cols.map(function(){return '<col style="width:7%">'}).join('');
+ for(var d4=1;d4<=days();d4++)cg+='<col>';cg+=codes.map(function(){return '<col style="width:3%">'}).join('')+'</colgroup>';
+ return '<table style="font-size:7pt;table-layout:fixed">'+cg+'<thead>'+head+'</thead><tbody>'+rows+foot+'</tbody></table>'}
+function rekap(people,store,codes,cols,dlHadir){var rows=people.map(function(p,i){var c=counts(store,p.id,codes);var tercatat=codes.reduce(function(a,x){return a+c[x]},0);
+ var hadir=c.H+(dlHadir?(c.DL||0):0);var pct=tercatat?Math.min(100,hadir/tercatat*100):0;
+ return '<tr><td class="ctr">'+(i+1)+'</td><td>'+R.esc(p.nama)+'</td>'+cols.map(function(col){return '<td>'+R.esc(p[col[1]]||'')+'</td>'}).join('')+codes.map(function(x){return '<td class="ctr">'+c[x]+'</td>'}).join('')+'<td class="ctr">'+tercatat+'</td><td class="num">'+pct.toFixed(1).replace('.',',')+'%</td></tr>'}).join('');
+ return '<table style="font-size:8pt"><thead><tr><th>No</th><th>Nama</th>'+cols.map(function(c){return '<th>'+c[0]+'</th>'}).join('')+codes.map(function(c){return '<th class="ctr">'+c+'</th>'}).join('')+'<th>Hari tercatat</th><th>% hadir</th></tr></thead><tbody>'+rows+'</tbody></table><p class="foot">Persen hadir = hadir dibagi hari tercatat pada bulan yang sama, paling tinggi 100%. Tanda sesudah hari ini tidak dihitung.</p>'}
+function metaBulan(){return '<div class="meta">Kelas/rombongan: '+R.dot(state.profil.kelas)+' · Bulan: '+R.BULAN[cur.m-1]+' '+cur.y+' · Tahun pelajaran: '+R.dot(state.profil.tahunAjaran)+'</div>'}
+function ttdWali(){return R.ttd(R.sig('Mengetahui,<br>Kepala Sekolah',state.profil.kepala,state.profil.nipKepala),R.sig(R.dot(state.profil.kota)+', '+R.tgl(today)+'<br>Wali Kelas',state.profil.wali,state.profil.nipWali))}
+/* AB-01 daftar hadir siswa L/P NISN */
+R.$('btnCetakSiswa').onclick=function(){if(!state.siswa.length)return R.empty('Belum ada siswa. Tambah siswa dulu, lalu cetak daftar hadir.');
+ var cols=[['NIS','nis'],['NISN','nisn'],['L/P','jk']];
+ PRINT(R.sheet(1,KOP()+'<div class="judul">Daftar Hadir Siswa</div>'+metaBulan()+grid(state.siswa,state.absensiSiswa,['H','S','I','A'],cols)+'<p class="foot">Keterangan: H hadir, S sakit, I izin, A alpa. Kolom L/P dan NISN kosong bila belum diisi pada data siswa.</p>'+ttdWali())
+ +R.sheet(1,KOP()+'<div class="judul">Rekap Kehadiran Siswa</div>'+metaBulan()+rekap(state.siswa,state.absensiSiswa,['H','S','I','A'],cols,false)+ttdWali()))};
+/* AB-03/04 guru: jam/paraf dari data + bulanan */
+R.card('btnCetakGuru','r21JamCard','Jam datang / pulang guru (untuk daftar hadir harian)','<div class="r21row"><div><label>Guru/pegawai</label><select id="r21JamGuru"></select></div><div><label>Tanggal</label><input id="r21JamTgl" type="date"></div><div><label>Jam datang</label><input id="r21JamDatang" type="time"></div><div><label>Jam pulang</label><input id="r21JamPulang" type="time"></div><div><label>Paraf (nama/inisial penanda)</label><input id="r21JamParaf"></div></div><button type="button" id="r21JamSave">Simpan jam guru</button> <span class="small">Kosongkan paraf bila akan ditandatangani tulis tangan.</span>');
+function isiGuru(){var s=R.$('r21JamGuru');if(s)s.innerHTML=state.guru.map(function(g){return '<option value="'+R.esc(g.id)+'">'+R.esc(g.nama)+'</option>'}).join('');if(R.$('r21JamTgl')&&!R.$('r21JamTgl').value)R.$('r21JamTgl').value=today}
+isiGuru();
+if(R.$('r21JamSave'))R.$('r21JamSave').onclick=function(){var tgl=R.$('r21JamTgl').value||today,gid=R.$('r21JamGuru').value;if(!gid)return alert('Tambah guru dulu.');
+ state.r21JamGuru[tgl]=state.r21JamGuru[tgl]||{};state.r21JamGuru[tgl][gid]={datang:R.$('r21JamDatang').value,pulang:R.$('r21JamPulang').value,paraf:R.$('r21JamParaf').value.trim()};SAVE();alert('Jam guru tersimpan untuk '+R.tgl(tgl)+'.')};
+R.$('btnCetakGuru').onclick=function(){if(!state.guru.length)return R.empty('Belum ada guru/pegawai. Tambah guru dulu, lalu cetak daftar hadir.');
+ var tgl=(R.$('r21JamTgl')&&R.$('r21JamTgl').value)||today;var jam=state.r21JamGuru[tgl]||{};
+ var harian='<table><thead><tr><th>No</th><th>Nama</th><th>NIP/NUPTK</th><th>Jabatan</th><th>Jam datang</th><th>Paraf datang</th><th>Jam pulang</th><th>Paraf pulang</th><th>Keterangan</th></tr></thead><tbody>'
+  +state.guru.map(function(g,i){var j=jam[g.id]||{};return '<tr><td class="ctr">'+(i+1)+'</td><td>'+R.esc(g.nama)+'</td><td>'+R.esc(g.nip||'')+'</td><td>'+R.esc(g.jabatan||'')+'</td><td class="ctr">'+R.esc(j.datang||'')+'</td><td>'+R.esc(j.paraf||'')+'</td><td class="ctr">'+R.esc(j.pulang||'')+'</td><td>'+R.esc(j.paraf||'')+'</td><td></td></tr>'}).join('')+'</tbody></table><p class="foot">Jam dan paraf terisi dari catatan jam guru tanggal ini; kolom kosong diisi tulis tangan.</p>';
+ var cols=[['NIP/NUPTK','nip'],['Jabatan','jabatan']];
+ PRINT(R.sheet(1,KOP()+'<div class="judul">Daftar Hadir Harian Guru &amp; Tenaga Kependidikan</div><div class="meta">Tanggal: '+R.tgl(tgl)+'</div>'+harian+R.ttd(R.sig('Mengetahui,<br>Kepala Sekolah',state.profil.kepala,state.profil.nipKepala),R.sig(R.dot(state.profil.kota)+', '+R.tgl(tgl)+'<br>Guru piket / petugas TU','','')))
+ +R.sheet(1,KOP()+'<div class="judul">Daftar Hadir Guru &amp; Tenaga Kependidikan</div>'+metaBulan()+grid(state.guru,state.absensiGuru,['H','S','I','A','DL'],cols)+'<p class="foot">DL = dinas luar, dihitung hadir pada rekap.</p>'+ttdWali())
+ +R.sheet(1,KOP()+'<div class="judul">Rekap Kehadiran Guru &amp; Tenaga Kependidikan</div>'+metaBulan()+rekap(state.guru,state.absensiGuru,['H','S','I','A','DL'],cols,true)+ttdWali()))};
+/* AB-06 jurnal kelas: bedakan + CSV sinkron */
+R.btn('btnCetakJurnal','r21CsvJurnal','Unduh jurnal kelas (CSV)',function(){if(!state.jurnal.length)return R.empty('Belum ada jurnal kelas untuk diunduh.');
+ R.csv('jurnal-kelas.csv',[['Tanggal','Kelas','Jam ke-','Mata pelajaran','Guru','Uraian kegiatan','Siswa tidak hadir','Catatan']].concat(state.jurnal.map(function(j){return[j.tanggal,j.kelas,j.jam,j.mapel,j.guru,j.uraian,j.tidakHadir,j.catatan]})))});
+R.card('btnCetakJurnal','r21JurnalCard','Jurnal kelas dan jurnal mengajar','<p class="small">Jurnal kelas di alat ini mencatat kehadiran dan kegiatan kelas. Jurnal mengajar guru mata pelajaran ada di alat Perangkat Pembelajaran. Tempel CSV jurnal mengajar (kolom Tanggal;Jam ke-;Rombel;Materi/kegiatan) untuk menyalinnya ke jurnal kelas; baris yang sama tidak digandakan.</p><textarea id="r21JurnalImpor" rows="3" style="width:100%" placeholder="2026-09-14;1-2;5A;Pecahan senilai"></textarea><button type="button" id="r21JurnalImporBtn">Salin ke jurnal kelas</button>');
+if(R.$('r21JurnalImporBtn'))R.$('r21JurnalImporBtn').onclick=function(){var lines=R.$('r21JurnalImpor').value.split(/\r?\n/).filter(function(x){return x.trim()});var masuk=0;
+ lines.forEach(function(line){var c=line.split(';');if(c.length<4||!/^\d{4}-\d{2}-\d{2}$/.test(c[0].trim()))return;
+  var rec={id:'j'+Date.now()+'-'+masuk,tanggal:c[0].trim(),kelas:c[2].trim(),jam:c[1].trim(),mapel:'',guru:state.profil.wali||'',uraian:c.slice(3).join(';').trim(),tidakHadir:'',catatan:'Disalin dari jurnal mengajar'};
+  if(state.jurnal.some(function(j){return j.tanggal===rec.tanggal&&j.kelas===rec.kelas&&j.jam===rec.jam&&j.uraian===rec.uraian}))return;
+  state.jurnal.push(rec);masuk++});
+ SAVE();alert(masuk+' baris jurnal masuk. Baris yang sama dilewati.')};
+var oldJurnal=R.$('btnCetakJurnal').onclick;
+R.$('btnCetakJurnal').onclick=function(){if(!state.jurnal.length)return R.empty('Belum ada jurnal kelas. Tambah catatan jurnal dulu, lalu cetak.');
+ var rows=state.jurnal.slice().sort(function(a,b){return String(a.tanggal).localeCompare(String(b.tanggal))}).map(function(j,i){
+  return '<tr><td class="ctr">'+(i+1)+'</td><td>'+R.tgl(j.tanggal)+'</td><td>'+R.esc(j.kelas)+'</td><td>'+R.esc(j.jam)+'</td><td>'+R.esc(j.mapel)+'</td><td>'+R.esc(j.guru)+'</td><td>'+R.esc(j.uraian)+'</td><td>'+R.esc(j.tidakHadir)+'</td><td>'+R.esc(j.catatan)+'</td></tr>'}).join('');
+ PRINT(R.sheet(1,KOP()+'<div class="judul">Jurnal Kelas</div>'+metaBulan()+'<table><thead><tr><th>No</th><th>Tanggal</th><th>Kelas</th><th>Jam ke-</th><th>Mata pelajaran</th><th>Guru</th><th>Uraian kegiatan</th><th>Siswa tidak hadir</th><th>Catatan</th></tr></thead><tbody>'+rows+'</tbody></table><p class="foot">Jurnal kelas berbeda dari jurnal mengajar guru mata pelajaran di Perangkat Pembelajaran.</p>'+ttdWali()))};
+/* AB-07/08 surat dari orang tua, kosong tidak basi */
+R.$('btnCetakSurat').onclick=function(){var s=state.siswa.find(function(x){return x.id===(R.$('sSiswa')||{}).value})||state.siswa[0]||null;
+ if(!s)return R.empty('Pilih siswa dulu, lalu cetak surat. Cetakan lama sudah dibersihkan.');
+ var jenis=R.$('sJenis').value,ortu=(R.$('sOrtu')||{}).value||'',hub=(R.$('sHubungan')||{}).value||'orang tua/wali';
+ var mulai=(R.$('sMulai')||{}).value||'',selesai=(R.$('sSelesai')||{}).value||mulai,alasan=(R.$('sAlasan')||{}).value||'';
+ var judul=jenis==='sakit'?'Surat Keterangan Sakit dari Orang Tua/Wali':'Surat Izin Tidak Masuk Sekolah';
+ var isi=jenis==='sakit'?'memberitahukan bahwa anak kami sedang sakit sehingga tidak dapat mengikuti pembelajaran':'memohon izin agar anak kami tidak mengikuti pembelajaran'+(alasan?' karena '+R.esc(alasan):'');
+ PRINT(R.sheet(0,(state.contoh?'<div class="labelContoh">DATA CONTOH — ganti dengan data sekolah Anda</div>':'')
+  +'<p>'+R.dot(state.profil.kota)+', '+R.tgl(today)+'</p><p>Kepada Yth.<br>Kepala '+R.dot(state.profil.sekolah)+'<br>melalui Wali Kelas '+R.dot(state.profil.kelas)+'<br>di tempat</p>'
+  +'<div class="judul">'+judul+'</div><p>Dengan hormat, saya yang bertanda tangan di bawah ini:</p>'
+  +'<table><tbody><tr><td style="width:35%">Nama orang tua/wali</td><td>'+R.dot(ortu)+'</td></tr><tr><td>Hubungan dengan siswa</td><td>'+R.esc(hub)+'</td></tr>'
+  +'<tr><td>Nama siswa</td><td><b>'+R.esc(s.nama)+'</b></td></tr><tr><td>NIS / NISN</td><td>'+R.esc(s.nis||'—')+' / '+R.esc(s.nisn||'—')+'</td></tr><tr><td>Kelas</td><td>'+R.dot(state.profil.kelas)+'</td></tr></tbody></table>'
+  +'<p>'+isi+' pada '+R.tgl(mulai)+(selesai&&selesai!==mulai?' sampai '+R.tgl(selesai):'')+'.</p>'
+  +(jenis==='sakit'?'<p class="foot">Surat ini keterangan orang tua/wali, bukan surat keterangan dokter.</p>':'')
+  +'<p>Demikian surat ini kami sampaikan. Atas perhatian Bapak/Ibu, kami ucapkan terima kasih.</p>'
+  +R.ttd(R.sig('Mengetahui,<br>Wali Kelas',state.profil.wali,state.profil.nipWali),R.sig('Hormat kami,<br>Orang tua/wali siswa',ortu))))};
+/* AB-09 rekap semester S/I/A bahan rapor */
+R.card('btnCsvSiswa','r21SemCard','Rekap kehadiran satu semester (bahan rapor)','<div class="r21row"><div><label>Semester</label><select id="r21Sem"><option value="1">1 (Juli–Desember)</option><option value="2">2 (Januari–Juni)</option></select></div><div><label>Tahun awal semester</label><input id="r21SemTahun" type="number"></div></div><button type="button" id="r21SemPrint">Cetak rekap semester S/I/A (F4 mendatar)</button> <button type="button" id="r21SemCsv">Unduh rekap semester (CSV)</button>');
+if(R.$('r21SemTahun'))R.$('r21SemTahun').value=cur.m>=7?cur.y:cur.y-1;
+function semRows(){var sem=+R.$('r21Sem').value,y=+R.$('r21SemTahun').value||cur.y;
+ var months=sem===1?[7,8,9,10,11,12].map(function(m){return y+'-'+String(m).padStart(2,'0')}):[1,2,3,4,5,6].map(function(m){return (y+1)+'-'+String(m).padStart(2,'0')});
+ return state.siswa.map(function(s){var c={H:0,S:0,I:0,A:0};months.forEach(function(mk2){var rec=(state.absensiSiswa[mk2]||{})[s.id]||{};
+   Object.keys(rec).forEach(function(d){var iso=mk2+'-'+String(d).padStart(2,'0');if(iso<=today&&c[rec[d]]!=null)c[rec[d]]++})});
+  return{s:s,c:c,tercatat:c.H+c.S+c.I+c.A}})}
+if(R.$('r21SemPrint'))R.$('r21SemPrint').onclick=function(){if(!state.siswa.length)return R.empty('Belum ada siswa untuk rekap semester.');
+ var rows=semRows().map(function(x,i){return '<tr><td class="ctr">'+(i+1)+'</td><td>'+R.esc(x.s.nama)+'</td><td>'+R.esc(x.s.nis||'')+'</td><td>'+R.esc(x.s.nisn||'')+'</td><td class="ctr">'+x.c.S+'</td><td class="ctr">'+x.c.I+'</td><td class="ctr">'+x.c.A+'</td><td class="ctr">'+x.c.H+'</td><td class="ctr">'+x.tercatat+'</td></tr>'}).join('');
+ PRINT(R.sheet(1,KOP()+'<div class="judul">Rekap Kehadiran Semester</div><div class="meta">Kelas '+R.dot(state.profil.kelas)+' · Semester '+R.$('r21Sem').value+' · Tahun pelajaran '+R.dot(state.profil.tahunAjaran)+'</div><table style="font-size:8pt"><thead><tr><th>No</th><th>Nama</th><th>NIS</th><th>NISN</th><th>Sakit</th><th>Izin</th><th>Alpa</th><th>Hadir</th><th>Hari tercatat</th></tr></thead><tbody>'+rows+'</tbody></table><p class="foot">Jumlah S/I/A/H dari tanda harian enam bulan semester terpilih, bahan pengisian rapor.</p>'+ttdWali()))};
+if(R.$('r21SemCsv'))R.$('r21SemCsv').onclick=function(){R.csv('rekap-kehadiran-semester.csv',[['Nama','NIS','NISN','Sakit','Izin','Alpa','Hadir','Hari tercatat']].concat(semRows().map(function(x){return[x.s.nama,x.s.nis||'',x.s.nisn||'',x.c.S,x.c.I,x.c.A,x.c.H,x.tercatat]})))};
+})();
+</script>
+<!--R21-END--></body></html>

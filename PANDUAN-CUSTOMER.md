@@ -1,5 +1,5 @@
 # DewantoroLABS: panduan pakai
-Versi 2026.12.19-r20. Aplikasi berjalan di web. Harga pada panduan ini sama dengan harga pada halaman Harga, kartu paket, formulir pembelian, keterangan menu terkunci, contoh invoice, dan contoh sertifikat lisensi.
+Versi 2026.12.19-r21. Aplikasi berjalan di web. Harga pada panduan ini sama dengan harga pada halaman Harga, kartu paket, formulir pembelian, keterangan menu terkunci, contoh invoice, dan contoh sertifikat lisensi.
 
 ## Harga dan paket
 | Paket | Harga | Layanan termasuk |

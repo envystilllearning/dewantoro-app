@@ -1,6 +1,6 @@
 const KEY='dewantoro-final-v1';const KEY_LAMA='dewantoro-from0-v1';
 
-const VERSI_BUILD='2026.12.19-r20';
+const VERSI_BUILD='2026.12.19-r21';
 const ERROR_KEY='dewantoro-error-log-v1';
 function sanitasiError(v){
   let s=String(v&&v.message?v.message:v||'Error tidak dikenal');
@@ -879,7 +879,7 @@ function aktifkanBagianTool(item){
   const judul=PETA_JUDUL_TOOL[item.id]||item.nama;
   const el=[...doc.querySelectorAll('h1,h2,h3,section,div.card,div.panel')]
     .find(x=>x.textContent.trim().toLowerCase().startsWith(judul.toLowerCase()));
-  if(el)el.scrollIntoView({block:'start'});
+  if(el){el.scrollIntoView({block:'start'});window.scrollTo(0,0);}
   else doc.defaultView.scrollTo(0,0);
 }
 function tampilkanView(view){
@@ -1395,7 +1395,7 @@ function isiFormPenjual(){
 }
 function printView(target){
   document.body.dataset.print=target;
-  const bersihkan=()=>{delete document.body.dataset.print;window.removeEventListener('afterprint',bersihkan);};
+  const bersihkan=()=>{if(document.body.dataset.print===target)delete document.body.dataset.print;window.removeEventListener('afterprint',bersihkan);};
   window.addEventListener('afterprint',bersihkan);
   window.print();
   setTimeout(bersihkan,1000);
@@ -1586,6 +1586,6 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
     }catch(_){}
     location.reload();
   });
-  navigator.serviceWorker.register('sw.js?v=20261219-r20',{updateViaCache:'none'})
+  navigator.serviceWorker.register('sw.js?v=20261219-r21',{updateViaCache:'none'})
     .then(reg=>reg.update()).catch(()=>{});
 }
