@@ -4598,7 +4598,7 @@ var AKR_ITEM_GULIR={
  "ekspor-bekukan":"Ekspor paket bukti versi",
  "ekspor-riwayat":"Riwayat versi paket",
  "ekspor-periksa":"Periksa paket yang sudah terunduh",
- "spmi-siklus":"Siklus","spmi-tindak-lanjut":"Tindak lanjut",
+ "spmi-siklus":"Siklus","spmi-tindak-lanjut":"Tambah tindak lanjut",
  "spmi-rapor":"Bacaan Rapor Pendidikan"
 };
 function akrGulirKeItem(itemId){

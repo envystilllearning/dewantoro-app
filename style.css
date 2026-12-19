@@ -1256,3 +1256,8 @@ button,a.btn,input,select,summary{min-height:44px}
 .ringkasan-arsip table{table-layout:fixed}
 .ringkasan-arsip th,.ringkasan-arsip td{overflow-wrap:break-word}
 @media(max-width:560px){.ringkasan-arsip{padding:12px}.ringkasan-arsip-ttd{gap:18px}}
+
+/* r21d: judul bagian akreditasi tidak tertutup header sticky saat
+   item panel kiri menggulir ke bagiannya */
+main section.blok,main h3,main h4{scroll-margin-top:124px}
+@media(max-width:860px){main section.blok,main h3,main h4{scroll-margin-top:176px}}

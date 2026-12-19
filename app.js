@@ -899,12 +899,15 @@ function bukaTool(toolId,itemId,pemicu,opts={}){
     $('akr-lead').textContent=tool.ringkasan;
     akrToolAktif=tool.id;akrItemAktif=item.id;
     tandaiAktif('akreditasi',undefined,item.id);
+    /* Gulir ke atas SEBELUM render: render menggulir ke bagian item
+       (akrGulirKeItem); scrollTo sesudah render membatalkannya dan
+       semua item tampak sama dari atas (bug r21c). */
+    window.scrollTo(0,0);
     if(window.Akreditasi)window.Akreditasi.render(tool.id,item.id,opts);
     else{$('akreditasi-isi').innerHTML='<p class="note">Memuat bagian akreditasi…</p>';
       muatModulAkreditasi().then(ok=>{
         if(ok&&viewAktif==='akreditasi'&&akrToolAktif===tool.id)
           window.Akreditasi.render(tool.id,item.id,opts);});}
-    window.scrollTo(0,0);
     return true;
   }
   if(tool.jenis==='native')return go(item.view,{bagian:item.bagian,itemId:item.id,fokus:item.fokus});
