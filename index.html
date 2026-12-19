@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>DewantoroLABS: perangkat, absensi, wali kelas, tabungan, TU, Dana BOS, sarpras, akreditasi</title>
-<link rel="stylesheet" href="style.css?v=20261219-r19">
+<link rel="stylesheet" href="style.css?v=20261219-r20">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16265C">
@@ -100,13 +100,36 @@
 <p id="lisensi-info">Status lisensi tampil di sini sesudah aktivasi.</p>
 <p>Naik paket bayar selisih harga paket: Guru ke Sekolah +Rp500.000, Sekolah ke Akreditasi +Rp500.000, Guru ke Akreditasi +Rp1.000.000. Data tetap di browser yang sama, aktivasi dan perangkat tambahan yang sudah dibeli tetap berlaku, jatah lisensi lama tidak diturunkan. Penjual menerbitkan kode baru untuk ID instalasi yang sama; tempel di bawah, menu paket baru terbuka tanpa impor ulang. Pembelian dan upgrade melewati pilihan sumber dana: jangan dibayar dari sumber dana di luar pilihan form.</p><div id="upgrade-info"></div>
 <div id="gate-license-slot"></div>
+<div class="no-print" id="penjual-konfig">
+<h3>Invoice, kwitansi, dan sertifikat lisensi</h3>
+<p class="note">Identitas penjual diisi pemilik dari dokumen resminya sendiri. Field yang dikosongkan tampil sebagai garis kosong pada dokumen, bukan karangan aplikasi. Isian tersimpan di browser ini dan dipakai invoice, kwitansi, dan sertifikat di bawah.</p>
+<form id="penjual-form"><div class="grid2">
+<div class="field"><label for="p-nama-legal">Nama legal penjual</label><input id="p-nama-legal" autocomplete="organization"></div>
+<div class="field"><label for="p-alamat">Alamat / kota domisili penjual</label><input id="p-alamat"></div>
+<div class="field"><label for="p-email">Email usaha</label><input id="p-email" type="email"></div>
+<div class="field"><label for="p-penandatangan">Nama penandatangan penjual</label><input id="p-penandatangan"></div>
+<div class="field"><label for="p-peran">Peran penandatangan</label><input id="p-peran"></div>
+<div class="field"><label for="p-nomor-invoice">Nomor invoice</label><input id="p-nomor-invoice"></div>
+<div class="field"><label for="p-nomor-kwitansi">Nomor kwitansi</label><input id="p-nomor-kwitansi"></div>
+<div class="field"><label for="p-nomor-sertifikat">Nomor sertifikat</label><input id="p-nomor-sertifikat"></div>
+<div class="field"><label for="p-tanggal">Tanggal invoice / kwitansi</label><input id="p-tanggal" type="date"></div>
+<div class="field"><label for="p-jumlah">Jumlah dibayar (Rp, kosongkan bila harga paket penuh)</label><input id="p-jumlah" type="number" min="0" step="1000"></div>
+<div class="field"><label for="p-sumber-dana">Sumber dana dinyatakan</label><select id="p-sumber-dana"><option value="">Belum diisi</option><option>Komite</option><option>Yayasan</option><option>Pribadi</option></select></div>
+<div class="field"><label for="p-syarat">Versi syarat yang berlaku</label><input id="p-syarat"></div>
+<div class="field"><label for="p-pajak">Baris pajak (hanya sesuai status pajak terverifikasi)</label><input id="p-pajak"></div>
+<div class="field"><label for="p-pembayaran">Pembayaran (bank/e-wallet dan nama pemilik)</label><input id="p-pembayaran"></div>
+</div><button class="btn secondary" type="submit">Simpan identitas penjual</button>
+<p class="note" id="penjual-msg" role="status"></p></form>
+</div>
+<div id="invoice-lisensi"></div>
+<p class="no-print"><button class="btn secondary" id="invoice-print" type="button">Cetak invoice dan kwitansi saya</button></p>
 <div id="sertifikat-lisensi"></div><p class="no-print"><button class="btn secondary" id="sertifikat-print" type="button">Cetak sertifikat lisensi saya</button></p>
 <p class="next-cta"><a class="btn" id="btn-upgrade-data" href="https://dewantoro.vvpp.cc/harga.html#beli">Naik paket</a><a class="btn secondary" href="https://wa.me/6287787255806?text=Halo%2C%20saya%20pembeli%20DewantoroLABS%20butuh%20bantuan%20aktivasi.">Bantuan aktivasi pembeli lewat WhatsApp</a></p>
 </div>
 
 <div class="panel" id="data-error">
 <h2>Versi dan laporan error</h2>
-<p>Versi aplikasi: <strong id="versi-build">2026.12.19-r19</strong></p>
+<p>Versi aplikasi: <strong id="versi-build">2026.12.19-r20</strong></p>
 <p id="error-status" role="status">Belum ada error tercatat di browser ini.</p>
 <pre id="error-contoh" class="error-contoh" hidden></pre>
 <p class="note">Laporan tidak dikirim otomatis. Periksa isi pesannya di WhatsApp sebelum menekan kirim. Nama sekolah, nama siswa, nominal, dan kode aktivasi tidak ikut.</p>
@@ -154,9 +177,9 @@
 <p class="next-cta"><button class="btn secondary" type="button" id="dialog-batal">Batal</button><button class="btn" type="button" id="dialog-ya">Lanjut</button></p>
 </section>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="registry-tool.js?v=20261219-r19"></script>
-<script src="nav.js?v=20261219-r19"></script>
-<script src="gate-aktivasi.js?v=20261219-r19"></script>
-<script src="app.js?v=20261219-r19"></script>
+<script src="registry-tool.js?v=20261219-r20"></script>
+<script src="nav.js?v=20261219-r20"></script>
+<script src="gate-aktivasi.js?v=20261219-r20"></script>
+<script src="app.js?v=20261219-r20"></script>
 </body>
 </html>
